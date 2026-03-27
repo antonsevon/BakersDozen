@@ -1,4 +1,4 @@
-import TowerType.BasicTower
+import TowerType.{BasicTower, TestTower}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
@@ -23,11 +23,14 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
   private def drawTower(towers: Seq[Tower]) = // TODO: Add sprites and shii
     val size = 20
 
-    graphics.fill = Color.Blue
-
     towers.foreach( tower =>
       tower.towerType match
-        case BasicTower => graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
+        case BasicTower => 
+          graphics.fill = Color.Blue
+          graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
+        case TestTower =>
+          graphics.fill = Color.Green
+          graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
     )
 
 

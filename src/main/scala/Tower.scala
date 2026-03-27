@@ -1,11 +1,12 @@
-import TowerType.BasicTower
+import TowerType.{BasicTower, TestTower}
 
 import scala.math.*
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int):
-  case BasicTower extends TowerType(10, 10, 100)
+  case BasicTower extends TowerType(50, 50, 100)
+  case TestTower extends TowerType(10, 10, 100)
 
-trait Tower(val x: Double, val y: Double, val towerType: TowerType):
+trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies: Seq[Enemy]):
   var range: Double = towerType.baseRange
   var damage: Double = towerType.baseDamage
   var cost: Int = towerType.cost
@@ -34,7 +35,7 @@ trait Tower(val x: Double, val y: Double, val towerType: TowerType):
     targetEnemy
 
   // Shoots at the enemy
-  def shoot(enemy: Enemy) = // TODO: Update to feature obstacles
+  def shoot(enemy: Enemy) = // TODO: Update to feature obstacles, add firerate constriction
     enemy.takeDamage(damage)
 
   // def upgrade(): Unit
@@ -45,4 +46,6 @@ trait Tower(val x: Double, val y: Double, val towerType: TowerType):
 
 end Tower
 
-class BasicTower(x: Double, y: Double) extends Tower(x, y, BasicTower)
+class BasicTower(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, BasicTower, enemies)
+
+class TestTower(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, TestTower, enemies)

@@ -60,11 +60,10 @@ object Main extends JFXApp3:
               val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
               val centerY = tile.row * tileSize + tileSize / 2.0
 
-              val towerTest = BasicTower(centerX, centerY)
+              val towerTest = BasicTower(centerX, centerY, enemies.toSeq)
 
               towers += towerTest // TODO: Eka rakennusmenu jne
               tile.placeTower(towerTest)
-              println("placed tower :D")
           }
         }
       }
