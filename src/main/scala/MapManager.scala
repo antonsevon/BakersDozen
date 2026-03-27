@@ -166,7 +166,7 @@ class MapManager(val tileSize: Int):
     tileGrid match
       case Some(grid) =>
         grid.getTileAt(row, col) match
-          case Some(tile) if tile.hasObstacle() =>
+          case Some(tile) if tile.hasObstacle =>
             tile.removeObstacle()
             true
           case _ => false

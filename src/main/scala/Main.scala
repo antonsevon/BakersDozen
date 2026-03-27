@@ -56,13 +56,15 @@ object Main extends JFXApp3:
           val mouseY = m.getY
 
           mapManager.getTileAtPixel(mouseX, mouseY).foreach{ tile =>
-            if tile.buildable() then
+            if tile.isBuildable then
               val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
               val centerY = tile.row * tileSize + tileSize / 2.0
 
-              towers += Tower(centerX, centerY) // TODO: Eka rakennusmenu jne
-              /* tile.placeObstacle() // TODO: Vaiha tottakai rakennukseks */
-              println("placed tower :D") // Täl hetkel pystyy tehä monta päällekäin
+              val towerTest = BasicTower(centerX, centerY)
+
+              towers += towerTest // TODO: Eka rakennusmenu jne
+              tile.placeTower(towerTest)
+              println("placed tower :D")
           }
         }
       }

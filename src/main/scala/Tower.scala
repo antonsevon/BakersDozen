@@ -1,12 +1,17 @@
+import TowerType.BasicTower
+
 import scala.math.*
 
-class Tower(val x: Double, val y: Double):
-  var range: Double = 10
-  var damage: Double = 10
+enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int):
+  case BasicTower extends TowerType(10, 10, 100)
+
+trait Tower(val x: Double, val y: Double, val towerType: TowerType):
+  var range: Double = towerType.baseRange
+  var damage: Double = towerType.baseDamage
+  var cost: Int = towerType.cost
   var projSpeed: Double = 1
   var fireRate: Int = 30 // In frames
   var reloadTime = 0
-  var cost: Int = 100
   var level: Int = 1 // 1-3
 
   // Updates stuff :)
@@ -32,8 +37,12 @@ class Tower(val x: Double, val y: Double):
   def shoot(enemy: Enemy) = // TODO: Update to feature obstacles
     enemy.takeDamage(damage)
 
-  def upgrade() = ???
+  // def upgrade(): Unit
 
-  def sell() = ???
+  // def sell(): Unit
 
-  def directFire() = ???
+  // def directFire(): Unit
+
+end Tower
+
+class BasicTower(x: Double, y: Double) extends Tower(x, y, BasicTower)
