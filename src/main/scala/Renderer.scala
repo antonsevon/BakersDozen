@@ -1,0 +1,83 @@
+import scalafx.Includes.jfxColor2sfx
+import scalafx.scene.canvas.{Canvas, GraphicsContext}
+import scalafx.scene.paint.Color
+import scalafx.scene.image.Image
+
+class Renderer(val mapManager: MapManager, val tileSize: Int):
+
+  private val grid = mapManager.getTileGrid.get // TODO: Replace get
+
+  val canvas = new Canvas(grid.cols * tileSize, grid.rows * tileSize)
+
+  private val graphics: GraphicsContext = canvas.graphicsContext2D
+
+  // Activates the other methods
+  def render(enemies: Seq[Enemy], towers: Seq[Tower]) =
+    clear()
+    drawMap()
+    drawEnemy(enemies)
+    drawTower(towers)
+
+  //Draws a tower
+  private def drawTower(towers: Seq[Tower]) = // TODO: Add sprites and shii
+    val size = 2
+
+    graphics.fill = Color.Blue
+
+    for tower <- towers do
+      graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
+
+
+  // Draws an enemy
+  private def drawEnemy(enemies: Seq[Enemy]): Unit =
+    val size = 16 // TODO: Make a size val to unique enemies
+
+    graphics.fill = Color.Red
+
+    for enemy <- enemies do
+      graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
+
+  // Clears the map
+  private def clear(): Unit =
+    graphics.setFill(Color.Black)
+    graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
+
+  // Draws the map
+  private def drawMap(): Unit =
+    mapManager.getTileGrid.foreach(grid =>
+      grid.foreachTile(tile =>
+        val x = tile.col * tileSize
+        val y = tile.row * tileSize
+
+        if tile.tileType == TileType.Obstacle then
+          drawObstacle(tile, x, y)
+        else if tile.tileType == TileType.Path then
+          drawPath(tile, x, y)
+        else
+          graphics.drawImage(grassImage, x, y, tileSize, tileSize)
+      )
+    )
+
+  // Draws an obstacle based on it's desired shape
+  private def drawObstacle(tile: Tile, x: Double, y: Double): Unit =
+    mapManager.getObstacleShape(tile.row, tile.col) match
+      case Some(ObstacleShape.TopLeft)     => graphics.drawImage(rockLU, x, y, tileSize, tileSize)
+      case Some(ObstacleShape.TopRight)    => graphics.drawImage(rockRU, x, y, tileSize, tileSize)
+      case Some(ObstacleShape.BottomLeft)  => graphics.drawImage(rockLD, x, y, tileSize, tileSize)
+      case Some(ObstacleShape.BottomRight) => graphics.drawImage(rockRD, x, y, tileSize, tileSize)
+      case _                               => graphics.drawImage(rockSingle, x, y, tileSize, tileSize)
+
+  // Draws path tiles based on it's desired shape
+  private def drawPath(tile: Tile, x: Double, y: Double): Unit =
+    mapManager.getPathShape(tile.row, tile.col) match
+      case Some(PathShape.Horizontal)   => graphics.drawImage(pathHorizontal, x, y, tileSize, tileSize)
+      case Some(PathShape.Vertical)     => graphics.drawImage(pathVertical, x, y, tileSize, tileSize)
+      case Some(PathShape.TurnLeftUp)   => graphics.drawImage(pathTurnLU, x, y, tileSize, tileSize)
+      case Some(PathShape.TurnLeftDown) => graphics.drawImage(pathTurnLD, x, y, tileSize, tileSize)
+      case Some(PathShape.TurnUpRight)  => graphics.drawImage(pathTurnUR, x, y, tileSize, tileSize)
+      case Some(PathShape.TurnDownRight)=> graphics.drawImage(pathTurnDR, x, y, tileSize, tileSize)
+      case Some(PathShape.EndUp)        => graphics.drawImage(pathEndU, x, y, tileSize, tileSize)
+      case Some(PathShape.EndDown)      => graphics.drawImage(pathEndD, x, y, tileSize, tileSize)
+      case Some(PathShape.EndLeft)      => graphics.drawImage(pathEndL, x, y, tileSize, tileSize)
+      case Some(PathShape.EndRight)     => graphics.drawImage(pathEndR, x, y, tileSize, tileSize)
+      case _                            => graphics.drawImage(pathHorizontal, x, y, tileSize, tileSize)

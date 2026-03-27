@@ -1,6 +1,12 @@
+import scalafx.Includes.*
+import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
 import scalafx.scene.Scene
+import scalafx.scene.image.{Image, ImageView}
+import scalafx.scene.input.MouseEvent
 import scalafx.scene.layout.Pane
+
+import scala.collection.mutable.Buffer
 import scalafx.scene.paint.Color.*
 import scalafx.scene.shape.Rectangle
 
@@ -8,24 +14,78 @@ object Main extends JFXApp3:
 
   def start() =
 
+    val tileSize = 32
+
+    val mapManager = new MapManager(tileSize)
+    mapManager.loadMap(getClass.getResource("/levels/test.json").getPath)
+
+    // Tower stuff
+    val towers = Buffer[Tower]()
+
+
+    // Enemy stuff
+    var enemies = Buffer[Enemy]()
+    val spawnPos = mapManager.getWaypoints.head
+    var spawnedEnemies = 0
+    var framesSinceLastSpawn = 0
+    val delayFrames = 120 // The amount of delay between spawning, should maybe vary according to wave?
+    val enemyCount = mapManager.getEnemyCount
+
+    val renderer = new Renderer(mapManager, tileSize)
+
+    // For spawning enemies
+    def spawnEnemies() =
+      if spawnedEnemies < enemyCount then
+        framesSinceLastSpawn += 1 // Adds one to the counter
+
+        // Spawns the enemies according to the delay set
+        if framesSinceLastSpawn == delayFrames then
+          enemies += Enemy(mapManager.getWaypointsWorld)
+          spawnedEnemies += 1 // Marks the enmy as spawned
+          framesSinceLastSpawn = 0 // Resets the counter
+
     stage = new JFXApp3.PrimaryStage:
-      title = "UniqueProjectName"
-      width = 600
-      height = 450
+      title = "TowerDefense"
+      scene = new Scene(
+        renderer.canvas.width.value, renderer.canvas.height.value) {
+        content = renderer.canvas
+
+        // Handles mouse clicks
+        onMouseClicked = (m: scalafx.scene.input.MouseEvent) => {
+          val mouseX = m.getX
+          val mouseY = m.getY
+
+          mapManager.getTileAtPixel(mouseX, mouseY).foreach{ tile =>
+            if tile.buildable() then
+              val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
+              val centerY = tile.row * tileSize + tileSize / 2.0
+
+              towers += Tower(centerX, centerY) // TODO: Eka rakennusmenu jne
+              /* tile.placeObstacle() // TODO: Vaiha tottakai rakennukseks */
+              println("placed tower :D") // Täl hetkel pystyy tehä monta päällekäin
+          }
+        }
+      }
+
+
+    // Updates the game 60 times a second
+    // Calls on the "update" methods
+    val timer = AnimationTimer( _ =>
+
+      spawnEnemies()
+
+      enemies.foreach( _.update() )
+      
+      towers.foreach( _.update(enemies.toSeq) )
+
+      enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
+
+      renderer.render(enemies.toSeq, towers.toSeq)
+    )
+
+    timer.start()
 
     val root = Pane()
-
-    val scene = Scene(parent = root)
-    stage.scene = scene
-
-    val rectangle = new Rectangle:
-      x = 275
-      y = 175
-      width = 50
-      height = 50
-      fill = Blue
-
-    root.children += rectangle
 
   end start
 
