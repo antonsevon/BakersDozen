@@ -13,11 +13,12 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
   private val graphics: GraphicsContext = canvas.graphicsContext2D
 
   // Activates the other methods
-  def render(enemies: Seq[Enemy], towers: Seq[Tower]) =
+  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile]) =
     clear()
     drawMap()
     drawEnemy(enemies)
     drawTower(towers)
+    drawProjectile(projectiles)
 
   //Draws a tower
   private def drawTower(towers: Seq[Tower]) = // TODO: Add sprites and shii
@@ -25,7 +26,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
     towers.foreach( tower =>
       tower.towerType match
-        case BasicTower => 
+        case BasicTower =>
           graphics.fill = Color.Blue
           graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
         case TestTower =>
@@ -33,6 +34,13 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
           graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
     )
 
+  private def drawProjectile(projectiles: Seq[Projectile]): Unit =
+    val size = 5 // TODO: Make a size val unique to projectiles maybe
+    
+    graphics.fill = Color.Aquamarine
+    
+    for projectile <- projectiles do
+      graphics.fillOval(projectile.x - size / 2, projectile.y - size / 2, size, size)
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =

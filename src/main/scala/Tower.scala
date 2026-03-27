@@ -1,19 +1,22 @@
 import TowerType.{BasicTower, TestTower}
 
 import scala.math.*
+import scala.collection.mutable.Buffer
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int):
-  case BasicTower extends TowerType(50, 50, 100)
+  case BasicTower extends TowerType(50, 30, 100)
   case TestTower extends TowerType(10, 10, 100)
 
 trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies: Seq[Enemy]):
   var range: Double = towerType.baseRange
   var damage: Double = towerType.baseDamage
   var cost: Int = towerType.cost
-  var projSpeed: Double = 1
+  var projSpeed: Double = 2
   var fireRate: Int = 30 // In frames
   var reloadTime = 0
   var level: Int = 1 // 1-3
+
+  var activeProjectiles: Buffer[Projectile] = Buffer[Projectile]()
 
   // Updates stuff :)
   def update(enemies: Seq[Enemy]) =
@@ -27,6 +30,9 @@ trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies:
         reloadTime = fireRate
       )
 
+    activeProjectiles.foreach( _.update() )
+    activeProjectiles = activeProjectiles.filter( !_.atGoal )
+
   // Calculates the target enemy
   def findTargetEnemy(enemies: Seq[Enemy]): Option[Enemy] =
     val targetEnemy = enemies.find( enemy =>
@@ -35,8 +41,12 @@ trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies:
     targetEnemy
 
   // Shoots at the enemy
-  def shoot(enemy: Enemy) = // TODO: Update to feature obstacles, add firerate constriction
-    enemy.takeDamage(damage)
+  def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles, add firerate constriction
+
+    val projectile = new Projectile(this.x, this.y, this, target)
+
+    activeProjectiles += projectile
+
 
   // def upgrade(): Unit
 

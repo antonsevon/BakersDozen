@@ -20,8 +20,10 @@ object Main extends JFXApp3:
     mapManager.loadMap(getClass.getResource("/levels/test.json").getPath)
 
     // Tower stuff
-    val towers = Buffer[Tower]()
+    var towers = Buffer[Tower]()
 
+    // Projectile stuff
+    var projectiles = Buffer[Projectile]()
 
     // Enemy stuff
     var enemies = Buffer[Enemy]()
@@ -32,6 +34,13 @@ object Main extends JFXApp3:
     val enemyCount = mapManager.getEnemyCount
 
     val renderer = new Renderer(mapManager, tileSize)
+
+    def updateProjectiles() =
+      towers.foreach( tower =>
+        tower.activeProjectiles.foreach( projectile =>
+          projectiles += projectile
+        )
+      )
 
     // For spawning enemies
     def spawnEnemies() =
@@ -75,13 +84,18 @@ object Main extends JFXApp3:
 
       spawnEnemies()
 
+      updateProjectiles()
+
       enemies.foreach( _.update() )
       
       towers.foreach( _.update(enemies.toSeq) )
 
       enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
 
-      renderer.render(enemies.toSeq, towers.toSeq)
+      // Here to fix a bug where the first two projectiles don't despawn. Fix in post
+      projectiles = projectiles.filter( projectile => !projectile.atGoal )
+
+      renderer.render(enemies.toSeq, towers.toSeq, projectiles.toSeq)
     )
 
     timer.start()
