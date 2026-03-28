@@ -1,6 +1,6 @@
 class Player:
 
-  var money: Int = 200
+  var money: Int = 500000
   var HP: Int = 10
 
   def takeDamage() = HP -= 1

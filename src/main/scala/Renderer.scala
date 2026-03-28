@@ -14,6 +14,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   private val graphics: GraphicsContext = canvas.graphicsContext2D
 
+
   // Activates the other methods
   def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile], menu: BuildMenu) =
     clear()

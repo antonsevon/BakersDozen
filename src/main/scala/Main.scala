@@ -3,10 +3,11 @@ import TowerType.{SprinkleGun, TestTower}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
+import scalafx.geometry.Insets
 import scalafx.scene.Scene
 import scalafx.scene.image.{Image, ImageView}
 import scalafx.scene.input.MouseEvent
-import scalafx.scene.layout.Pane
+import scalafx.scene.layout.{BorderPane, HBox, Pane, VBox}
 import scalafx.scene.control.*
 
 import scala.collection.mutable.Buffer
@@ -49,11 +50,20 @@ object Main extends JFXApp3:
         )
       )
 
+    val hpLabel = new Label(s"HP: ${player.HP}") {
+      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+    }
+    val moneyLabel = new Label(s"Money: ${player.money}") {
+      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+    }
+
     def updatePlayer() =
       enemies.foreach( enemy =>
         if enemy.atGoal then
           player.takeDamage()
       )
+      hpLabel.text = s"HP: ${player.HP}"
+      moneyLabel.text = s"Money: ${player.money}"
 
     // For spawning enemies
     def spawnEnemies() =
@@ -66,46 +76,59 @@ object Main extends JFXApp3:
           spawnedEnemies += 1 // Marks the enmy as spawned
           framesSinceLastSpawn = 0 // Resets the counter
 
+    val menuBar = new HBox {
+      spacing = 20
+      padding = Insets(10)
+      style = "-fx-background-color: #333; -fx-text-fill: white;"
+      children = Seq(hpLabel, moneyLabel)
+    }
+
+    val root = new BorderPane {
+      top = menuBar
+      center = renderer.canvas
+    }
+
     stage = new JFXApp3.PrimaryStage:
       title = "TowerDefense"
-      scene = new Scene(
-        renderer.canvas.width.value, renderer.canvas.height.value) {
-        content = renderer.canvas
+      scene = new Scene(root) {
 
         // Handles mouse clicks
-        onMouseClicked = (m: scalafx.scene.input.MouseEvent) => {
+        renderer.canvas.onMouseClicked = (m: scalafx.scene.input.MouseEvent) => {
           val mouseX = m.getX
           val mouseY = m.getY
 
-          val relativeX = m.getX - buildMenu.x
-          val relativeY = m.getY - buildMenu.y
+          val newY = m.getY - menuBar.getHeight
 
-          if relativeY >= 0 && relativeY <= buildMenu.buttonSize then
-            val clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
+          if buildMenu.isOpen then
+            val relativeX = m.getX - buildMenu.x
+            val relativeY = m.getY - buildMenu.y
 
-            if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
-              val selectedTower = buildMenu.towerOptions(clickedIndex)
+            if relativeY >= 0 && relativeY <= buildMenu.buttonSize then
+              val clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
 
-              if player.money >= selectedTower.cost then
-                buildMenu.activeTile.foreach( tile =>
-                  val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
-                  val centerY = tile.row * tileSize + tileSize / 2.0
+              if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
+                val selectedTower = buildMenu.towerOptions(clickedIndex)
 
-                  val newTower = selectedTower match
-                    case SprinkleGun => new SprinkleGun(centerX, centerY)
-                    case TestTower => new TestTower(centerX, centerY)
+                if player.money >= selectedTower.cost then
+                  buildMenu.activeTile.foreach( tile =>
+                    val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
+                    val centerY = tile.row * tileSize + tileSize / 2.0
 
-                  towers += newTower
-                  tile.placeTower(newTower)
-                  player.spendMoney(newTower.cost)
-                )
+                    val newTower = selectedTower match
+                      case SprinkleGun => new SprinkleGun(centerX, centerY)
+                      case TestTower => new TestTower(centerX, centerY)
 
-              buildMenu.close()
-            else
-              buildMenu.close()
+                    towers += newTower
+                    tile.placeTower(newTower)
+                    player.spendMoney(newTower.cost)
+                  )
+
+                buildMenu.close()
+              else
+                buildMenu.close()
           else
             mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
-              if tile.tileType == Grass then
+              if tile.tileType == Grass && !buildMenu.isOpen then
                 buildMenu.open(mouseX, mouseY, tile)
             )
           }
@@ -117,7 +140,7 @@ object Main extends JFXApp3:
 
       spawnEnemies()
 
-      updateProjectiles()
+      // updateProjectiles()
 
       enemies.foreach( _.update() )
       
@@ -131,12 +154,11 @@ object Main extends JFXApp3:
       // Here to fix a bug where the first two projectiles don't despawn. Fix in post
       projectiles = projectiles.filter( projectile => !projectile.atGoal )
 
-      renderer.render(enemies.toSeq, towers.toSeq, projectiles.toSeq, buildMenu)
+      val allProjectiles = towers.flatMap(_.activeProjectiles)
+      renderer.render(enemies.toSeq, towers.toSeq, allProjectiles.toSeq, buildMenu)
     )
 
     timer.start()
-
-    val root = Pane()
 
   end start
 
