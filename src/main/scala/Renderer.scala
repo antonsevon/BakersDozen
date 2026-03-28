@@ -15,29 +15,41 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
   private val graphics: GraphicsContext = canvas.graphicsContext2D
 
   // Activates the other methods
-  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile]) =
+  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile], menu: BuildMenu) =
     clear()
     drawMap()
     drawEnemy(enemies)
-    drawTower(towers)
+    drawTower(towers, enemies)
     drawProjectile(projectiles)
+    drawMenu(menu)
+
+  private def drawMenu(menu: BuildMenu) =
+    if menu.isOpen then
+      graphics.fill = Color.Grey
+      graphics.fillRoundRect(menu.x - 5, menu.y - 5, 50, 50, 10, 10)
+
+      graphics.drawImage(sprinklegunTop, menu.x, menu.y, 40, 40)
+
+      graphics.fill = Color.Red
+      graphics.fillText("100", menu.x, menu.y + 55)
 
   //Draws a tower
-  private def drawTower(towers: Seq[Tower]) = // TODO: Add sprites and shii
-    val size = 20
+  private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) = // TODO: Add bottom to sprinkle gun
+    val size = 40
 
     towers.foreach( tower =>
-
-      val x = tower.x - size / 2
-      val y = tower.y - size / 2
+      graphics.save()
+      graphics.translate(tower.x, tower.y)
+      graphics.rotate(tower.findAngle(enemies))
 
       tower.towerType match
         case SprinkleGun =>
-          graphics.fill = Color.Blue
-          graphics.fillRect(x, y, size, size)
+          graphics.drawImage(sprinklegunTop, -size/2, -size/2, size, size)
         case TestTower =>
           graphics.fill = Color.Green
-          graphics.fillRect(x, y, size, size)
+          graphics.fillRect(-size/2, -size/2, size, size)
+
+      graphics.restore()
     )
 
   private def drawProjectile(projectiles: Seq[Projectile]): Unit =

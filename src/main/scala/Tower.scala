@@ -7,7 +7,7 @@ enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int):
   case SprinkleGun extends TowerType(60, 30, 100)
   case TestTower extends TowerType(10, 10, 100)
 
-trait Tower(val x: Double, val y: Double, var towerType: TowerType, val enemies: Seq[Enemy]):
+trait Tower(val x: Double, val y: Double, var towerType: TowerType):
   var range: Double = towerType.baseRange
   var damage: Double = towerType.baseDamage
   var cost: Int = towerType.cost
@@ -15,6 +15,8 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType, val enemies:
   var fireRate: Int = 30 // In frames
   var reloadTime = 0
   var level: Int = 1 // 1-3
+
+  var currentAngle: Double = 0
 
   var activeProjectiles: Buffer[Projectile] = Buffer[Projectile]()
 
@@ -35,12 +37,20 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType, val enemies:
 
   // Calculates the target enemy
   def findTargetEnemy(enemies: Seq[Enemy]): Option[Enemy] =
-    val targetEnemy = enemies
-      .filter( _ != null) // Protection
-      .find( enemy =>
-      hypot( (enemy.x - x), (enemy.y - y) ) <= range
+    enemies.find( enemy =>
+      enemy.isAlive && hypot( (enemy.x - x), (enemy.y - y) ) <= range
     )
-    targetEnemy
+
+  // Calculates the angle between the tower's target and the tower for pointing purposes
+  def findAngle(enemies: Seq[Enemy]): Double =
+    findTargetEnemy(enemies) match // TODO: Also feature obstacles
+      case Some(target) =>
+        val xDiff = x - target.x
+        val yDiff = y - target.y
+        currentAngle = toDegrees(atan2(yDiff, xDiff))
+      case None => ()
+
+      currentAngle
 
   // Shoots at the enemy
   def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles, add firerate constriction
@@ -58,7 +68,7 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType, val enemies:
 
 end Tower
 
-class SprinkleGun(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, SprinkleGun, enemies):
+class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun):
   towerType = SprinkleGun
 
-class TestTower(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, TestTower, enemies)
+class TestTower(x: Double, y: Double) extends Tower(x, y, TestTower)

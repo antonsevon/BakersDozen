@@ -26,9 +26,16 @@ val rockLU = Image(getClass.getResource("/graphics/rock_lu.png").toExternalForm)
 // Single obstacle
 val rockSingle = Image(getClass.getResource("/graphics/rock_s.png").toExternalForm)
 
-// Enemies 
+// Enemies
 
 // Doughnut
 val doughnut1 = Image(getClass.getResource("/graphics/doughnut_1.png").toExternalForm)
 
 // Croissant
+
+
+// Towers
+
+// Sprinklegun
+val sprinklegunTop = Image(getClass.getResource("/graphics/sprinklegun_top.png").toExternalForm)
+val sprinklegunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)

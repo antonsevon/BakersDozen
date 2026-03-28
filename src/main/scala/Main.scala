@@ -6,6 +6,7 @@ import scalafx.scene.Scene
 import scalafx.scene.image.{Image, ImageView}
 import scalafx.scene.input.MouseEvent
 import scalafx.scene.layout.Pane
+import scalafx.scene.control.*
 
 import scala.collection.mutable.Buffer
 import scalafx.scene.paint.Color.*
@@ -16,6 +17,8 @@ object Main extends JFXApp3:
   def start() =
 
     val tileSize = 32
+
+    val buildMenu = BuildMenu()
 
     val mapManager = new MapManager(tileSize)
     mapManager.loadMap(getClass.getResource("/levels/test.json").getPath)
@@ -65,18 +68,28 @@ object Main extends JFXApp3:
           val mouseX = m.getX
           val mouseY = m.getY
 
-          mapManager.getTileAtPixel(mouseX, mouseY).foreach{ tile =>
-            if tile.tileType == Grass then
-              val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
-              val centerY = tile.row * tileSize + tileSize / 2.0
+          if buildMenu.isOpen then
+            if mouseX >= buildMenu.x && mouseX <= buildMenu.x + buildMenu.buttonSize &&
+              mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize then
 
-              val towerTest = SprinkleGun(centerX, centerY, enemies.toSeq)
+              buildMenu.activeTile.foreach( tile =>
+                val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
+                val centerY = tile.row * tileSize + tileSize / 2.0
+                val newTower = SprinkleGun(centerX, centerY)
 
-              towers += towerTest // TODO: Eka rakennusmenu jne
-              tile.placeTower(towerTest)
+                towers += newTower
+                tile.placeTower(newTower)
+              )
+              buildMenu.close()
+            else
+              buildMenu.close()
+          else
+            mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
+              if tile.tileType == Grass then
+                buildMenu.open(mouseX, mouseY, tile)
+            )
           }
         }
-      }
 
 
     // Updates the game 60 times a second
@@ -96,7 +109,7 @@ object Main extends JFXApp3:
       // Here to fix a bug where the first two projectiles don't despawn. Fix in post
       projectiles = projectiles.filter( projectile => !projectile.atGoal )
 
-      renderer.render(enemies.toSeq, towers.toSeq, projectiles.toSeq)
+      renderer.render(enemies.toSeq, towers.toSeq, projectiles.toSeq, buildMenu)
     )
 
     timer.start()
