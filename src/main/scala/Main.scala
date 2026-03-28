@@ -19,6 +19,8 @@ object Main extends JFXApp3:
 
     val tileSize = 32
 
+    val player = Player()
+
     val buildMenu = BuildMenu()
 
     val mapManager = new MapManager(tileSize)
@@ -45,6 +47,12 @@ object Main extends JFXApp3:
         tower.activeProjectiles.foreach( projectile =>
           projectiles += projectile
         )
+      )
+
+    def updatePlayer() =
+      enemies.foreach( enemy =>
+        if enemy.atGoal then
+          player.takeDamage()
       )
 
     // For spawning enemies
@@ -78,17 +86,20 @@ object Main extends JFXApp3:
             if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
               val selectedTower = buildMenu.towerOptions(clickedIndex)
 
-              buildMenu.activeTile.foreach( tile =>
-                val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
-                val centerY = tile.row * tileSize + tileSize / 2.0
+              if player.money >= selectedTower.cost then
+                buildMenu.activeTile.foreach( tile =>
+                  val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
+                  val centerY = tile.row * tileSize + tileSize / 2.0
 
-                val newTower = selectedTower match
-                  case SprinkleGun => new SprinkleGun(centerX, centerY)
-                  case TestTower => new TestTower(centerX, centerY)
+                  val newTower = selectedTower match
+                    case SprinkleGun => new SprinkleGun(centerX, centerY)
+                    case TestTower => new TestTower(centerX, centerY)
 
-                towers += newTower
-                tile.placeTower(newTower)
-              )
+                  towers += newTower
+                  tile.placeTower(newTower)
+                  player.spendMoney(newTower.cost)
+                )
+
               buildMenu.close()
             else
               buildMenu.close()
@@ -111,6 +122,9 @@ object Main extends JFXApp3:
       enemies.foreach( _.update() )
       
       towers.foreach( _.update(enemies.toSeq) )
+
+      updatePlayer()
+      println(player.HP)
 
       enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
 
