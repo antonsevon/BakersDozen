@@ -25,13 +25,20 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   private def drawMenu(menu: BuildMenu) =
     if menu.isOpen then
+
+      val width = menu.towerOptions.size * (menu.buttonSize + menu.padding) + menu.padding
+
       graphics.fill = Color.Grey
-      graphics.fillRoundRect(menu.x - 5, menu.y - 5, 50, 50, 10, 10)
+      graphics.fillRoundRect(menu.x - 5, menu.y - 5, width, menu.buttonSize + 10, 10, 10)
 
-      graphics.drawImage(sprinklegunTop, menu.x, menu.y, 40, 40)
+      menu.towerOptions.zipWithIndex.foreach( (TowerType, index) =>
+        val buttonX = menu.x + index * (menu.buttonSize + menu.padding)
 
-      graphics.fill = Color.Red
-      graphics.fillText("100", menu.x, menu.y + 55)
+        graphics.drawImage(TowerType.topImage, buttonX, menu.y, menu.buttonSize, menu.buttonSize)
+
+        graphics.fill = Color.Red
+        graphics.fillText(s"${TowerType.cost}", buttonX, menu.y + 43)
+      )
 
   //Draws a tower
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) = // TODO: Add bottom to sprinkle gun
@@ -40,14 +47,20 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
     towers.foreach( tower =>
       graphics.save()
       graphics.translate(tower.x, tower.y)
+
+      tower.towerType match
+        case SprinkleGun =>
+          graphics.drawImage(sprinklegunBottom, -size/2, -size/2, size, size)
+        case _ =>
+          graphics.drawImage(sprinklegunBottom, -size/2, -size/2, size, size)
+
       graphics.rotate(tower.findAngle(enemies))
 
       tower.towerType match
         case SprinkleGun =>
-          graphics.drawImage(sprinklegunTop, -size/2, -size/2, size, size)
+          graphics.drawImage(SprinkleGun.topImage, -size/2, -size/2, size, size)
         case TestTower =>
-          graphics.fill = Color.Green
-          graphics.fillRect(-size/2, -size/2, size, size)
+          graphics.drawImage(TestTower.topImage, -size/2, -size/2, size, size)
 
       graphics.restore()
     )

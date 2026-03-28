@@ -1,4 +1,5 @@
 import TileType.Grass
+import TowerType.{SprinkleGun, TestTower}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -68,14 +69,22 @@ object Main extends JFXApp3:
           val mouseX = m.getX
           val mouseY = m.getY
 
-          if buildMenu.isOpen then
-            if mouseX >= buildMenu.x && mouseX <= buildMenu.x + buildMenu.buttonSize &&
-              mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize then
+          val relativeX = m.getX - buildMenu.x
+          val relativeY = m.getY - buildMenu.y
+
+          if relativeY >= 0 && relativeY <= buildMenu.buttonSize then
+            val clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
+
+            if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
+              val selectedTower = buildMenu.towerOptions(clickedIndex)
 
               buildMenu.activeTile.foreach( tile =>
                 val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
                 val centerY = tile.row * tileSize + tileSize / 2.0
-                val newTower = SprinkleGun(centerX, centerY)
+
+                val newTower = selectedTower match
+                  case SprinkleGun => new SprinkleGun(centerX, centerY)
+                  case TestTower => new TestTower(centerX, centerY)
 
                 towers += newTower
                 tile.placeTower(newTower)
@@ -90,7 +99,6 @@ object Main extends JFXApp3:
             )
           }
         }
-
 
     // Updates the game 60 times a second
     // Calls on the "update" methods

@@ -39,7 +39,7 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
   // Checks if the tile is a path tile
   def isPath = tileType == TileType.Path
 
-  // Returns the center of the tile
-  def worldPos(): (Double, Double) = 
+  // Returns the world position of the tile
+  def worldPos(): (Double, Double) =
     (row * tileSize + tileSize / 2,
      col * tileSize + tileSize / 2)

@@ -1,11 +1,12 @@
 import TowerType.{SprinkleGun, TestTower}
+import scalafx.scene.image.Image
 
 import scala.math.*
 import scala.collection.mutable.Buffer
 
-enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int):
-  case SprinkleGun extends TowerType(60, 30, 100)
-  case TestTower extends TowerType(10, 10, 100)
+enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val topImage: Image, val bottomImage: Image):
+  case SprinkleGun extends TowerType(60, 30, 100, sprinklegunTop, sprinklegunBottom)
+  case TestTower extends TowerType(100, 10, 200, testgunTop, sprinklegunBottom)
 
 trait Tower(val x: Double, val y: Double, var towerType: TowerType):
   var range: Double = towerType.baseRange
@@ -71,4 +72,5 @@ end Tower
 class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun):
   towerType = SprinkleGun
 
-class TestTower(x: Double, y: Double) extends Tower(x, y, TestTower)
+class TestTower(x: Double, y: Double) extends Tower(x, y, TestTower):
+  towerType = TestTower
