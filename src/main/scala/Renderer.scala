@@ -1,3 +1,4 @@
+import TileType.Path
 import TowerType.{BasicTower, TestTower}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
@@ -44,12 +45,17 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
-    val size = 16 // TODO: Make a size val to unique enemies
+    val size = 30 // TODO: Make a size val to unique enemies
 
-    graphics.fill = Color.Red
+    // graphics.fill = Color.Red
 
     for enemy <- enemies do
-      graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
+
+      val x = enemy.x - tileSize / 2
+      val y = enemy.y - tileSize / 2
+
+      graphics.drawImage(doughnut1, x, y, size, size)
+      // graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
 
   // Clears the map
   private def clear(): Unit =
@@ -83,6 +89,8 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   // Draws path tiles based on it's desired shape
   private def drawPath(tile: Tile, x: Double, y: Double): Unit =
+    tile.tileType = Path
+    
     mapManager.getPathShape(tile.row, tile.col) match
       case Some(PathShape.Horizontal)   => graphics.drawImage(pathHorizontal, x, y, tileSize, tileSize)
       case Some(PathShape.Vertical)     => graphics.drawImage(pathVertical, x, y, tileSize, tileSize)

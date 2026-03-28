@@ -17,9 +17,10 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
   // Checks if the tile is buildable
   def isBuildable: Boolean = buildable
   
-  def placeTower(tower: Tower) = // TODO: Place tower method
-    buildable = false
-    tileType = TileType.Tower
+  def placeTower(tower: Tower) =
+    if tileType == Grass then
+      buildable = false
+      tileType = TileType.Tower
 
   // Checks if the tile has an obstacle on it
   def hasObstacle: Boolean = tileType == TileType.Obstacle

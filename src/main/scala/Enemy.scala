@@ -5,7 +5,7 @@ class Enemy(val waypoints: Vector[(Double, Double)]):
   private var HP: Double = 150.0
   var speed: Double = 0.5
   var reward: Int = 100
-  var (x, y) = waypoints.head // Location of the enemy
+  var (x, y) = waypoints.head // Location of the enemy (border of tile)
   var atGoal = false
   var isAlive = true
 

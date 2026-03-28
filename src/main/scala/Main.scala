@@ -1,3 +1,4 @@
+import TileType.Grass
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -65,11 +66,11 @@ object Main extends JFXApp3:
           val mouseY = m.getY
 
           mapManager.getTileAtPixel(mouseX, mouseY).foreach{ tile =>
-            if tile.isBuildable then
+            if tile.tileType == Grass then
               val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
               val centerY = tile.row * tileSize + tileSize / 2.0
 
-              val towerTest = BasicTower(centerX, centerY, enemies.toSeq)
+              val towerTest = SprinkleGun(centerX, centerY, enemies.toSeq)
 
               towers += towerTest // TODO: Eka rakennusmenu jne
               tile.placeTower(towerTest)

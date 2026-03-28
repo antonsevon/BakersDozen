@@ -4,7 +4,7 @@ import scala.math.*
 import scala.collection.mutable.Buffer
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int):
-  case BasicTower extends TowerType(50, 30, 100)
+  case BasicTower extends TowerType(60, 30, 100)
   case TestTower extends TowerType(10, 10, 100)
 
 trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies: Seq[Enemy]):
@@ -56,6 +56,6 @@ trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies:
 
 end Tower
 
-class BasicTower(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, BasicTower, enemies)
+class SprinkleGun(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, BasicTower, enemies)
 
 class TestTower(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, TestTower, enemies)
