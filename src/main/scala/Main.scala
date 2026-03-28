@@ -50,7 +50,7 @@ object Main extends JFXApp3:
 
         // Spawns the enemies according to the delay set
         if framesSinceLastSpawn == delayFrames then
-          enemies += Enemy(mapManager.getWaypointsWorld)
+          enemies += Doughnut(mapManager.getWaypointsWorld)
           spawnedEnemies += 1 // Marks the enmy as spawned
           framesSinceLastSpawn = 0 // Resets the counter
 

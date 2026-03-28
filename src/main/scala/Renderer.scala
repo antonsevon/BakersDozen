@@ -1,5 +1,6 @@
+import EnemyType.Doughnut
 import TileType.Path
-import TowerType.{BasicTower, TestTower}
+import TowerType.{SprinkleGun, TestTower}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
@@ -26,22 +27,30 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
     val size = 20
 
     towers.foreach( tower =>
+
+      val x = tower.x - size / 2
+      val y = tower.y - size / 2
+
       tower.towerType match
-        case BasicTower =>
+        case SprinkleGun =>
           graphics.fill = Color.Blue
-          graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
+          graphics.fillRect(x, y, size, size)
         case TestTower =>
           graphics.fill = Color.Green
-          graphics.fillRect(tower.x - size / 2, tower.y - size / 2, size, size)
+          graphics.fillRect(x, y, size, size)
     )
 
   private def drawProjectile(projectiles: Seq[Projectile]): Unit =
     val size = 5 // TODO: Make a size val unique to projectiles maybe
-    
-    graphics.fill = Color.Aquamarine
+
+    graphics.fill = Color.Red
     
     for projectile <- projectiles do
-      graphics.fillOval(projectile.x - size / 2, projectile.y - size / 2, size, size)
+
+      val x = projectile.x - size / 2
+      val y = projectile.y - size / 2
+
+      graphics.fillRect(x, y, size / 2, size)
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
@@ -49,13 +58,15 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
     // graphics.fill = Color.Red
 
-    for enemy <- enemies do
+    enemies.foreach( enemy =>
 
       val x = enemy.x - tileSize / 2
       val y = enemy.y - tileSize / 2
 
-      graphics.drawImage(doughnut1, x, y, size, size)
-      // graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
+      enemy.enemyType match
+        case Doughnut => graphics.drawImage(doughnut1, x, y, size, size)
+        case _ => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
+    )
 
   // Clears the map
   private def clear(): Unit =
@@ -90,7 +101,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
   // Draws path tiles based on it's desired shape
   private def drawPath(tile: Tile, x: Double, y: Double): Unit =
     tile.tileType = Path
-    
+
     mapManager.getPathShape(tile.row, tile.col) match
       case Some(PathShape.Horizontal)   => graphics.drawImage(pathHorizontal, x, y, tileSize, tileSize)
       case Some(PathShape.Vertical)     => graphics.drawImage(pathVertical, x, y, tileSize, tileSize)

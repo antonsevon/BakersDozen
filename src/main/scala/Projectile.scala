@@ -1,6 +1,6 @@
 import scala.math.hypot
 
-class Projectile(var x: Double, var y: Double, tower: Tower, target: Enemy | Tile):
+class Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy | Tile):
 
   val speed: Double = tower.projSpeed
   var atGoal = false

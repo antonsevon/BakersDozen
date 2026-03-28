@@ -1,11 +1,20 @@
+import EnemyType.Doughnut
+
 import scala.math.*
 
-class Enemy(val waypoints: Vector[(Double, Double)]):
+enum EnemyType(val HP: Double, val speed: Double, val reward: Int):
+  case Doughnut extends EnemyType(150, 0.5, 100)
 
-  private var HP: Double = 150.0
-  var speed: Double = 0.5
-  var reward: Int = 100
-  var (x, y) = waypoints.head // Location of the enemy (border of tile)
+trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
+
+  if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
+
+  var x = waypoints.head._1
+  var y = waypoints.head._2
+
+  private var HP: Double = enemyType.HP
+  var speed: Double = enemyType.speed
+  var reward: Int = enemyType.reward
   var atGoal = false
   var isAlive = true
 
@@ -40,3 +49,5 @@ class Enemy(val waypoints: Vector[(Double, Double)]):
   def takeDamage(amount: Double) =
     HP -= amount
     if HP <= 0 then isAlive = false
+
+class Doughnut(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Doughnut)

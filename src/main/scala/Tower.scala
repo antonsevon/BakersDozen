@@ -1,13 +1,13 @@
-import TowerType.{BasicTower, TestTower}
+import TowerType.{SprinkleGun, TestTower}
 
 import scala.math.*
 import scala.collection.mutable.Buffer
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int):
-  case BasicTower extends TowerType(60, 30, 100)
+  case SprinkleGun extends TowerType(60, 30, 100)
   case TestTower extends TowerType(10, 10, 100)
 
-trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies: Seq[Enemy]):
+trait Tower(val x: Double, val y: Double, var towerType: TowerType, val enemies: Seq[Enemy]):
   var range: Double = towerType.baseRange
   var damage: Double = towerType.baseDamage
   var cost: Int = towerType.cost
@@ -35,7 +35,9 @@ trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies:
 
   // Calculates the target enemy
   def findTargetEnemy(enemies: Seq[Enemy]): Option[Enemy] =
-    val targetEnemy = enemies.find( enemy =>
+    val targetEnemy = enemies
+      .filter( _ != null) // Protection
+      .find( enemy =>
       hypot( (enemy.x - x), (enemy.y - y) ) <= range
     )
     targetEnemy
@@ -56,6 +58,7 @@ trait Tower(val x: Double, val y: Double, val towerType: TowerType, val enemies:
 
 end Tower
 
-class SprinkleGun(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, BasicTower, enemies)
+class SprinkleGun(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, SprinkleGun, enemies):
+  towerType = SprinkleGun
 
 class TestTower(x: Double, y: Double, enemies: Seq[Enemy]) extends Tower(x, y, TestTower, enemies)
