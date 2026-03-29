@@ -130,7 +130,7 @@ object Main extends JFXApp3:
 
         // Handles mouse clicks
         renderer.canvas.onMouseClicked = (m: scalafx.scene.input.MouseEvent) => {
-          if !isPaused && player.isAlive then
+          if !isPaused && player.isAlive && !waveManager.hasWon then
             val mouseX = m.getX
             val mouseY = m.getY
 
@@ -179,7 +179,9 @@ object Main extends JFXApp3:
     // Updates the game 60 times a second
     // Calls on the "update" methods
     val timer = AnimationTimer( _ =>
-      if !isPaused && player.isAlive then
+      if !isPaused && player.isAlive && !waveManager.hasWon then
+        
+        waveManager.hasWon
 
         spawnEnemies()
 
@@ -195,7 +197,7 @@ object Main extends JFXApp3:
         projectiles = projectiles.filter( projectile => !projectile.atGoal )
 
       val allProjectiles = towers.flatMap(_.activeProjectiles)
-      renderer.render(enemies.toSeq, towers.toSeq, allProjectiles.toSeq, buildMenu, isPaused, player.isAlive)
+      renderer.render(enemies.toSeq, towers.toSeq, allProjectiles.toSeq, buildMenu, isPaused, player.isAlive, waveManager.hasWon)
     )
 
     timer.start()

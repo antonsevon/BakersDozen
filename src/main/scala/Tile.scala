@@ -8,8 +8,11 @@ enum TileType:
 
 class Tile(val row: Int, val col: Int, var tileType: TileType, private var buildable: Boolean = true):
 
-  var tileSize = 32 // pixels
+  var tileSize = 64 // pixels
   var objectOrigin: Option[(Int, Int)] = None // The origin (top-left corner) of a large obstacle
+  val x = col * tileSize
+  val y = row * tileSize
+
 
   // Checks if the obstacle is part of a larger 2x2 obstacle
   def isPartOfLargeObstacle: Boolean = objectOrigin.isDefined

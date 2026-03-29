@@ -11,6 +11,8 @@ class WaveManager:
   var currentEnemy: Option[EnemyType] = None
   var delayBetweenEnemy: Int = 120
 
+  def hasWon = waveIndex == waveAmount
+
   def loadWave(filename: String) =
     val raw = Source.fromFile(filename).mkString
     val json = ujson.read(raw)

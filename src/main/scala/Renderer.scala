@@ -17,13 +17,18 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
 
   // Activates the other methods
-  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile], menu: BuildMenu, isPaused: Boolean, isAlive: Boolean) =
+  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile], menu: BuildMenu, isPaused: Boolean, isAlive: Boolean, hasWon: Boolean) =
     clear()
     drawMap()
     drawEnemy(enemies)
     drawProjectile(projectiles)
     drawTower(towers, enemies)
     drawMenu(menu)
+
+    if menu.activeTile.isDefined then
+      menu.activeTile.foreach( tile =>
+        graphics.drawImage(selectedTile1, tile.x, tile.y, tileSize, tileSize)
+      )
 
     graphics.save()
     if isPaused then
@@ -42,24 +47,34 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       graphics.font = scalafx.scene.text.Font.font("Arial", 30)
       graphics.fillText("GAME OVER", canvas.width.value / 2 - 90, canvas.height.value / 2)
       graphics.restore()
+      
+    graphics.save()
+    if hasWon then
+      graphics.fill = Color.rgb(0, 0, 0, 0.5)
+      graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
+      graphics.fill = Color.White
+      graphics.font = scalafx.scene.text.Font.font("Arial", 30)
+      graphics.fillText("YOU WON!", canvas.width.value / 2 - 80, canvas.height.value / 2)
+      graphics.restore()
 
 
   private def drawMenu(menu: BuildMenu) =
     if menu.isOpen then
 
+      val yOffset = 0 // TODO: If menu would pop up too high, place menu under the selected tile
       val width = menu.towerOptions.size * (menu.buttonSize + menu.padding) + menu.padding
 
       graphics.fill = Color.Grey
-      graphics.fillRoundRect(menu.x - 5, menu.y - 5, width, menu.buttonSize + 20, 50, 50)
+      graphics.fillRoundRect(menu.x - 5, menu.y - yOffset, width, menu.buttonSize + 20, 50, 50)
 
       menu.towerOptions.zipWithIndex.foreach( (TowerType, index) =>
         val buttonX = menu.x + index * (menu.buttonSize + menu.padding)
 
-        graphics.drawImage(TowerType.topImage, buttonX, menu.y, menu.buttonSize, menu.buttonSize)
+        graphics.drawImage(TowerType.topImage, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
 
         graphics.fill = Color.Red
         graphics.font = scalafx.scene.text.Font.font("Arial", 15)
-        graphics.fillText(s"${TowerType.cost}", buttonX, menu.y + 65)
+        graphics.fillText(s"${TowerType.cost}", buttonX, menu.y - yOffset + 65)
       )
 
   //Draws a tower

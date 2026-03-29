@@ -48,3 +48,11 @@ val pipingBagTop = Image(getClass.getResource("/graphics/pipingbag_top.png").toE
 
 // Piping
 val piping1 = Image(getClass.getResource("/graphics/piping_1.png").toExternalForm)
+
+// UI
+
+// Selection
+val selectedTile1 = Image(getClass.getResource("/graphics/selected_tile_1.png").toExternalForm)
+val selectedTile2 = Image(getClass.getResource("/graphics/selected_tile_2.png").toExternalForm)
+val selectedTile3 = Image(getClass.getResource("/graphics/selected_tile_3.png").toExternalForm)
+val selectedTile4 = Image(getClass.getResource("/graphics/selected_tile_4.png").toExternalForm)
