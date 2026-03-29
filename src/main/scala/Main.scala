@@ -18,17 +18,18 @@ object Main extends JFXApp3:
 
   def start() =
 
+    val jsonPath = getClass.getResource("/levels/test.json").getPath
+
     val tileSize = 32
 
     val player = Player()
 
     val waveManager = new WaveManager()
-    var currentWave = 0
 
     val buildMenu = BuildMenu()
 
     val mapManager = new MapManager(tileSize)
-    mapManager.loadMap(getClass.getResource("/levels/test.json").getPath, waveManager)
+    mapManager.loadMap(jsonPath, waveManager)
 
     // Tower stuff
     var towers = Buffer[Tower]()
@@ -42,7 +43,6 @@ object Main extends JFXApp3:
     var spawnedEnemies = 0
     var framesSinceLastSpawn = 0
     var framesSinceLastWave = 0
-    val delayBetweenEnemy = 120 // The amount of delay between spawning, should maybe vary according to wave?
     val delayBetweenWave = 8 * 60 // seconds * fps
     val enemyCount = mapManager.getEnemyCount
 
@@ -64,30 +64,37 @@ object Main extends JFXApp3:
 
     def updatePlayer() =
       enemies.foreach( enemy =>
-        if enemy.atGoal then
-          player.takeDamage()
+        if !enemy.isAlive then player.getMoney(enemy)
+        else if enemy.atGoal then player.takeDamage()
       )
+
       hpLabel.text = s"HP: ${player.HP}"
       moneyLabel.text = s"Money: ${player.money}"
 
     // For spawning enemies
     def spawnEnemies() =
-      if currentWave < waveManager.waveAmount then
-        if spawnedEnemies < enemyCount then
+      if waveManager.waveIndex < waveManager.waveAmount then
+        if spawnedEnemies < waveManager.enemyCount then
           framesSinceLastSpawn += 1 // Adds one to the counter
 
           // Spawns the enemies according to the delay set
-          if framesSinceLastSpawn == delayBetweenEnemy then
-            enemies += Doughnut(mapManager.getWaypointsWorld) // TODO: Match enemy type in wavemanager and add data to json
-            spawnedEnemies += 1 // Marks the enmy as spawned
+          if framesSinceLastSpawn >= waveManager.delayBetweenEnemy then
+            waveManager.currentEnemy.foreach {
+              case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld)
+              case EnemyType.TestEnemy => enemies += TestEnemy(mapManager.getWaypointsWorld)
+            }
+            spawnedEnemies += 1 // Marks the enemy as spawned
             framesSinceLastSpawn = 0 // Resets the counter
-        else
+        else if enemies.isEmpty then
           framesSinceLastWave += 1
-          if framesSinceLastWave == delayBetweenWave then
-            spawnedEnemies = 0
-            framesSinceLastWave = 0
+
+          if framesSinceLastWave >= delayBetweenWave then
             waveManager.waveIndex += 1
-            currentWave += 1
+
+            if waveManager.waveIndex < waveManager.waveAmount then
+              waveManager.loadWave(jsonPath)
+              spawnedEnemies = 0
+              framesSinceLastWave = 0
 
     val menuBar = new HBox {
       spacing = 20
@@ -154,8 +161,6 @@ object Main extends JFXApp3:
     val timer = AnimationTimer( _ =>
 
       spawnEnemies()
-
-      // updateProjectiles()
 
       enemies.foreach( _.update() )
       

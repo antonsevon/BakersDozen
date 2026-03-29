@@ -1,4 +1,4 @@
-import EnemyType.Doughnut
+import EnemyType.{Doughnut, TestEnemy}
 import TileType.Path
 import TowerType.{SprinkleGun, TestTower}
 import scalafx.Includes.jfxColor2sfx
@@ -91,7 +91,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
       enemy.enemyType match
         case Doughnut => graphics.drawImage(doughnut1, x, y, size, size)
-        case _ => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
+        case TestEnemy => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
     )
 
   // Clears the map

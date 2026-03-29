@@ -112,6 +112,7 @@ class MapManager(val tileSize: Int):
     enemyCount = waveManager.enemyCount
 
     tileGrid = Some(grid)
+    
 
   def getEnemyCount = enemyCount
 

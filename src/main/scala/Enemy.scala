@@ -1,9 +1,10 @@
-import EnemyType.Doughnut
+import EnemyType.{Doughnut, TestEnemy}
 
 import scala.math.*
 
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int):
-  case Doughnut extends EnemyType(150, 0.5, 100)
+  case Doughnut extends EnemyType(150, 0.5, 15)
+  case TestEnemy extends EnemyType(50, 1, 15)
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
 
@@ -51,3 +52,4 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
     if HP <= 0 then isAlive = false
 
 class Doughnut(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Doughnut)
+class TestEnemy(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, TestEnemy)

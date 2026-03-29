@@ -6,5 +6,14 @@ class Player:
   def takeDamage() = HP -= 1
 
   def spendMoney(amount: Int) = money -= amount
+  
+  def getMoney(target: Enemy | Tile) =
+    target match {
+      case enemy: Enemy   => 
+        if !enemy.isAlive then
+          money += enemy.reward
+      case obstacle: Tile => ???
+      case _              => ()
+    }
 
   def update() = ???
