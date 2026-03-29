@@ -23,6 +23,7 @@ object Main extends JFXApp3:
     val player = Player()
 
     val waveManager = new WaveManager()
+    var currentWave = 0
 
     val buildMenu = BuildMenu()
 
@@ -42,7 +43,7 @@ object Main extends JFXApp3:
     var framesSinceLastSpawn = 0
     var framesSinceLastWave = 0
     val delayBetweenEnemy = 120 // The amount of delay between spawning, should maybe vary according to wave?
-    val delayBetweenWave = 360 // Frames
+    val delayBetweenWave = 8 * 60 // seconds * fps
     val enemyCount = mapManager.getEnemyCount
 
     val renderer = new Renderer(mapManager, tileSize)
@@ -71,20 +72,22 @@ object Main extends JFXApp3:
 
     // For spawning enemies
     def spawnEnemies() =
-      if spawnedEnemies < enemyCount then
-        framesSinceLastSpawn += 1 // Adds one to the counter
+      if currentWave < waveManager.waveAmount then
+        if spawnedEnemies < enemyCount then
+          framesSinceLastSpawn += 1 // Adds one to the counter
 
-        // Spawns the enemies according to the delay set
-        if framesSinceLastSpawn == delayBetweenEnemy then
-          enemies += Doughnut(mapManager.getWaypointsWorld) // TODO: Match enemy type in wavemanager and add data to json
-          spawnedEnemies += 1 // Marks the enmy as spawned
-          framesSinceLastSpawn = 0 // Resets the counter
-      else
-        framesSinceLastWave += 1
-        if framesSinceLastWave == delayBetweenWave then
-          spawnedEnemies = 0
-          waveManager.waveIndex += 1
-          framesSinceLastWave = 0
+          // Spawns the enemies according to the delay set
+          if framesSinceLastSpawn == delayBetweenEnemy then
+            enemies += Doughnut(mapManager.getWaypointsWorld) // TODO: Match enemy type in wavemanager and add data to json
+            spawnedEnemies += 1 // Marks the enmy as spawned
+            framesSinceLastSpawn = 0 // Resets the counter
+        else
+          framesSinceLastWave += 1
+          if framesSinceLastWave == delayBetweenWave then
+            spawnedEnemies = 0
+            framesSinceLastWave = 0
+            waveManager.waveIndex += 1
+            currentWave += 1
 
     val menuBar = new HBox {
       spacing = 20
@@ -174,4 +177,3 @@ object Main extends JFXApp3:
   end start
 
 end Main
-
