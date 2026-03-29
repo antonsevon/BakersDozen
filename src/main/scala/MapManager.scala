@@ -73,7 +73,7 @@ class MapManager(val tileSize: Int):
     )
 
   // Loads the map from json file
-  def loadMap(filename: String): Unit =
+  def loadMap(filename: String, waveManager: WaveManager): Unit =
     val raw = Source.fromFile(filename).mkString
     val json = ujson.read(raw)
     
@@ -107,7 +107,9 @@ class MapManager(val tileSize: Int):
     waypoints = json("path").arr.map( wp =>
       (wp(0).num.toInt, wp(1).num.toInt) ).toVector
 
-    enemyCount = json("waves")(0)("count").num.toInt
+    waveManager.loadWave(filename)
+
+    enemyCount = waveManager.enemyCount
 
     tileGrid = Some(grid)
 

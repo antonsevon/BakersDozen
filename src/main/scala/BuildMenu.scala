@@ -8,7 +8,7 @@ class BuildMenu:
   val padding = 2
 
   val buttonSize: Double = 40
-  val menuWidth: Double = 100
+  
   val menuHeight: Double = 50
 
   val towerOptions: List[TowerType] = List(SprinkleGun, TestTower)

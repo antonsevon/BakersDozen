@@ -22,10 +22,12 @@ object Main extends JFXApp3:
 
     val player = Player()
 
+    val waveManager = new WaveManager()
+
     val buildMenu = BuildMenu()
 
     val mapManager = new MapManager(tileSize)
-    mapManager.loadMap(getClass.getResource("/levels/test.json").getPath)
+    mapManager.loadMap(getClass.getResource("/levels/test.json").getPath, waveManager)
 
     // Tower stuff
     var towers = Buffer[Tower]()
@@ -38,7 +40,9 @@ object Main extends JFXApp3:
     val spawnPos = mapManager.getWaypoints.head
     var spawnedEnemies = 0
     var framesSinceLastSpawn = 0
-    val delayFrames = 120 // The amount of delay between spawning, should maybe vary according to wave?
+    var framesSinceLastWave = 0
+    val delayBetweenEnemy = 120 // The amount of delay between spawning, should maybe vary according to wave?
+    val delayBetweenWave = 360 // Frames
     val enemyCount = mapManager.getEnemyCount
 
     val renderer = new Renderer(mapManager, tileSize)
@@ -71,10 +75,16 @@ object Main extends JFXApp3:
         framesSinceLastSpawn += 1 // Adds one to the counter
 
         // Spawns the enemies according to the delay set
-        if framesSinceLastSpawn == delayFrames then
-          enemies += Doughnut(mapManager.getWaypointsWorld)
+        if framesSinceLastSpawn == delayBetweenEnemy then
+          enemies += Doughnut(mapManager.getWaypointsWorld) // TODO: Match enemy type in wavemanager and add data to json
           spawnedEnemies += 1 // Marks the enmy as spawned
           framesSinceLastSpawn = 0 // Resets the counter
+      else
+        framesSinceLastWave += 1
+        if framesSinceLastWave == delayBetweenWave then
+          spawnedEnemies = 0
+          waveManager.waveIndex += 1
+          framesSinceLastWave = 0
 
     val menuBar = new HBox {
       spacing = 20
@@ -97,13 +107,15 @@ object Main extends JFXApp3:
           val mouseX = m.getX
           val mouseY = m.getY
 
-          val newY = m.getY - menuBar.getHeight
-
           if buildMenu.isOpen then
-            val relativeX = m.getX - buildMenu.x
-            val relativeY = m.getY - buildMenu.y
+            val menuWidth = buildMenu.towerOptions.size * (buildMenu.buttonSize + buildMenu.padding)
 
-            if relativeY >= 0 && relativeY <= buildMenu.buttonSize then
+            val insideMenu: Boolean =
+              mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
+                mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize
+
+            if insideMenu then
+              val relativeX = mouseX - buildMenu.x
               val clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
 
               if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
@@ -123,9 +135,9 @@ object Main extends JFXApp3:
                     player.spendMoney(newTower.cost)
                   )
 
-                buildMenu.close()
-              else
-                buildMenu.close()
+              buildMenu.close()
+            else
+              buildMenu.close()
           else
             mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
               if tile.tileType == Grass && !buildMenu.isOpen then
@@ -147,7 +159,6 @@ object Main extends JFXApp3:
       towers.foreach( _.update(enemies.toSeq) )
 
       updatePlayer()
-      println(player.HP)
 
       enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
 
