@@ -20,8 +20,8 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
     clear()
     drawMap()
     drawEnemy(enemies)
-    drawTower(towers, enemies)
     drawProjectile(projectiles)
+    drawTower(towers, enemies)
     drawMenu(menu)
 
   private def drawMenu(menu: BuildMenu) =

@@ -62,6 +62,10 @@ object Main extends JFXApp3:
       style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
     }
 
+    val waveLabel = new Label(s"Wave: ${waveManager.waveIndex + 1} / ${waveManager.waveAmount}") {
+      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+    }
+
     def updatePlayer() =
       enemies.foreach( enemy =>
         if !enemy.isAlive then player.getMoney(enemy)
@@ -70,6 +74,7 @@ object Main extends JFXApp3:
 
       hpLabel.text = s"HP: ${player.HP}"
       moneyLabel.text = s"Money: ${player.money}"
+      waveLabel.text = s"Wave: ${waveManager.waveIndex + 1} / ${waveManager.waveAmount}"
 
     // For spawning enemies
     def spawnEnemies() =
@@ -88,7 +93,7 @@ object Main extends JFXApp3:
         else if enemies.isEmpty then
           framesSinceLastWave += 1
 
-          if framesSinceLastWave >= delayBetweenWave then
+          if framesSinceLastWave >= delayBetweenWave && waveManager.waveIndex < waveManager.waveAmount - 1 then
             waveManager.waveIndex += 1
 
             if waveManager.waveIndex < waveManager.waveAmount then
@@ -100,7 +105,7 @@ object Main extends JFXApp3:
       spacing = 20
       padding = Insets(10)
       style = "-fx-background-color: #333; -fx-text-fill: white;"
-      children = Seq(hpLabel, moneyLabel)
+      children = Seq(hpLabel, moneyLabel, waveLabel)
     }
 
     val root = new BorderPane {
