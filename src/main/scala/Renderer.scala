@@ -1,6 +1,7 @@
 import EnemyType.{Doughnut, TestEnemy}
+import ProjectileType.{Piping, Sprinkle}
 import TileType.Path
-import TowerType.{SprinkleGun, PipingBag}
+import TowerType.{PipingBag, SprinkleGun}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
@@ -77,15 +78,19 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   private def drawProjectile(projectiles: Seq[Projectile]): Unit =
     val size = 5 // TODO: Make a size val unique to projectiles maybe
-
-    graphics.fill = Color.Red
     
     for projectile <- projectiles do
 
       val x = projectile.x - size / 2
       val y = projectile.y - size / 2
 
-      graphics.fillRect(x, y, size / 2, size)
+      projectile.projectileType match
+        case Sprinkle =>
+          graphics.fill = Color.Red
+          graphics.fillRect(x, y, size / 2, size)
+        case Piping =>
+          graphics.fill = Color.MintCream
+          graphics.fillRect(x, y, size / 2, size)
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
@@ -101,6 +106,9 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       enemy.enemyType match
         case Doughnut => graphics.drawImage(doughnut1, x, y, size, size)
         case TestEnemy => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
+
+      if enemy.isSlowed then
+        graphics.drawImage(piping1, enemy.x - size / 2, enemy.y - size / 2, size, size)
     )
 
   // Clears the map

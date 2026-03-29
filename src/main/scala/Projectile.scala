@@ -1,6 +1,12 @@
+import ProjectileType.{Piping, Sprinkle}
+
 import scala.math.hypot
 
-class Projectile(var x: Double, var y: Double, tower: Tower, target: Enemy | Tile):
+enum ProjectileType:
+  case Sprinkle
+  case Piping
+
+trait Projectile(var x: Double, var y: Double, tower: Tower, target: Enemy | Tile, val projectileType: ProjectileType):
 
   val speed: Double = tower.projSpeed
   var atGoal = false
@@ -44,3 +50,16 @@ class Projectile(var x: Double, var y: Double, tower: Tower, target: Enemy | Til
 
   def update(): Unit =
     updateProjectile()
+
+class Sprinkle(x: Double, y: Double, tower: SprinkleGun, target: Enemy | Tile) extends Projectile(x, y, tower, target, Sprinkle)
+
+class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy | Tile) extends Projectile(x, y, tower, target, Piping):
+  var effectClock: Int = 0
+
+  override def update(): Unit =
+    super.update()
+
+    if atGoal then
+      target match
+        case enemy: Enemy => enemy.applySlowing(tower.effectAmount, tower.effectTime)
+        case _ => ()

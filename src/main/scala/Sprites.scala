@@ -42,3 +42,9 @@ val sprinkleGunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom
 
 // Piping bag
 val pipingBagTop = Image(getClass.getResource("/graphics/pipingbag_top.png").toExternalForm)
+
+
+// Effects
+
+// Piping
+val piping1 = Image(getClass.getResource("/graphics/piping_1.png").toExternalForm)

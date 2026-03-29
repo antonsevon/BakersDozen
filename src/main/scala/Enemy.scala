@@ -14,16 +14,33 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   var y = waypoints.head._2
 
   private var HP: Double = enemyType.HP
-  var speed: Double = enemyType.speed
+  var baseSpeed: Double = enemyType.speed
+  var currentSpeed: Double = baseSpeed
+  var slowTimer: Int = 0
   var reward: Int = enemyType.reward
   var atGoal = false
   var isAlive = true
+  var isSlowed = false
 
   var nextTargetIndx = 0
   var target = waypoints(nextTargetIndx)
 
+  def applySlowing(amount: Double, duration: Int) =
+    currentSpeed = baseSpeed * amount
+    slowTimer = duration
+    isSlowed = true
+
+  def updateStatus() =
+    if slowTimer > 0 then
+      slowTimer -= 1
+      if slowTimer == 0 then
+        currentSpeed = baseSpeed
+        isSlowed = false
+
   // Updates the state of an enemy
   def update(): Unit =
+    updateStatus()
+
     // Gets the index of the next waypoint, if enemy isn't on the last one
     if nextTargetIndx < waypoints.length then
       target = waypoints(nextTargetIndx)
@@ -37,13 +54,13 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
       // If close enough to the next waypoint (distance < speed), update the location to the waypoint coordinates,
       // else get the location by vector normalization
       // else the enemy is at the final waypoint (goal)
-      if distance < speed then
+      if distance < currentSpeed then
         x = targetX
         y = targetY
         nextTargetIndx += 1
       else
-        x += (distX / distance) * speed
-        y += (distY / distance) * speed
+        x += (distX / distance) * currentSpeed
+        y += (distY / distance) * currentSpeed
     else atGoal = true
 
   // Substracts the amount from enemy's HP

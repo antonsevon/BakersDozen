@@ -19,7 +19,7 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType):
 
   var currentAngle: Double = 0
 
-  var activeProjectiles: Buffer[Projectile] = Buffer[Projectile]()
+  var activeProjectiles = Buffer[Projectile]()
 
   // Updates stuff :)
   def update(enemies: Seq[Enemy]) =
@@ -54,12 +54,7 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType):
       currentAngle
 
   // Shoots at the enemy
-  def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles, add firerate constriction
-
-    val projectile = new Projectile(this.x, this.y, this, target)
-
-    activeProjectiles += projectile
-
+  def shoot(target: Enemy | Tile): Unit
 
   // def upgrade(): Unit
 
@@ -69,12 +64,21 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType):
 
 end Tower
 
-class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun)
+class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun):
+
+  def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles, add firerate constriction
+
+    val projectile = new Sprinkle(this.x, this.y, this, target)
+
+    activeProjectiles += projectile
+
 
 class PipingBag(x: Double, y: Double) extends Tower(x, y, PipingBag):
-  
-  override def shoot(target: Enemy | Tile) = // TODO: Change to shoot piping projectile
-    
-    val projectile = new Projectile(this.x, this.y, this, target)
-    
+  var effectTime: Int = 8 * 60 // seconds * fps
+  var effectAmount: Double = 0.5
+
+  override def shoot(target: Enemy | Tile) =
+
+    val projectile = new Piping(this.x, this.y, this, target)
+
     activeProjectiles += projectile
