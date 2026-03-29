@@ -17,6 +17,8 @@ import scalafx.scene.shape.Rectangle
 object Main extends JFXApp3:
 
   def start() =
+    
+    var isPaused = false
 
     val jsonPath = getClass.getResource("/levels/test.json").getPath
 
@@ -100,12 +102,21 @@ object Main extends JFXApp3:
               waveManager.loadWave(jsonPath)
               spawnedEnemies = 0
               framesSinceLastWave = 0
+    
+    // Pause button for pausing the game
+    val pauseButton = new Button("Pause") { // TODO: Add images for pause and resume
+      onAction = _ => {
+        isPaused = !isPaused
+        text = if isPaused then "Resume" else "Pause"
+      }
+    }
 
+    // Menu bar for info and pausing
     val menuBar = new HBox {
       spacing = 20
       padding = Insets(10)
       style = "-fx-background-color: #333; -fx-text-fill: white;"
-      children = Seq(hpLabel, moneyLabel, waveLabel)
+      children = Seq(hpLabel, moneyLabel, waveLabel, pauseButton)
     }
 
     val root = new BorderPane {
@@ -119,67 +130,69 @@ object Main extends JFXApp3:
 
         // Handles mouse clicks
         renderer.canvas.onMouseClicked = (m: scalafx.scene.input.MouseEvent) => {
-          val mouseX = m.getX
-          val mouseY = m.getY
-
-          if buildMenu.isOpen then
-            val menuWidth = buildMenu.towerOptions.size * (buildMenu.buttonSize + buildMenu.padding)
-
-            val insideMenu: Boolean =
-              mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
-                mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize
-
-            if insideMenu then
-              val relativeX = mouseX - buildMenu.x
-              val clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
-
-              if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
-                val selectedTower = buildMenu.towerOptions(clickedIndex)
-
-                if player.money >= selectedTower.cost then
-                  buildMenu.activeTile.foreach( tile =>
-                    val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
-                    val centerY = tile.row * tileSize + tileSize / 2.0
-
-                    val newTower = selectedTower match
-                      case SprinkleGun => new SprinkleGun(centerX, centerY)
-                      case TestTower => new TestTower(centerX, centerY)
-
-                    towers += newTower
-                    tile.placeTower(newTower)
-                    player.spendMoney(newTower.cost)
-                  )
-
-              buildMenu.close()
+          if !isPaused then
+            val mouseX = m.getX
+            val mouseY = m.getY
+  
+            if buildMenu.isOpen then
+              val menuWidth = buildMenu.towerOptions.size * (buildMenu.buttonSize + buildMenu.padding)
+  
+              val insideMenu: Boolean =
+                mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
+                  mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize
+  
+              if insideMenu then
+                val relativeX = mouseX - buildMenu.x
+                val clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
+  
+                if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
+                  val selectedTower = buildMenu.towerOptions(clickedIndex)
+  
+                  if player.money >= selectedTower.cost then
+                    buildMenu.activeTile.foreach( tile =>
+                      val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
+                      val centerY = tile.row * tileSize + tileSize / 2.0
+  
+                      val newTower = selectedTower match
+                        case SprinkleGun => new SprinkleGun(centerX, centerY)
+                        case TestTower => new TestTower(centerX, centerY)
+  
+                      towers += newTower
+                      tile.placeTower(newTower)
+                      player.spendMoney(newTower.cost)
+                    )
+  
+                buildMenu.close()
+              else
+                buildMenu.close()
             else
-              buildMenu.close()
-          else
-            mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
-              if tile.tileType == Grass && !buildMenu.isOpen then
-                buildMenu.open(mouseX, mouseY, tile)
-            )
+              mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
+                if tile.tileType == Grass && !buildMenu.isOpen then
+                  buildMenu.open(mouseX, mouseY, tile)
+              )
+            }
           }
-        }
 
     // Updates the game 60 times a second
     // Calls on the "update" methods
     val timer = AnimationTimer( _ =>
+      if !isPaused then
 
-      spawnEnemies()
-
-      enemies.foreach( _.update() )
-      
-      towers.foreach( _.update(enemies.toSeq) )
-
-      updatePlayer()
-
-      enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
-
-      // Here to fix a bug where the first two projectiles don't despawn. Fix in post
-      projectiles = projectiles.filter( projectile => !projectile.atGoal )
+        spawnEnemies()
+  
+        enemies.foreach( _.update() )
+        
+        towers.foreach( _.update(enemies.toSeq) )
+  
+        updatePlayer()
+  
+        enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
+  
+        // Here to fix a bug where the first two projectiles don't despawn. Fix in post
+        projectiles = projectiles.filter( projectile => !projectile.atGoal )
 
       val allProjectiles = towers.flatMap(_.activeProjectiles)
-      renderer.render(enemies.toSeq, towers.toSeq, allProjectiles.toSeq, buildMenu)
+      renderer.render(enemies.toSeq, towers.toSeq, allProjectiles.toSeq, buildMenu, isPaused)
     )
 
     timer.start()
