@@ -59,8 +59,9 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
         y = targetY
         nextTargetIndx += 1
       else
-        x += (distX / distance) * currentSpeed
-        y += (distY / distance) * currentSpeed
+        if distance > 0 then
+          x += (distX / distance) * currentSpeed
+          y += (distY / distance) * currentSpeed
     else atGoal = true
 
   // Substracts the amount from enemy's HP

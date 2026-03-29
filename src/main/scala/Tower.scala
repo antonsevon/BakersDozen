@@ -48,7 +48,12 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType):
       case Some(target) =>
         val xDiff = x - target.x
         val yDiff = y - target.y
-        currentAngle = toDegrees(atan2(yDiff, xDiff))
+
+        val angle = toDegrees(atan2(yDiff, xDiff))
+
+        if !angle.isNaN && !angle.isInfinity then
+          currentAngle = angle
+
       case None => ()
 
       currentAngle

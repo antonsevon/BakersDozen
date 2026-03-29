@@ -25,6 +25,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
     drawTower(towers, enemies)
     drawMenu(menu)
 
+    graphics.save()
     if isPaused then
       graphics.fill = Color.rgb(0, 0, 0, 0.5)
       graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
@@ -32,6 +33,8 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       graphics.fill = Color.White
       graphics.font = scalafx.scene.text.Font.font("Arial", 30)
       graphics.fillText("PAUSED", canvas.width.value / 2 - 50, canvas.height.value / 2)
+
+      graphics.restore()
 
   private def drawMenu(menu: BuildMenu) =
     if menu.isOpen then
@@ -65,7 +68,8 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
         case _ =>
           graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
 
-      graphics.rotate(tower.findAngle(enemies))
+      val angle = tower.findAngle(enemies)
+      graphics.rotate(angle)
 
       tower.towerType match
         case SprinkleGun =>
@@ -99,7 +103,6 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
     // graphics.fill = Color.Red
 
     enemies.foreach( enemy =>
-
       val x = enemy.x - tileSize / 2
       val y = enemy.y - tileSize / 2
 
@@ -108,11 +111,13 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
         case TestEnemy => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
 
       if enemy.isSlowed then
-        graphics.drawImage(piping1, enemy.x - size / 2, enemy.y - size / 2, size, size)
+        if piping1 != null then
+          graphics.drawImage(piping1, enemy.x - size / 2, enemy.y - size / 2, size, size)
     )
 
   // Clears the map
   private def clear(): Unit =
+    graphics.setTransform(1, 0, 0, 1, 0, 0)
     graphics.setFill(Color.Black)
     graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
 

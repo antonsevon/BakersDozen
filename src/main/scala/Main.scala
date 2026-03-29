@@ -17,7 +17,7 @@ import scalafx.scene.shape.Rectangle
 object Main extends JFXApp3:
 
   def start() =
-    
+
     var isPaused = false
 
     val jsonPath = getClass.getResource("/levels/test.json").getPath
@@ -102,7 +102,7 @@ object Main extends JFXApp3:
               waveManager.loadWave(jsonPath)
               spawnedEnemies = 0
               framesSinceLastWave = 0
-    
+
     // Pause button for pausing the game
     val pauseButton = new Button("Pause") { // TODO: Add images for pause and resume
       onAction = _ => {
@@ -133,35 +133,38 @@ object Main extends JFXApp3:
           if !isPaused then
             val mouseX = m.getX
             val mouseY = m.getY
-  
+
             if buildMenu.isOpen then
               val menuWidth = buildMenu.towerOptions.size * (buildMenu.buttonSize + buildMenu.padding)
-  
+
               val insideMenu: Boolean =
                 mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
                   mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize
-  
+
               if insideMenu then
                 val relativeX = mouseX - buildMenu.x
-                val clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
-  
+                var clickedIndex = 0
+
+                if (buildMenu.buttonSize + buildMenu.padding) > 0 then
+                  clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
+
                 if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
                   val selectedTower = buildMenu.towerOptions(clickedIndex)
-  
+
                   if player.money >= selectedTower.cost then
                     buildMenu.activeTile.foreach( tile =>
                       val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
                       val centerY = tile.row * tileSize + tileSize / 2.0
-  
+
                       val newTower = selectedTower match
                         case SprinkleGun => new SprinkleGun(centerX, centerY)
                         case PipingBag => new PipingBag(centerX, centerY)
-  
+
                       towers += newTower
                       tile.placeTower(newTower)
                       player.spendMoney(newTower.cost)
                     )
-  
+
                 buildMenu.close()
               else
                 buildMenu.close()
@@ -179,15 +182,15 @@ object Main extends JFXApp3:
       if !isPaused then
 
         spawnEnemies()
-  
+
         enemies.foreach( _.update() )
-        
+
         towers.foreach( _.update(enemies.toSeq) )
-  
+
         updatePlayer()
-  
+
         enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
-  
+
         // Here to fix a bug where the first two projectiles don't despawn. Fix in post
         projectiles = projectiles.filter( projectile => !projectile.atGoal )
 
