@@ -1,6 +1,6 @@
 import EnemyType.{Doughnut, TestEnemy}
 import TileType.Path
-import TowerType.{SprinkleGun, TestTower}
+import TowerType.{SprinkleGun, PipingBag}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
@@ -60,17 +60,17 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
       tower.towerType match
         case SprinkleGun =>
-          graphics.drawImage(sprinklegunBottom, -size/2, -size/2, size, size)
+          graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
         case _ =>
-          graphics.drawImage(sprinklegunBottom, -size/2, -size/2, size, size)
+          graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
 
       graphics.rotate(tower.findAngle(enemies))
 
       tower.towerType match
         case SprinkleGun =>
           graphics.drawImage(SprinkleGun.topImage, -size/2, -size/2, size, size)
-        case TestTower =>
-          graphics.drawImage(TestTower.topImage, -size/2, -size/2, size, size)
+        case PipingBag =>
+          graphics.drawImage(PipingBag.topImage, -size/2, -size/2, size, size)
 
       graphics.restore()
     )

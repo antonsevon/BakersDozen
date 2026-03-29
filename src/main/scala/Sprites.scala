@@ -36,9 +36,9 @@ val doughnut1 = Image(getClass.getResource("/graphics/doughnut_1.png").toExterna
 
 // Towers
 
-// Sprinklegun
-val sprinklegunTop = Image(getClass.getResource("/graphics/sprinklegun_top.png").toExternalForm)
-val sprinklegunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
+// Sprinkle gun
+val sprinkleGunTop = Image(getClass.getResource("/graphics/sprinklegun_top.png").toExternalForm)
+val sprinkleGunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
 
-// Test gun
-val testgunTop = Image(getClass.getResource("/graphics/testgun_top.png").toExternalForm)
+// Piping bag
+val pipingBagTop = Image(getClass.getResource("/graphics/pipingbag_top.png").toExternalForm)

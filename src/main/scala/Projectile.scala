@@ -5,21 +5,31 @@ class Projectile(var x: Double, var y: Double, tower: Tower, target: Enemy | Til
   val speed: Double = tower.projSpeed
   var atGoal = false
 
-  def update(): Unit =
+  // Returns the target's location as (x, y)
+  def getXY(): (Double, Double) =
+    target match
+      case enemy: Enemy => (enemy.x, enemy.y)
+      case obstacle: Tile => (obstacle.worldPos()._1, obstacle.worldPos()._2)
 
-    // Gets the target coordinates
-    val (targetX, targetY) =
-      target match
-        case enemy: Enemy => (enemy.x, enemy.y)
-        case obstacle: Tile => (obstacle.worldPos()._1, obstacle.worldPos()._2)
-
-    // Calculates the distance between projectile and the target
+  def getDistanceXY(): (Double, Double) =
+    val (targetX, targetY) = getXY()
     val distX = targetX - x
     val distY = targetY - y
-    val distance = hypot(distX, distY)
 
-    // Updates the position of the projectile, deleting it if it's at its target
-    if distance < speed then
+    (distX, distY)
+
+
+  def getDistance(): Double =
+   val distX = getDistanceXY()._1
+   val distY = getDistanceXY()._2
+
+    hypot(distX, distY)
+
+  def updateProjectile() =
+    val (targetX, targetY) = getXY()
+    val (distX, distY) = getDistanceXY()
+
+    if getDistance() < speed then
       x = targetX
       y = targetY
       atGoal = true
@@ -29,5 +39,8 @@ class Projectile(var x: Double, var y: Double, tower: Tower, target: Enemy | Til
         case obstacle: Tile => ??? //TODO: Add obstacle damage
 
     else
-      x += (distX / distance) * speed
-      y += (distY / distance) * speed
+      x += (distX / getDistance()) * speed
+      y += (distY / getDistance()) * speed
+
+  def update(): Unit =
+    updateProjectile()

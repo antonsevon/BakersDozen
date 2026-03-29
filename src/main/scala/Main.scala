@@ -1,5 +1,5 @@
 import TileType.Grass
-import TowerType.{SprinkleGun, TestTower}
+import TowerType.{SprinkleGun, PipingBag}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -155,7 +155,7 @@ object Main extends JFXApp3:
   
                       val newTower = selectedTower match
                         case SprinkleGun => new SprinkleGun(centerX, centerY)
-                        case TestTower => new TestTower(centerX, centerY)
+                        case PipingBag => new PipingBag(centerX, centerY)
   
                       towers += newTower
                       tile.placeTower(newTower)

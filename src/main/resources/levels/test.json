@@ -1,6 +1,6 @@
 {
   "level": 1,
-  "waveAmount": 2,
+  "waveAmount": 6,
   "rows": 10,
   "cols": 16,
   "layout": [
@@ -19,6 +19,10 @@
   "path": [[0,1], [4,1], [4, 8], [9,8], [9, 1], [14, 1], [14, 8], [15, 8]],
   "waves": [
     {"type": "doughnut", "count": 10, "delay": 2},
+    {"type": "test", "count": 10, "delay": 1.5},
+    {"type": "doughnut", "count": 20, "delay": 2},
+    {"type": "test", "count": 10, "delay": 1.5},
+    {"type": "doughnut", "count": 20, "delay": 2},
     {"type": "test", "count": 10, "delay": 1.5}
   ]
 }

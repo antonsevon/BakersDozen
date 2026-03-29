@@ -1,4 +1,4 @@
-import TowerType.{SprinkleGun, TestTower}
+import TowerType.{SprinkleGun, PipingBag}
 
 class BuildMenu:
   var isOpen: Boolean = false
@@ -11,7 +11,7 @@ class BuildMenu:
   
   val menuHeight: Double = 50
 
-  val towerOptions: List[TowerType] = List(SprinkleGun, TestTower)
+  val towerOptions: List[TowerType] = List(SprinkleGun, PipingBag)
 
   def open(x: Double, y: Double, tile: Tile) =
     this.x = x

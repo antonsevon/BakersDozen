@@ -1,12 +1,12 @@
-import TowerType.{SprinkleGun, TestTower}
+import TowerType.{SprinkleGun, PipingBag}
 import scalafx.scene.image.Image
 
 import scala.math.*
 import scala.collection.mutable.Buffer
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val topImage: Image, val bottomImage: Image):
-  case SprinkleGun extends TowerType(60, 30, 100, sprinklegunTop, sprinklegunBottom)
-  case TestTower extends TowerType(100, 10, 200, testgunTop, sprinklegunBottom)
+  case SprinkleGun extends TowerType(60, 30, 100, sprinkleGunTop, sprinkleGunBottom)
+  case PipingBag extends TowerType(100, 10, 200, pipingBagTop, sprinkleGunBottom)
 
 trait Tower(val x: Double, val y: Double, var towerType: TowerType):
   var range: Double = towerType.baseRange
@@ -69,8 +69,12 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType):
 
 end Tower
 
-class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun):
-  towerType = SprinkleGun
+class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun)
 
-class TestTower(x: Double, y: Double) extends Tower(x, y, TestTower):
-  towerType = TestTower
+class PipingBag(x: Double, y: Double) extends Tower(x, y, PipingBag):
+  
+  override def shoot(target: Enemy | Tile) = // TODO: Change to shoot piping projectile
+    
+    val projectile = new Projectile(this.x, this.y, this, target)
+    
+    activeProjectiles += projectile
