@@ -5,14 +5,14 @@ import scala.math.*
 import scala.collection.mutable.Buffer
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val topImage: Image, val bottomImage: Image):
-  case SprinkleGun extends TowerType(60, 30, 100, sprinkleGunTop, sprinkleGunBottom)
-  case PipingBag extends TowerType(100, 10, 200, pipingBagTop, sprinkleGunBottom)
+  case SprinkleGun extends TowerType(3, 30, 100, sprinkleGunTop, sprinkleGunBottom)
+  case PipingBag extends TowerType(2, 10, 200, pipingBagTop, sprinkleGunBottom)
 
 trait Tower(val x: Double, val y: Double, var towerType: TowerType):
-  var range: Double = towerType.baseRange
+  var range: Double = towerType.baseRange * 64 // TODO: Make a file for tile size etc for everyone to use <3
   var damage: Double = towerType.baseDamage
   var cost: Int = towerType.cost
-  var projSpeed: Double = 2
+  var projSpeed: Double = 4
   var fireRate: Int = 30 // In frames
   var reloadTime = 0
   var level: Int = 1 // 1-3

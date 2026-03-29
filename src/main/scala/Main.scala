@@ -22,7 +22,7 @@ object Main extends JFXApp3:
 
     val jsonPath = getClass.getResource("/levels/test.json").getPath
 
-    val tileSize = 32
+    val tileSize = 64
 
     val player = Player()
 

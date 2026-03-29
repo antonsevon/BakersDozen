@@ -50,7 +50,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       val width = menu.towerOptions.size * (menu.buttonSize + menu.padding) + menu.padding
 
       graphics.fill = Color.Grey
-      graphics.fillRoundRect(menu.x - 5, menu.y - 5, width, menu.buttonSize + 10, 10, 10)
+      graphics.fillRoundRect(menu.x - 5, menu.y - 5, width, menu.buttonSize + 20, 50, 50)
 
       menu.towerOptions.zipWithIndex.foreach( (TowerType, index) =>
         val buttonX = menu.x + index * (menu.buttonSize + menu.padding)
@@ -58,13 +58,13 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
         graphics.drawImage(TowerType.topImage, buttonX, menu.y, menu.buttonSize, menu.buttonSize)
 
         graphics.fill = Color.Red
-        graphics.font = scalafx.scene.text.Font.font("Arial", 10)
-        graphics.fillText(s"${TowerType.cost}", buttonX, menu.y + 43)
+        graphics.font = scalafx.scene.text.Font.font("Arial", 15)
+        graphics.fillText(s"${TowerType.cost}", buttonX, menu.y + 65)
       )
 
   //Draws a tower
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) = // TODO: Add bottom to sprinkle gun
-    val size = 35
+    val size = 60
 
     towers.foreach( tower =>
       graphics.save()
@@ -106,7 +106,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
-    val size = 30 // TODO: Make a size val to unique enemies
+    val size = 50 // TODO: Make a size val to unique enemies
 
     // graphics.fill = Color.Red
 
@@ -115,7 +115,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       val y = enemy.y - tileSize / 2
 
       enemy.enemyType match
-        case Doughnut => graphics.drawImage(doughnut1, x, y, size, size)
+        case Doughnut => graphics.drawImage(doughnut1, enemy.x - size / 2, enemy.y - size / 2, size, size)
         case TestEnemy => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
 
       if enemy.isSlowed then

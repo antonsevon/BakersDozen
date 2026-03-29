@@ -5,11 +5,11 @@ class BuildMenu:
   var x: Double = 0
   var y: Double = 0
   var activeTile: Option[Tile] = None
-  val padding = 2
+  val padding = 10
 
-  val buttonSize: Double = 40
+  val buttonSize: Double = 60
   
-  val menuHeight: Double = 50
+  val menuHeight: Double = 30
 
   val towerOptions: List[TowerType] = List(SprinkleGun, PipingBag)
 
