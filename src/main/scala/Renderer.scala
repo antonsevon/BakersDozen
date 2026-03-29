@@ -17,7 +17,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
 
   // Activates the other methods
-  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile], menu: BuildMenu, isPaused: Boolean) =
+  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile], menu: BuildMenu, isPaused: Boolean, isAlive: Boolean) =
     clear()
     drawMap()
     drawEnemy(enemies)
@@ -29,12 +29,20 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
     if isPaused then
       graphics.fill = Color.rgb(0, 0, 0, 0.5)
       graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
-
       graphics.fill = Color.White
       graphics.font = scalafx.scene.text.Font.font("Arial", 30)
       graphics.fillText("PAUSED", canvas.width.value / 2 - 50, canvas.height.value / 2)
-
       graphics.restore()
+
+    graphics.save()
+    if !isAlive then
+      graphics.fill = Color.rgb(0, 0, 0, 0.5)
+      graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
+      graphics.fill = Color.White
+      graphics.font = scalafx.scene.text.Font.font("Arial", 30)
+      graphics.fillText("GAME OVER", canvas.width.value / 2 - 90, canvas.height.value / 2)
+      graphics.restore()
+
 
   private def drawMenu(menu: BuildMenu) =
     if menu.isOpen then
@@ -56,7 +64,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   //Draws a tower
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) = // TODO: Add bottom to sprinkle gun
-    val size = 40
+    val size = 35
 
     towers.foreach( tower =>
       graphics.save()

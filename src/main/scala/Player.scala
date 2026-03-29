@@ -3,6 +3,8 @@ class Player:
   var money: Int = 500000
   var HP: Int = 10
 
+  def isAlive = HP > 0
+
   def takeDamage() = HP -= 1
 
   def spendMoney(amount: Int) = money -= amount
