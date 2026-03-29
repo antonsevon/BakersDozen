@@ -27,7 +27,10 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
     if menu.activeTile.isDefined then
       menu.activeTile.foreach( tile =>
-        graphics.drawImage(selectedTile1, tile.x, tile.y, tileSize, tileSize)
+        tile.updateAnimation()
+        val selectFrames = Array(selectedTile1, selectedTile2, selectedTile3, selectedTile4)
+        val frame = selectFrames(tile.currentAnimFrame)
+        graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
 
     graphics.save()
@@ -47,7 +50,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       graphics.font = scalafx.scene.text.Font.font("Arial", 30)
       graphics.fillText("GAME OVER", canvas.width.value / 2 - 90, canvas.height.value / 2)
       graphics.restore()
-      
+
     graphics.save()
     if hasWon then
       graphics.fill = Color.rgb(0, 0, 0, 0.5)
@@ -79,7 +82,10 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   //Draws a tower
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) = // TODO: Add bottom to sprinkle gun
-    val size = 60
+    val size = tileSize
+
+    val sprinkleGunFrames = Array(sprinkleGunTop1, sprinkleGunTop2, sprinkleGunTop3, sprinkleGunTop4)
+    val pipingBagFrames = Array(pipingBagTop1, pipingBagTop2, pipingBagTop3, pipingBagTop4)
 
     towers.foreach( tower =>
       graphics.save()
@@ -88,7 +94,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       tower.towerType match
         case SprinkleGun =>
           graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
-        case _ =>
+        case PipingBag =>
           graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
 
       val angle = tower.findAngle(enemies)
@@ -96,9 +102,11 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
       tower.towerType match
         case SprinkleGun =>
-          graphics.drawImage(SprinkleGun.topImage, -size/2, -size/2, size, size)
+          val frame = sprinkleGunFrames(tower.currentAnimFrame)
+          graphics.drawImage(frame, -size/2, -size/2, size, size)
         case PipingBag =>
-          graphics.drawImage(PipingBag.topImage, -size/2, -size/2, size, size)
+          val frame = pipingBagFrames(tower.currentAnimFrame)
+          graphics.drawImage(frame, -size/2, -size/2, size, size)
 
       graphics.restore()
     )
@@ -113,7 +121,8 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
       projectile.projectileType match
         case Sprinkle =>
-          graphics.fill = Color.Red
+          val colors = Array(Color.Red, Color.Blue, Color.Yellow, Color.Green)
+          graphics.fill = colors(projectile.tower.currentAnimFrame)
           graphics.fillRect(x, y, size / 2, size)
         case Piping =>
           graphics.fill = Color.MintCream
@@ -121,16 +130,18 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
-    val size = 50 // TODO: Make a size val to unique enemies
+    val size = 50 // TODO: Handle scaling in picture
 
-    // graphics.fill = Color.Red
+    val doughnutFrames = Array(doughnut1, doughnut2, doughnut3, doughnut4)
 
     enemies.foreach( enemy =>
       val x = enemy.x - tileSize / 2
       val y = enemy.y - tileSize / 2
 
       enemy.enemyType match
-        case Doughnut => graphics.drawImage(doughnut1, enemy.x - size / 2, enemy.y - size / 2, size, size)
+        case Doughnut =>
+          val frame = doughnutFrames(enemy.currentAnimFrame)
+          graphics.drawImage(frame, enemy.x - size / 2, enemy.y - size / 2, size, size)
         case TestEnemy => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
 
       if enemy.isSlowed then

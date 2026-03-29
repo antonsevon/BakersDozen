@@ -11,7 +11,7 @@ class WaveManager:
   var currentEnemy: Option[EnemyType] = None
   var delayBetweenEnemy: Int = 120
 
-  def hasWon = waveIndex == waveAmount
+  def hasWon = waveIndex == waveAmount // TODO: actually not winnable atm
 
   def loadWave(filename: String) =
     val raw = Source.fromFile(filename).mkString

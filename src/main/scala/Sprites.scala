@@ -30,6 +30,9 @@ val rockSingle = Image(getClass.getResource("/graphics/rock_s.png").toExternalFo
 
 // Doughnut
 val doughnut1 = Image(getClass.getResource("/graphics/doughnut_1.png").toExternalForm)
+val doughnut2 = Image(getClass.getResource("/graphics/doughnut_2.png").toExternalForm)
+val doughnut3 = Image(getClass.getResource("/graphics/doughnut_3.png").toExternalForm)
+val doughnut4 = Image(getClass.getResource("/graphics/doughnut_2.png").toExternalForm)
 
 // Croissant
 
@@ -37,11 +40,17 @@ val doughnut1 = Image(getClass.getResource("/graphics/doughnut_1.png").toExterna
 // Towers
 
 // Sprinkle gun
-val sprinkleGunTop = Image(getClass.getResource("/graphics/sprinklegun_top.png").toExternalForm)
+val sprinkleGunTop1 = Image(getClass.getResource("/graphics/sprinklegun_top_1.png").toExternalForm)
+val sprinkleGunTop2 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
+val sprinkleGunTop3 = Image(getClass.getResource("/graphics/sprinklegun_top_3.png").toExternalForm)
+val sprinkleGunTop4 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
 val sprinkleGunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
 
 // Piping bag
-val pipingBagTop = Image(getClass.getResource("/graphics/pipingbag_top.png").toExternalForm)
+val pipingBagTop1 = Image(getClass.getResource("/graphics/pipingbag_top_1.png").toExternalForm)
+val pipingBagTop2 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
+val pipingBagTop3 = Image(getClass.getResource("/graphics/pipingbag_top_3.png").toExternalForm)
+val pipingBagTop4 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
 
 
 // Effects

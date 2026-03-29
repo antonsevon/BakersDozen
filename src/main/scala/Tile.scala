@@ -12,7 +12,17 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
   var objectOrigin: Option[(Int, Int)] = None // The origin (top-left corner) of a large obstacle
   val x = col * tileSize
   val y = row * tileSize
-
+  
+  // Animation vars
+  var frameClock = 0
+  var currentAnimFrame = 0
+  val animationSpeed = 15
+  
+  def updateAnimation() = 
+    frameClock += 1
+    if frameClock >= animationSpeed then
+      frameClock = 0
+      currentAnimFrame = (currentAnimFrame + 1) % 3
 
   // Checks if the obstacle is part of a larger 2x2 obstacle
   def isPartOfLargeObstacle: Boolean = objectOrigin.isDefined

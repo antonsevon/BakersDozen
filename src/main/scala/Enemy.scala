@@ -7,7 +7,6 @@ enum EnemyType(val HP: Double, val speed: Double, val reward: Int):
   case TestEnemy extends EnemyType(50, 1, 15)
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
-
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
 
   var x = waypoints.head._1
@@ -25,6 +24,17 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   var nextTargetIndx = 0
   var target = waypoints(nextTargetIndx)
 
+  // Animation vars
+  var frameClock = 0
+  var currentAnimFrame = 0
+  val animationSpeed = 15
+
+  def updateAnimation() =
+    frameClock += 1
+    if frameClock >= animationSpeed then
+      frameClock = 0
+      currentAnimFrame = (currentAnimFrame + 1) % 3
+
   def applySlowing(amount: Double, duration: Int) =
     currentSpeed = baseSpeed * amount
     slowTimer = duration
@@ -40,6 +50,7 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   // Updates the state of an enemy
   def update(): Unit =
     updateStatus()
+    updateAnimation()
 
     // Gets the index of the next waypoint, if enemy isn't on the last one
     if nextTargetIndx < waypoints.length then

@@ -4,9 +4,9 @@ import scalafx.scene.image.Image
 import scala.math.*
 import scala.collection.mutable.Buffer
 
-enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val topImage: Image, val bottomImage: Image):
-  case SprinkleGun extends TowerType(3, 30, 100, sprinkleGunTop, sprinkleGunBottom)
-  case PipingBag extends TowerType(2, 10, 200, pipingBagTop, sprinkleGunBottom)
+enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val topImage: Image):
+  case SprinkleGun extends TowerType(3, 30, 100, sprinkleGunTop1)
+  case PipingBag extends TowerType(2, 10, 200, pipingBagTop1)
 
 trait Tower(val x: Double, val y: Double, var towerType: TowerType):
   var range: Double = towerType.baseRange * 64 // TODO: Make a file for tile size etc for everyone to use <3
@@ -21,17 +21,34 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType):
 
   var activeProjectiles = Buffer[Projectile]()
 
+  // Animation vars
+  var frameClock = 0
+  var currentAnimFrame = 0
+  val animationSpeed = 15
+
+  def updateAnimation() =
+    frameClock += 1
+    if frameClock >= animationSpeed then
+      frameClock = 0
+      currentAnimFrame = (currentAnimFrame + 1) % 3
+
   // Updates stuff :)
   def update(enemies: Seq[Enemy]) =
-    if reloadTime > 0 then
-      reloadTime -= 1
-    else
-      val target = findTargetEnemy(enemies) // TODO: Update with obstacle targeting
+    val target = findTargetEnemy(enemies) // TODO: Update with obstacle targeting
 
-      target.foreach( target =>
-        shoot(target)
-        reloadTime = fireRate
-      )
+    if target.isDefined then 
+      updateAnimation()
+
+      if reloadTime > 0 then
+        reloadTime -= 1
+      else
+        target.foreach( target =>
+          shoot(target)
+          reloadTime = fireRate
+        )
+    else
+      currentAnimFrame = 0
+      frameClock = 0
 
     activeProjectiles.foreach( _.update() )
     activeProjectiles = activeProjectiles.filter( !_.atGoal )
