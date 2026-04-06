@@ -6,60 +6,66 @@ import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
 import scalafx.scene.image.Image
+import scalafx.scene.text.Font
 
-class Renderer(val mapManager: MapManager, val tileSize: Int):
-
-  private val grid = mapManager.getTileGrid.get // TODO: Replace get
-
-  val canvas = new Canvas(grid.cols * tileSize, grid.rows * tileSize)
-
+class Renderer(val width: Double, val height: Double):
+  val tileSize = Config.tileSize
+  val canvas = new Canvas(width, height)
   private val graphics: GraphicsContext = canvas.graphicsContext2D
 
+  def drawOverlay(text: String) =
+    graphics.save()
+      graphics.fill = Color.rgb(0, 0, 0, 0.5)
+      graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
+      graphics.fill = Color.White
+      graphics.font = scalafx.scene.text.Font.font("Arial", 30)
+      graphics.fillText(text, canvas.width.value / 2 - 50, canvas.height.value / 2)
+      graphics.restore()
 
   // Activates the other methods
-  def render(enemies: Seq[Enemy], towers: Seq[Tower], projectiles: Seq[Projectile], menu: BuildMenu, isPaused: Boolean, isAlive: Boolean, hasWon: Boolean) =
+  def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, isPaused: Boolean) =
     clear()
-    drawMap()
-    drawEnemy(enemies)
-    drawProjectile(projectiles)
-    drawTower(towers, enemies)
-    drawMenu(menu)
 
-    if menu.activeTile.isDefined then
-      menu.activeTile.foreach( tile =>
+    state match
+      case GameState.LevelSelect =>
+        graphics.fill = Color.White
+        graphics.font = scalafx.scene.text.Font.font("Arial", 30)
+        graphics.fillText("CLICK ANYWHERE TO START (TEST)", 400, 400)
+      case GameState.Playing =>
+        gameEngine.foreach(engine =>
+          drawMap(engine.mapManager)
+          drawEnemy(engine.enemies.toSeq)
+          drawTower(engine.towers.toSeq, engine.enemies.toSeq)
+          drawProjectile(engine.getProjectiles)
+          if isPaused then drawOverlay("PAUSED")
+          if !engine.player.isAlive then drawOverlay("GAME OVER")
+          if engine.waveManager.hasWon then drawOverlay("YOU WON!")
+          if buildMenu.isOpen then drawMenu(buildMenu)
+        )
+      case _ => ()
+
+    if buildMenu.activeTile.isDefined then // TODO: Make own method
+      buildMenu.activeTile.foreach( tile =>
         tile.updateAnimation()
         val selectFrames = Array(selectedTile1, selectedTile2, selectedTile3, selectedTile4)
         val frame = selectFrames(tile.currentAnimFrame)
         graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
 
-    graphics.save()
-    if isPaused then
-      graphics.fill = Color.rgb(0, 0, 0, 0.5)
-      graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
-      graphics.fill = Color.White
-      graphics.font = scalafx.scene.text.Font.font("Arial", 30)
-      graphics.fillText("PAUSED", canvas.width.value / 2 - 50, canvas.height.value / 2)
-      graphics.restore()
+  private def drawLevelSelect(levels: Array[Level]) =
+    graphics.fill = Color.Black
+    graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
 
-    graphics.save()
-    if !isAlive then
-      graphics.fill = Color.rgb(0, 0, 0, 0.5)
-      graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
-      graphics.fill = Color.White
-      graphics.font = scalafx.scene.text.Font.font("Arial", 30)
-      graphics.fillText("GAME OVER", canvas.width.value / 2 - 90, canvas.height.value / 2)
-      graphics.restore()
+    levels.zipWithIndex.foreach( (level, index) =>
+      val x = 100 + (index * 200)
+      val y = 200
 
-    graphics.save()
-    if hasWon then
-      graphics.fill = Color.rgb(0, 0, 0, 0.5)
-      graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
-      graphics.fill = Color.White
-      graphics.font = scalafx.scene.text.Font.font("Arial", 30)
-      graphics.fillText("YOU WON!", canvas.width.value / 2 - 80, canvas.height.value / 2)
-      graphics.restore()
+      graphics.drawImage(level.thumbnail, x, y, 150, 200)
 
+      graphics.fill = Color.White
+      graphics.font = Font.font("Arial", 30)
+      graphics.fillText(level.name, x, y + 130)
+    )
 
   private def drawMenu(menu: BuildMenu) =
     if menu.isOpen then
@@ -73,7 +79,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       menu.towerOptions.zipWithIndex.foreach( (TowerType, index) =>
         val buttonX = menu.x + index * (menu.buttonSize + menu.padding)
 
-        graphics.drawImage(TowerType.topImage, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+        graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
 
         graphics.fill = Color.Red
         graphics.font = scalafx.scene.text.Font.font("Arial", 15)
@@ -81,7 +87,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       )
 
   //Draws a tower
-  private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) = // TODO: Add bottom to sprinkle gun
+  private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) =
     val size = tileSize
 
     val sprinkleGunFrames = Array(sprinkleGunTop1, sprinkleGunTop2, sprinkleGunTop3, sprinkleGunTop4)
@@ -102,11 +108,9 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
       tower.towerType match
         case SprinkleGun =>
-          val frame = sprinkleGunFrames(tower.currentAnimFrame)
-          graphics.drawImage(frame, -size/2, -size/2, size, size)
+          graphics.drawImage(SprinkleGun.topFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
         case PipingBag =>
-          val frame = pipingBagFrames(tower.currentAnimFrame)
-          graphics.drawImage(frame, -size/2, -size/2, size, size)
+          graphics.drawImage(PipingBag.topFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
 
       graphics.restore()
     )
@@ -130,9 +134,10 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
-    val size = 50 // TODO: Handle scaling in picture
+    val size = 64 // TODO: Handle scaling in picture
 
     val doughnutFrames = Array(doughnut1, doughnut2, doughnut3, doughnut4)
+    val pipingFrames = Array(piping1, piping2, piping3, piping4)
 
     enemies.foreach( enemy =>
       val x = enemy.x - tileSize / 2
@@ -140,13 +145,12 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
 
       enemy.enemyType match
         case Doughnut =>
-          val frame = doughnutFrames(enemy.currentAnimFrame)
-          graphics.drawImage(frame, enemy.x - size / 2, enemy.y - size / 2, size, size)
+          graphics.drawImage(Doughnut.frames(enemy.currentAnimFrame), enemy.x - size / 2, enemy.y - size / 2, size, size)
         case TestEnemy => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
 
       if enemy.isSlowed then
         if piping1 != null then
-          graphics.drawImage(piping1, enemy.x - size / 2, enemy.y - size / 2, size, size)
+          graphics.drawImage(pipingFrames(enemy.currentAnimFrame), enemy.x - size / 2, enemy.y - size / 2, size, size)
     )
 
   // Clears the map
@@ -156,23 +160,23 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
     graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
 
   // Draws the map
-  private def drawMap(): Unit =
+  private def drawMap(mapManager: MapManager): Unit =
     mapManager.getTileGrid.foreach(grid =>
       grid.foreachTile(tile =>
         val x = tile.col * tileSize
         val y = tile.row * tileSize
 
         if tile.tileType == TileType.Obstacle then
-          drawObstacle(tile, x, y)
+          drawObstacle(tile, x, y, mapManager)
         else if tile.tileType == TileType.Path then
-          drawPath(tile, x, y)
+          drawPath(tile, x, y, mapManager)
         else
           graphics.drawImage(grassImage, x, y, tileSize, tileSize)
       )
     )
 
   // Draws an obstacle based on it's desired shape
-  private def drawObstacle(tile: Tile, x: Double, y: Double): Unit =
+  private def drawObstacle(tile: Tile, x: Double, y: Double, mapManager: MapManager): Unit =
     mapManager.getObstacleShape(tile.row, tile.col) match
       case Some(ObstacleShape.TopLeft)     => graphics.drawImage(rockLU, x, y, tileSize, tileSize)
       case Some(ObstacleShape.TopRight)    => graphics.drawImage(rockRU, x, y, tileSize, tileSize)
@@ -181,7 +185,7 @@ class Renderer(val mapManager: MapManager, val tileSize: Int):
       case _                               => graphics.drawImage(rockSingle, x, y, tileSize, tileSize)
 
   // Draws path tiles based on it's desired shape
-  private def drawPath(tile: Tile, x: Double, y: Double): Unit =
+  private def drawPath(tile: Tile, x: Double, y: Double, mapManager: MapManager): Unit =
     tile.tileType = Path
 
     mapManager.getPathShape(tile.row, tile.col) match

@@ -1,0 +1,71 @@
+import scala.collection.mutable.Buffer
+
+class GameEngine(val level: Level):
+  val tileSize = Config.tileSize
+  val player = Player()
+  val mapManager = new MapManager(tileSize)
+  val waveManager = new WaveManager()
+  
+  var enemies = Buffer[Enemy]()
+  var towers = Buffer[Tower]()
+  var projectiles = Buffer[Projectile]()
+  
+  var spawnedEnemies = 0
+  var framesSinceLastSpawn = 0
+  var framesSinceLastWave = 0
+  val waveDelay = 8 * Config.fps
+  
+  player.money = level.startMoney
+  val jsonPath = getClass.getResource(s"/levels/${level.file}").getPath
+  mapManager.loadMap(jsonPath, waveManager)
+    
+  private def checkCollision() =
+    enemies.foreach( enemy =>
+      if !enemy.isAlive then player.getMoney(enemy)
+      else if enemy.atGoal then player.takeDamage()
+    )
+      
+  private def filterEnemies() =
+    enemies = enemies.filter( enemy =>
+      enemy.isAlive && !enemy.atGoal 
+    )
+    
+  // Handles transitioning between waves
+  private def transitionWave() =
+    framesSinceLastWave += 1
+    if framesSinceLastWave >= waveDelay && waveManager.waveIndex < waveManager.waveAmount - 1 then
+      waveManager.waveIndex += 1
+      waveManager.loadWave(getClass.getResource(s"/levels/${level.file}").getPath)
+      spawnedEnemies = 0
+      framesSinceLastWave = 0 
+    
+  // Handles spawning of a single enemy
+  private def spawnEnemy() =
+    waveManager.currentEnemy.foreach {
+      case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld)
+      case EnemyType.TestEnemy => enemies += TestEnemy(mapManager.getWaypointsWorld)
+    }
+    spawnedEnemies += 1
+    
+  // Handles spawning of multiple enemies
+  private def spawnEnemies() = 
+    if waveManager.waveIndex < waveManager.waveAmount then
+      if spawnedEnemies < waveManager.enemyCount then
+        framesSinceLastSpawn += 1
+        if framesSinceLastSpawn >= waveManager.delayBetweenEnemy then
+          spawnEnemy()
+          framesSinceLastSpawn = 0
+      else if enemies.isEmpty then
+        transitionWave()
+        
+  def getProjectiles = towers.flatMap(_.activeProjectiles).toSeq
+  
+  def update(): Unit =
+    if player.isAlive then
+      spawnEnemies()
+      enemies.foreach(_.update())
+      towers.foreach(_.update(enemies.toSeq))
+      checkCollision()
+      filterEnemies()
+      
+      

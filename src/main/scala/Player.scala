@@ -1,6 +1,6 @@
-class Player:
+class Player():
 
-  var money: Int = 500000
+  var money: Int = 500
   var HP: Int = 10
 
   def isAlive = HP > 0

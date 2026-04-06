@@ -1,5 +1,6 @@
+import GameState.{LevelSelect, Playing}
 import TileType.Grass
-import TowerType.{SprinkleGun, PipingBag}
+import TowerType.{PipingBag, SprinkleGun}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -15,93 +16,33 @@ import scalafx.scene.paint.Color.*
 import scalafx.scene.shape.Rectangle
 
 object Main extends JFXApp3:
+  
+  private var currentState = GameState.LevelSelect
+  private var currentEngine: Option[GameEngine] = None
+  private var isPaused = false
+
+  private lazy val buildMenu = BuildMenu()
+  private lazy val renderer = new Renderer(1280, 800)
+
+
+  private val levels = Array(
+    Level(1, "test1", "test.json", 200, null),
+    Level(2, "test2", "test.json", 300, null)
+  )
+
+  // TODO: Make own class for the top menu bar
 
   def start() =
 
-    var isPaused = false
-
-    val jsonPath = getClass.getResource("/levels/test.json").getPath
-
-    val tileSize = 64
-
-    val player = Player()
-
-    val waveManager = new WaveManager()
-
-    val buildMenu = BuildMenu()
-
-    val mapManager = new MapManager(tileSize)
-    mapManager.loadMap(jsonPath, waveManager)
-
-    // Tower stuff
-    var towers = Buffer[Tower]()
-
-    // Projectile stuff
-    var projectiles = Buffer[Projectile]()
-
-    // Enemy stuff
-    var enemies = Buffer[Enemy]()
-    val spawnPos = mapManager.getWaypoints.head
-    var spawnedEnemies = 0
-    var framesSinceLastSpawn = 0
-    var framesSinceLastWave = 0
-    val delayBetweenWave = 8 * 60 // seconds * fps
-    val enemyCount = mapManager.getEnemyCount
-
-    val renderer = new Renderer(mapManager, tileSize)
-
-    def updateProjectiles() =
-      towers.foreach( tower =>
-        tower.activeProjectiles.foreach( projectile =>
-          projectiles += projectile
-        )
-      )
-
-    val hpLabel = new Label(s"HP: ${player.HP}") {
-      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+    val hpLabel = new Label("HP: --") {
+    style = "-fx-test-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
     }
-    val moneyLabel = new Label(s"Money: ${player.money}") {
-      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+    val moneyLabel = new Label("Money: --") {
+      style = "-fx-test-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
     }
-
-    val waveLabel = new Label(s"Wave: ${waveManager.waveIndex + 1} / ${waveManager.waveAmount}") {
-      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+    val waveLabel = new Label("Wave: --") {
+      style = "-fx-test-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
     }
-
-    def updatePlayer() =
-      enemies.foreach( enemy =>
-        if !enemy.isAlive then player.getMoney(enemy)
-        else if enemy.atGoal then player.takeDamage()
-      )
-
-      hpLabel.text = s"HP: ${player.HP}"
-      moneyLabel.text = s"Money: ${player.money}"
-      waveLabel.text = s"Wave: ${waveManager.waveIndex + 1} / ${waveManager.waveAmount}"
-
-    // For spawning enemies
-    def spawnEnemies() =
-      if waveManager.waveIndex < waveManager.waveAmount then
-        if spawnedEnemies < waveManager.enemyCount then
-          framesSinceLastSpawn += 1 // Adds one to the counter
-
-          // Spawns the enemies according to the delay set
-          if framesSinceLastSpawn >= waveManager.delayBetweenEnemy then
-            waveManager.currentEnemy.foreach {
-              case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld)
-              case EnemyType.TestEnemy => enemies += TestEnemy(mapManager.getWaypointsWorld)
-            }
-            spawnedEnemies += 1 // Marks the enemy as spawned
-            framesSinceLastSpawn = 0 // Resets the counter
-        else if enemies.isEmpty then
-          framesSinceLastWave += 1
-
-          if framesSinceLastWave >= delayBetweenWave && waveManager.waveIndex < waveManager.waveAmount - 1 then
-            waveManager.waveIndex += 1
-
-            if waveManager.waveIndex < waveManager.waveAmount then
-              waveManager.loadWave(jsonPath)
-              spawnedEnemies = 0
-              framesSinceLastWave = 0
 
     // Pause button for pausing the game
     val pauseButton = new Button("Pause") { // TODO: Add images for pause and resume
@@ -111,7 +52,7 @@ object Main extends JFXApp3:
       }
     }
 
-    // Menu bar for info and pausing
+    // Top menu bar
     val menuBar = new HBox {
       spacing = 20
       padding = Insets(10)
@@ -125,83 +66,86 @@ object Main extends JFXApp3:
     }
 
     stage = new JFXApp3.PrimaryStage:
-      title = "TowerDefense"
-      scene = new Scene(root) {
+      title = "Baker's Dozen"
+      scene = new Scene(root)
 
-        // Handles mouse clicks
-        renderer.canvas.onMouseClicked = (m: scalafx.scene.input.MouseEvent) => {
-          if !isPaused && player.isAlive && !waveManager.hasWon then
-            val mouseX = m.getX
-            val mouseY = m.getY
+    mouseInput()
 
-            if buildMenu.isOpen then
-              val menuWidth = buildMenu.towerOptions.size * (buildMenu.buttonSize + buildMenu.padding)
+    def loadLevel(level: Level) =
+      currentEngine = Some(new GameEngine(level))
+      currentState = GameState.Playing
 
-              val insideMenu: Boolean =
-                mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
-                  mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize
+    def startLevel(level: Level) =
+      currentEngine = Some(new GameEngine(level))
+      currentState = GameState.Playing
 
-              if insideMenu then
-                val relativeX = mouseX - buildMenu.x
-                var clickedIndex = 0
+    // Handles mouse input
+    def mouseInput() =
+      renderer.canvas.onMouseClicked = (e) => {
+        currentState match
+          case LevelSelect =>
+            startLevel(levels(0))
+            // TODO: Check which level clicked on and start level
+          case Playing =>
+            currentEngine.foreach(gameClick(_, e.x, e.y))
+          case _ => ()
+      }
 
-                if (buildMenu.buttonSize + buildMenu.padding) > 0 then
-                  clickedIndex = (relativeX / (buildMenu.buttonSize + buildMenu.padding)).toInt
+    // Handles in-game clicks
+    def gameClick(engine: GameEngine, mouseX: Double, mouseY: Double) =
+      if buildMenu.isOpen then
+        val menuWidth = buildMenu.towerOptions.size * (buildMenu.buttonSize + buildMenu.padding)
 
-                if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
-                  val selectedTower = buildMenu.towerOptions(clickedIndex)
+          val insideMenu: Boolean =
+            mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
+              mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize
 
-                  if player.money >= selectedTower.cost then
-                    buildMenu.activeTile.foreach( tile =>
-                      val centerX = tile.col * tileSize + tileSize / 2.0 // teeppä tähä oma metodi
-                      val centerY = tile.row * tileSize + tileSize / 2.0
+          if insideMenu then
+            val clickedIndex = ((mouseX - buildMenu.x) / (buildMenu.buttonSize + buildMenu.padding)).toInt
 
-                      val newTower = selectedTower match
-                        case SprinkleGun => new SprinkleGun(centerX, centerY)
-                        case PipingBag => new PipingBag(centerX, centerY)
+            if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
+              val selectedTower = buildMenu.towerOptions(clickedIndex)
+              if engine.player.money >= selectedTower.cost then
+                buildMenu.activeTile.foreach { tile =>
+                  val centerX = tile.col * Config.tileSize + Config.tileSize / 2.0
+                  val centerY = tile.row * Config.tileSize + Config.tileSize / 2.0
 
-                      towers += newTower
-                      tile.placeTower(newTower)
-                      player.spendMoney(newTower.cost)
-                    )
+                  val newTower = selectedTower match
+                    case SprinkleGun => new SprinkleGun(centerX, centerY)
+                    case PipingBag   => new PipingBag(centerX, centerY)
 
-                buildMenu.close()
-              else
-                buildMenu.close()
-            else
-              mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
-                if tile.tileType == Grass && !buildMenu.isOpen then
-                  buildMenu.open(mouseX, mouseY, tile)
-              )
-            }
-          }
+                  engine.towers += newTower
+                  tile.placeTower(newTower)
+                  engine.player.spendMoney(newTower.cost)
+                }
+            buildMenu.close()
+      else
+        engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach { tile =>
+          if tile.tileType == Grass then buildMenu.open(mouseX, mouseY, tile)
+        }
+
+    def updateUI() =
+      currentEngine match
+        case Some(engine) =>
+          hpLabel.text = s"HP: ${engine.player.HP}"
+          moneyLabel.text = s"Money: ${engine.player.money}"
+          waveLabel.text = s"Wave: ${engine.waveManager.waveIndex + 1} / ${engine.waveManager.waveAmount}"
+        case None =>
+          hpLabel.text = s"HP: --"
+          moneyLabel.text = s"Money: --"
+          waveLabel.text = s"Wave: --"
+
 
     // Updates the game 60 times a second
     // Calls on the "update" methods
     val timer = AnimationTimer( _ =>
-      if !isPaused && player.isAlive && !waveManager.hasWon then
-        
-        waveManager.hasWon
+      if !isPaused then
+        currentEngine.foreach(_.update())
 
-        spawnEnemies()
+      updateUI()
 
-        enemies.foreach( _.update() )
-
-        towers.foreach( _.update(enemies.toSeq) )
-
-        updatePlayer()
-
-        enemies = enemies.filter( enemy => enemy.isAlive && !enemy.atGoal )
-
-        // Here to fix a bug where the first two projectiles don't despawn. Fix in post
-        projectiles = projectiles.filter( projectile => !projectile.atGoal )
-
-      val allProjectiles = towers.flatMap(_.activeProjectiles)
-      renderer.render(enemies.toSeq, towers.toSeq, allProjectiles.toSeq, buildMenu, isPaused, player.isAlive, waveManager.hasWon)
+      renderer.render(currentState, currentEngine, buildMenu, isPaused)
     )
-
     timer.start()
-
-  end start
 
 end Main

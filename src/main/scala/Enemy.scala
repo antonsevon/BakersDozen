@@ -1,10 +1,11 @@
 import EnemyType.{Doughnut, TestEnemy}
+import scalafx.scene.image.Image
 
 import scala.math.*
 
-enum EnemyType(val HP: Double, val speed: Double, val reward: Int):
-  case Doughnut extends EnemyType(150, 0.5, 15)
-  case TestEnemy extends EnemyType(50, 1, 15)
+enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
+  case Doughnut extends EnemyType(150, 0.5, 15, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
+  case TestEnemy extends EnemyType(50, 1, 15, Seq())
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
@@ -47,12 +48,7 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
         currentSpeed = baseSpeed
         isSlowed = false
 
-  // Updates the state of an enemy
-  def update(): Unit =
-    updateStatus()
-    updateAnimation()
-
-    // Gets the index of the next waypoint, if enemy isn't on the last one
+  def move() = 
     if nextTargetIndx < waypoints.length then
       target = waypoints(nextTargetIndx)
       val (targetX, targetY) = target
@@ -74,6 +70,12 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
           x += (distX / distance) * currentSpeed
           y += (distY / distance) * currentSpeed
     else atGoal = true
+    
+  // Updates the state of an enemy
+  def update(): Unit =
+    updateStatus()
+    updateAnimation()
+    move()
 
   // Substracts the amount from enemy's HP
   def takeDamage(amount: Double) =

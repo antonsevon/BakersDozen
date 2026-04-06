@@ -4,9 +4,9 @@ import scalafx.scene.image.Image
 import scala.math.*
 import scala.collection.mutable.Buffer
 
-enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val topImage: Image):
-  case SprinkleGun extends TowerType(3, 30, 100, sprinkleGunTop1)
-  case PipingBag extends TowerType(2, 10, 200, pipingBagTop1)
+enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val topFrames: Seq[Image]):
+  case SprinkleGun extends TowerType(3, 30, 100, Seq(sprinkleGunTop1, sprinkleGunTop2, sprinkleGunTop3, sprinkleGunTop4))
+  case PipingBag extends TowerType(2, 10, 200, Seq(pipingBagTop1, pipingBagTop2, pipingBagTop3, pipingBagTop4))
 
 trait Tower(val x: Double, val y: Double, var towerType: TowerType):
   var range: Double = towerType.baseRange * 64 // TODO: Make a file for tile size etc for everyone to use <3
