@@ -35,13 +35,13 @@ object Main extends JFXApp3:
   def start() =
 
     val hpLabel = new Label("HP: --") {
-    style = "-fx-test-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+    style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
     }
     val moneyLabel = new Label("Money: --") {
-      style = "-fx-test-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
     }
     val waveLabel = new Label("Wave: --") {
-      style = "-fx-test-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+      style = "-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
     }
 
     // Pause button for pausing the game
@@ -54,7 +54,7 @@ object Main extends JFXApp3:
 
     // Top menu bar
     val menuBar = new HBox {
-      spacing = 20
+      spacing = 10
       padding = Insets(10)
       style = "-fx-background-color: #333; -fx-text-fill: white;"
       children = Seq(hpLabel, moneyLabel, waveLabel, pauseButton)
@@ -105,6 +105,7 @@ object Main extends JFXApp3:
 
             if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
               val selectedTower = buildMenu.towerOptions(clickedIndex)
+
               if engine.player.money >= selectedTower.cost then
                 buildMenu.activeTile.foreach { tile =>
                   val centerX = tile.col * Config.tileSize + Config.tileSize / 2.0
@@ -118,10 +119,12 @@ object Main extends JFXApp3:
                   tile.placeTower(newTower)
                   engine.player.spendMoney(newTower.cost)
                 }
-            buildMenu.close()
+          buildMenu.close()
       else
         engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach { tile =>
-          if tile.tileType == Grass then buildMenu.open(mouseX, mouseY, tile)
+          val menuX = tile.x - Config.tileSize / 2
+          val menuY = tile.y - Config.tileSize / 2
+          if tile.tileType == Grass then buildMenu.open(menuX, menuY, tile)
         }
 
     def updateUI() =
