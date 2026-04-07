@@ -1,4 +1,4 @@
-import EnemyType.{Doughnut, TestEnemy}
+import EnemyType.{Doughnut, Croissant}
 import ujson.*
 
 import scala.io.Source
@@ -27,5 +27,5 @@ class WaveManager:
 
       currentEnemy = waveData("type").str match
         case "doughnut" => Some(EnemyType.Doughnut)
-        case "test"     => Some(EnemyType.TestEnemy)
+        case "test"     => Some(EnemyType.Croissant)
         case _          => None

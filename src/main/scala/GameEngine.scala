@@ -43,7 +43,7 @@ class GameEngine(val level: Level):
   private def spawnEnemy() =
     waveManager.currentEnemy.foreach {
       case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld)
-      case EnemyType.TestEnemy => enemies += TestEnemy(mapManager.getWaypointsWorld)
+      case EnemyType.Croissant => enemies += TestEnemy(mapManager.getWaypointsWorld)
     }
     spawnedEnemies += 1
     

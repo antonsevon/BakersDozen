@@ -1,4 +1,4 @@
-import EnemyType.{Doughnut, TestEnemy}
+import EnemyType.{Doughnut, Croissant}
 import ProjectileType.{Piping, Sprinkle}
 import TileType.Path
 import TowerType.{PipingBag, SprinkleGun}
@@ -136,7 +136,6 @@ class Renderer(val width: Double, val height: Double):
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
     val size = 64 // TODO: Handle scaling in picture
 
-    val doughnutFrames = Array(doughnut1, doughnut2, doughnut3, doughnut4)
     val pipingFrames = Array(piping1, piping2, piping3, piping4)
 
     enemies.foreach( enemy =>
@@ -146,7 +145,8 @@ class Renderer(val width: Double, val height: Double):
       enemy.enemyType match
         case Doughnut =>
           graphics.drawImage(Doughnut.frames(enemy.currentAnimFrame), enemy.x - size / 2, enemy.y - size / 2, size, size)
-        case TestEnemy => graphics.fillOval(enemy.x - size / 2, enemy.y - size / 2, size, size)
+        case Croissant =>
+          graphics.drawImage(Croissant.frames(enemy.currentAnimFrame), enemy.x - size / 2, enemy.y - size / 2, size, size)
 
       if enemy.isSlowed then
         if piping1 != null then

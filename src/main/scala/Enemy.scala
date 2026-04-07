@@ -1,11 +1,11 @@
-import EnemyType.{Doughnut, TestEnemy}
+import EnemyType.{Doughnut, Croissant}
 import scalafx.scene.image.Image
 
 import scala.math.*
 
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
   case Doughnut extends EnemyType(150, 0.5, 15, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
-  case TestEnemy extends EnemyType(50, 1, 15, Seq())
+  case Croissant extends EnemyType(50, 1, 15, Seq(croissant1, croissant2, croissant3, croissant4))
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
@@ -83,4 +83,4 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
     if HP <= 0 then isAlive = false
 
 class Doughnut(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Doughnut)
-class TestEnemy(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, TestEnemy)
+class TestEnemy(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Croissant)

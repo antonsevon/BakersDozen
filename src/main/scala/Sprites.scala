@@ -35,7 +35,10 @@ val doughnut3 = Image(getClass.getResource("/graphics/doughnut_3.png").toExterna
 val doughnut4 = Image(getClass.getResource("/graphics/doughnut_2.png").toExternalForm)
 
 // Croissant
-
+val croissant1 = Image(getClass.getResource("/graphics/croissant_1.png").toExternalForm)
+val croissant2 = Image(getClass.getResource("/graphics/croissant_2.png").toExternalForm)
+val croissant3 = Image(getClass.getResource("/graphics/croissant_3.png").toExternalForm)
+val croissant4 = Image(getClass.getResource("/graphics/croissant_2.png").toExternalForm)
 
 // Towers
 
