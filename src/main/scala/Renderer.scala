@@ -40,10 +40,13 @@ class Renderer(val width: Double, val height: Double):
           if isPaused then drawOverlay("PAUSED")
           if !engine.player.isAlive then drawOverlay("GAME OVER")
           if engine.waveManager.hasWon then drawOverlay("YOU WON!")
-          if buildMenu.isOpen then drawMenu(buildMenu)
+          if buildMenu.isOpen then drawMenu(buildMenu, engine)
         )
       case _ => ()
 
+    drawTileSelect(buildMenu)
+
+  def drawTileSelect(buildMenu: BuildMenu) =
     if buildMenu.activeTile.isDefined then // TODO: Make own method
       buildMenu.activeTile.foreach( tile =>
         tile.updateAnimation()
@@ -67,23 +70,27 @@ class Renderer(val width: Double, val height: Double):
       graphics.fillText(level.name, x, y + 130)
     )
 
-  private def drawMenu(menu: BuildMenu) =
+  private def drawMenu(menu: BuildMenu, engine: GameEngine) =
     if menu.isOpen then
 
-      val yOffset = 0 // TODO: If menu would pop up too high, place menu under the selected tile
-      val width = menu.towerOptions.size * (menu.buttonSize + menu.padding) + menu.padding
+      val yOffset = 0
+      val width = menu.totalWidth
+      val height = menu.buttonSize + menu.padding * 2
+      val arc = Config.tileSize / 1.3
 
       graphics.fill = Color.Grey
-      graphics.fillRoundRect(menu.x - 5, menu.y - yOffset, width, menu.buttonSize + 20, 50, 50)
+      graphics.fillRoundRect(menu.x, menu.y, width, height, arc, arc)
 
       menu.towerOptions.zipWithIndex.foreach( (TowerType, index) =>
-        val buttonX = menu.x + index * (menu.buttonSize + menu.padding)
+        val buttonX = menu.x + menu.padding + index * (menu.buttonSize + menu.padding)
+        val priceX = buttonX + menu.buttonSize / 4
 
         graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
 
-        graphics.fill = Color.Red
-        graphics.font = scalafx.scene.text.Font.font("Arial", 15)
-        graphics.fillText(s"${TowerType.cost}", buttonX, menu.y - yOffset + 65)
+        if engine.player.money >= TowerType.cost then graphics.fill = Color.LightGreen
+        else graphics.fill = Color.Red
+        graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
+        graphics.fillText(s"${TowerType.cost}", priceX, menu.y + Config.tileSize / 1.1)
       )
 
   //Draws a tower
@@ -116,7 +123,7 @@ class Renderer(val width: Double, val height: Double):
     )
 
   private def drawProjectile(projectiles: Seq[Projectile]): Unit =
-    val size = 5 // TODO: Make a size val unique to projectiles maybe
+    val size = tileSize / 16
     
     for projectile <- projectiles do
 
@@ -134,7 +141,7 @@ class Renderer(val width: Double, val height: Double):
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
-    val size = 64 // TODO: Handle scaling in picture
+    val size = tileSize
 
     val pipingFrames = Array(piping1, piping2, piping3, piping4)
 

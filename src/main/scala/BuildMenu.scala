@@ -8,14 +8,21 @@ class BuildMenu:
   val padding = 10
 
   val buttonSize: Double = 60
-  
-  val menuHeight: Double = 30
 
   val towerOptions: List[TowerType] = List(SprinkleGun, PipingBag)
 
-  def open(x: Double, y: Double, tile: Tile) =
-    this.x = x
-    this.y = y - 60
+  def totalWidth =
+    towerOptions.size * (buttonSize + padding) + padding
+
+  def open(tile: Tile, openAbove: Boolean) =
+    var yOffset = 0.0
+    if openAbove then yOffset = - Config.tileSize - Config.tileSize / 1.5
+    else yOffset = Config.tileSize / 1.5
+
+    val tileCenterX = tile.col * Config.tileSize + Config.tileSize / 2
+    val tileCenterY = tile.row * Config.tileSize + Config.tileSize / 2
+    this.x = tileCenterX - (this.totalWidth / 2)
+    this.y = tileCenterY + yOffset
     this.activeTile = Some(tile)
     this.isOpen = true
 

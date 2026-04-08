@@ -22,7 +22,7 @@ object Main extends JFXApp3:
   private var isPaused = false
 
   private lazy val buildMenu = BuildMenu()
-  private lazy val renderer = new Renderer(1280, 800)
+  private lazy val renderer = new Renderer(Config.defaultWidth, Config.defaultHeight)
 
 
   private val levels = Array(
@@ -94,7 +94,7 @@ object Main extends JFXApp3:
     // Handles in-game clicks
     def gameClick(engine: GameEngine, mouseX: Double, mouseY: Double) =
       if buildMenu.isOpen then
-        val menuWidth = buildMenu.towerOptions.size * (buildMenu.buttonSize + buildMenu.padding)
+        val menuWidth = buildMenu.totalWidth
 
           val insideMenu: Boolean =
             mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
@@ -122,9 +122,9 @@ object Main extends JFXApp3:
           buildMenu.close()
       else
         engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach { tile =>
-          val menuX = tile.x - Config.tileSize / 2
-          val menuY = tile.y - Config.tileSize / 2
-          if tile.tileType == Grass then buildMenu.open(menuX, menuY, tile)
+          if tile.tileType == Grass then
+            if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then buildMenu.open(tile, true)
+            else buildMenu.open(tile, false)
         }
 
     def updateUI() =
