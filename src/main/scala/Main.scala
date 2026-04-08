@@ -65,9 +65,16 @@ object Main extends JFXApp3:
       center = renderer.canvas
     }
 
+    renderer.canvas.width <== root.width
+    renderer.canvas.height <== root.height
+
     stage = new JFXApp3.PrimaryStage:
       title = "Baker's Dozen"
-      scene = new Scene(root)
+      scene = new Scene(root, Config.defaultWidth, Config.defaultHeight)
+      minWidth = Config.defaultWidth / 2
+      minHeight = Config.defaultHeight / 2
+
+      val aspectRatio = 1.6 //Config.defaultWidth / Config.defaultHeight
 
     mouseInput()
 
@@ -87,7 +94,10 @@ object Main extends JFXApp3:
             startLevel(levels(0))
             // TODO: Check which level clicked on and start level
           case Playing =>
-            currentEngine.foreach(gameClick(_, e.x, e.y))
+            currentEngine.foreach( engine =>
+              val (x, y) = renderer.screenToGame(e.x, e.y, engine)
+              gameClick(engine, x, y)
+            )
           case _ => ()
       }
 
@@ -120,7 +130,7 @@ object Main extends JFXApp3:
                   engine.player.spendMoney(newTower.cost)
                 }
           buildMenu.close()
-      else
+      else if !isPaused then
         engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach { tile =>
           if tile.tileType == Grass then
             if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then buildMenu.open(tile, true)

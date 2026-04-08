@@ -19,6 +19,10 @@ class MapManager(val tileSize: Int):
   private var waypoints: Vector[(Int, Int)] = Vector.empty
   private var enemyCount: Int = 0
   
+  def width = tileGrid.map( _.cols ).getOrElse(0)
+  
+  def heigth = tileGrid.map( _.rows ).getOrElse(0)
+  
   // Gets the shape of an obstacle. Used for correct sprite loading
   def getObstacleShape(row: Int, col: Int): Option[ObstacleShape] =
     for {

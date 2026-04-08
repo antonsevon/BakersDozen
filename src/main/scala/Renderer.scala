@@ -26,25 +26,51 @@ class Renderer(val width: Double, val height: Double):
   def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, isPaused: Boolean) =
     clear()
 
-    state match
-      case GameState.LevelSelect =>
-        graphics.fill = Color.White
-        graphics.font = scalafx.scene.text.Font.font("Arial", 30)
-        graphics.fillText("CLICK ANYWHERE TO START (TEST)", 400, 400)
-      case GameState.Playing =>
-        gameEngine.foreach(engine =>
-          drawMap(engine.mapManager)
-          drawEnemy(engine.enemies.toSeq)
-          drawTower(engine.towers.toSeq, engine.enemies.toSeq)
-          drawProjectile(engine.getProjectiles)
-          if isPaused then drawOverlay("PAUSED")
-          if !engine.player.isAlive then drawOverlay("GAME OVER")
-          if engine.waveManager.hasWon then drawOverlay("YOU WON!")
-          if buildMenu.isOpen then drawMenu(buildMenu, engine)
-        )
-      case _ => ()
+    gameEngine.foreach( engine =>
+      val width = engine.mapManager.width * tileSize
+      val heigth = engine.mapManager.heigth * tileSize
 
-    drawTileSelect(buildMenu)
+      if width > 0 && heigth > 0 then
+        val scaleX = canvas.width.value / width
+        val scaleY = canvas.height.value / heigth
+
+        val scale = Math.min(scaleX, scaleY)
+
+        val offsetX = (canvas.width.value - (width * scale)) / 2
+        val offsetY = (canvas.height.value - (height * scale)) / 2
+
+        graphics.save()
+        graphics.translate(offsetX, offsetY)
+        graphics.scale(scale, scale)
+
+        state match
+          case GameState.LevelSelect =>
+            graphics.fill = Color.White
+            graphics.font = scalafx.scene.text.Font.font("Arial", 30)
+            graphics.fillText("CLICK ANYWHERE TO START (TEST)", 400, 400)
+          case GameState.Playing =>
+            gameEngine.foreach(engine =>
+              drawMap(engine.mapManager)
+              drawEnemy(engine.enemies.toSeq)
+              drawTower(engine.towers.toSeq, engine.enemies.toSeq)
+              drawProjectile(engine.getProjectiles)
+              if isPaused then drawOverlay("PAUSED")
+              if !engine.player.isAlive then drawOverlay("GAME OVER")
+              if engine.waveManager.hasWon then drawOverlay("YOU WON!")
+              if buildMenu.isOpen then drawMenu(buildMenu, engine)
+            )
+          case _ => ()
+      drawTileSelect(buildMenu)
+        graphics.restore()
+    )
+
+  def screenToGame(screenX: Double, screenY: Double, engine: GameEngine): (Double, Double) =
+    val width = engine.mapManager.width * tileSize
+    val height = engine.mapManager.heigth * tileSize
+    val scale = Math.min(canvas.width.value / width, canvas.height.value / height)
+    val offsetX = (canvas.width.value - (width * scale)) / 2
+    val offsetY = (canvas.height.value - (height * scale)) / 2
+    ( (screenX - offsetX) / scale, (screenY - offsetY) / scale )
 
   def drawTileSelect(buildMenu: BuildMenu) =
     if buildMenu.activeTile.isDefined then // TODO: Make own method
