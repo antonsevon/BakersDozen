@@ -22,8 +22,6 @@ class TowerMenu:
     this.centerY = tower.y
     this.activeTower = Some(tower)
     this.isOpen = true
-    
-  def callForUpgrade(tower: Tower) = ???
 
   def close() =
     isOpen = false

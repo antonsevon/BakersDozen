@@ -13,7 +13,7 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   var x = waypoints.head._1
   var y = waypoints.head._2
 
-  private var HP: Double = enemyType.HP
+  private var currentHP: Double = enemyType.HP
   var baseSpeed: Double = enemyType.speed
   var currentSpeed: Double = baseSpeed
   var slowTimer: Int = 0
@@ -24,19 +24,20 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
 
   var nextTargetIndx = 0
   var target = waypoints(nextTargetIndx)
+  val healthBar = new HealthBar(this)
 
   // Animation vars
   var frameClock = 0
   var currentAnimFrame = 0
   val animationSpeed = 15
-  
-  def getHP = this.HP
+
+  def getHP = this.currentHP
 
   def updateAnimation() =
     frameClock += 1
     if frameClock >= animationSpeed then
       frameClock = 0
-      currentAnimFrame = (currentAnimFrame + 1) % 3
+      currentAnimFrame = (currentAnimFrame + 1) % enemyType.frames.length
 
   def applySlowing(amount: Double, duration: Int) =
     currentSpeed = baseSpeed * amount
@@ -81,8 +82,8 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
 
   // Substracts the amount from enemy's HP
   def takeDamage(amount: Double) =
-    HP -= amount
-    if HP <= 0 then isAlive = false
+    currentHP -= amount
+    if currentHP <= 0 then isAlive = false
 
 class Doughnut(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Doughnut)
 class TestEnemy(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Croissant)

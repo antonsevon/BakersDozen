@@ -84,7 +84,6 @@ class Renderer(val width: Double, val height: Double):
     graphics.fill = Color.Black
     graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
 
-
     val spacing = 50
 
     levels.zipWithIndex.foreach( (level, index) =>
@@ -165,6 +164,7 @@ class Renderer(val width: Double, val height: Double):
     if menu.isOpen then
 
       val upgradeCost = menu.activeTower.map( _.upgradeCost ).getOrElse(0)
+      val sellValue = menu.activeTower.map( _.sellValue() ).getOrElse(0)
       val range = menu.activeTower.map( _.range ).getOrElse(0.0) * 2
 
       val yOffset = 0
@@ -202,6 +202,10 @@ class Renderer(val width: Double, val height: Double):
       graphics.fill = Color.Red
       graphics.fillRect(sellX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
+      graphics.fill = Color.LightGreen
+      graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
+      graphics.fillText(s"${sellValue}", sellX, menu.y + Config.tileSize / 1.1)
+
 
   private def drawProjectile(projectiles: Seq[Projectile]): Unit =
     val size = tileSize / 16
@@ -233,15 +237,28 @@ class Renderer(val width: Double, val height: Double):
       val x = enemy.x - tileSize / 2
       val y = enemy.y - tileSize / 2
 
+      val healthBar = enemy.healthBar
+
+      // Health bar background
+      graphics.fill = Color.rgb(133, 0, 55, 0.3)
+      val locationX = x + healthBar.bgOffsetX
+      val locationY = y - tileSize / 25
+      graphics.fillRoundRect(locationX, locationY, healthBar.width, healthBar.height, healthBar.arc, healthBar.arc)
+
+      // Health bar health
+      val padding = healthBar.padding
+      graphics.fill = Color.rgb(255, 114, 172, 1)
+      graphics.fillRoundRect(locationX + padding / 2, locationY + padding / 2, healthBar.newWidth(), healthBar.height - padding, 5, 5)
+
       enemy.enemyType match
         case Doughnut =>
-          graphics.drawImage(Doughnut.frames(enemy.currentAnimFrame), enemy.x - size / 2, enemy.y - size / 2, size, size)
+          graphics.drawImage(Doughnut.frames(enemy.currentAnimFrame), x, y, size, size)
         case Croissant =>
-          graphics.drawImage(Croissant.frames(enemy.currentAnimFrame), enemy.x - size / 2, enemy.y - size / 2, size, size)
+          graphics.drawImage(Croissant.frames(enemy.currentAnimFrame), x, y, size, size)
 
       if enemy.isSlowed then
         if piping1 != null then
-          graphics.drawImage(pipingFrames(enemy.currentAnimFrame), enemy.x - size / 2, enemy.y - size / 2, size, size)
+          graphics.drawImage(pipingFrames(enemy.currentAnimFrame), x, y, size, size)
     )
 
   // Clears the map

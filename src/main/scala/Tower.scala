@@ -18,6 +18,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
   var reloadTime: Double = 0
   var level: Int = 1 // 1-3
   var upgradeCost: Int = 0
+  var spentOnUpgrades: Int = 0
 
   var currentAngle: Double = 0
 
@@ -85,8 +86,12 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
   // Shoots at the enemy
   def shoot(target: Enemy | Tile): Unit
 
+  def sellValue() =
+    this.cost + spentOnUpgrades / 2
+
   def upgrade(): Unit =
     if level < 3 then
+      spentOnUpgrades += upgradeCost
       upgradeCost *= 2
       damage *= 1.5
       range *= 1.3
@@ -94,9 +99,18 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       fireRate /= 1.5
       currentFrames = if level == 2 then level2Frames else level3Frames
 
-  // def sell(): Unit
+  def sell(engine: GameEngine): Unit =
+    engine.towers -= this
+    engine.player.money += sellValue()
+    engine.mapManager.getTileAtPixel(x, y).foreach( _.clearTile() )
 
-  // def directFire(): Unit
+  def directFire(x: Double, y: Double, engine: GameEngine) = // TODO: Do
+    val tile = engine.mapManager.getTileAtPixel(x, y)
+
+    tile match
+      case Some(enemy: Enemy) => ???
+      case Some(obstacle) => ???
+
 
 end Tower
 
@@ -108,7 +122,7 @@ class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, 
 
   upgradeCost = 200
 
-  def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles, add firerate constriction
+  def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles
     val projectile = new Sprinkle(this.x, this.y, this, target)
     activeProjectiles += projectile
 

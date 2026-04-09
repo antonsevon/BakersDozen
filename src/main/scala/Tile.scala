@@ -34,6 +34,10 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
     if tileType == Grass then
       buildable = false
       tileType = TileType.Tower
+      
+  def clearTile() =
+    tileType = Grass
+    buildable = true
 
   // Checks if the tile has an obstacle on it
   def hasObstacle: Boolean = tileType == TileType.Obstacle

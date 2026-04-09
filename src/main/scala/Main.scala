@@ -132,7 +132,7 @@ object Main extends JFXApp3:
                   val newTower = selectedTower match
                     case SprinkleGun => new SprinkleGun(centerX, centerY, tile.col, tile.row)
                     case PipingBag   => new PipingBag(centerX, centerY, tile.col, tile.row)
-                    case RollingPin  => new RollingPin(centerX, centerY, tile.col, tile.row, engine) 
+                    case RollingPin  => new RollingPin(centerX, centerY, tile.col, tile.row, engine)
 
                   engine.towers += newTower
                   tile.placeTower(newTower)
@@ -157,7 +157,7 @@ object Main extends JFXApp3:
                 tower.upgrade()
                 engine.player.spendMoney(currentUpgradeCost)
               else if clickedIndex >= 1 && clickedIndex < 2 then
-                println("Sell")
+                tower.sell(engine)
             )
 
           towerMenu.close()
