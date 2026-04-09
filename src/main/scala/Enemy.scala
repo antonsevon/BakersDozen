@@ -29,6 +29,8 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   var frameClock = 0
   var currentAnimFrame = 0
   val animationSpeed = 15
+  
+  def getHP = this.HP
 
   def updateAnimation() =
     frameClock += 1

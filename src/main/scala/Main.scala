@@ -1,7 +1,7 @@
 import Config.tileSize
 import GameState.{LevelSelect, Playing}
 import TileType.{Grass, Tower}
-import TowerType.{PipingBag, SprinkleGun}
+import TowerType.{PipingBag, SprinkleGun, RollingPin}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -132,6 +132,7 @@ object Main extends JFXApp3:
                   val newTower = selectedTower match
                     case SprinkleGun => new SprinkleGun(centerX, centerY, tile.col, tile.row)
                     case PipingBag   => new PipingBag(centerX, centerY, tile.col, tile.row)
+                    case RollingPin  => new RollingPin(centerX, centerY, tile.col, tile.row, engine) 
 
                   engine.towers += newTower
                   tile.placeTower(newTower)

@@ -1,7 +1,7 @@
-import EnemyType.{Doughnut, Croissant}
-import ProjectileType.{Piping, Sprinkle}
+import EnemyType.{Croissant, Doughnut}
+import ProjectileType.{Pin, Piping, Sprinkle}
 import TileType.Path
-import TowerType.{PipingBag, SprinkleGun}
+import TowerType.{PipingBag, RollingPin, SprinkleGun}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
@@ -122,7 +122,7 @@ class Renderer(val width: Double, val height: Double):
         val buttonX = menu.x + menu.padding + index * (menu.buttonSize + menu.padding)
         val priceX = buttonX + menu.buttonSize / 4
 
-        graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+        graphics.drawImage(TowerType.thumbnail, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
 
         if engine.player.money >= TowerType.cost then graphics.fill = Color.LightGreen
         else graphics.fill = Color.Red
@@ -134,9 +134,6 @@ class Renderer(val width: Double, val height: Double):
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) =
     val size = tileSize
 
-    val sprinkleGunFrames = Array(sprinkleGunTop1_lvl1, sprinkleGunTop2_lvl1, sprinkleGunTop3_lvl1, sprinkleGunTop4_lvl1)
-    val pipingBagFrames = Array(pipingBagTop1_lvl1, pipingBagTop2_lvl1, pipingBagTop3_lvl1, pipingBagTop4_lvl1)
-
     towers.foreach( tower =>
       graphics.save()
       graphics.translate(tower.x, tower.y)
@@ -145,6 +142,8 @@ class Renderer(val width: Double, val height: Double):
         case SprinkleGun =>
           graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
         case PipingBag =>
+          graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
+        case RollingPin =>
           graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
 
       val angle = tower.findAngle(enemies)
@@ -155,6 +154,9 @@ class Renderer(val width: Double, val height: Double):
           graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
         case PipingBag =>
           graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
+        case RollingPin =>
+          graphics.fill = Color.DarkOrchid
+          graphics.fillOval(-size/2, -size/2, size, size)
 
       graphics.restore()
     )
@@ -213,10 +215,13 @@ class Renderer(val width: Double, val height: Double):
         case Sprinkle =>
           val colors = Array(Color.Red, Color.Blue, Color.Yellow, Color.Green)
           graphics.fill = colors(projectile.tower.currentAnimFrame)
-          graphics.fillRect(x, y, size / 2, size)
+          graphics.fillRect(x, y, size / 2, size * 2)
         case Piping =>
           graphics.fill = Color.MintCream
           graphics.fillRect(x, y, size / 2, size)
+        case Pin =>
+          graphics.fill = Color.Beige
+          graphics.fillRect(x, y, size * 5, size / 2)
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =

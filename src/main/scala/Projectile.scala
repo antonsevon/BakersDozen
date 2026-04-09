@@ -1,10 +1,12 @@
-import ProjectileType.{Piping, Sprinkle}
+import ProjectileType.{Pin, Piping, Sprinkle}
 
-import scala.math.hypot
+import scala.collection.mutable
+import scala.math.{hypot, toRadians}
 
 enum ProjectileType:
   case Sprinkle
   case Piping
+  case Pin
 
 trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy | Tile, val projectileType: ProjectileType):
 
@@ -64,3 +66,29 @@ class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy | Tile) exten
       target match
         case enemy: Enemy => enemy.applySlowing(tower.effectAmount, tower.effectTime)
         case _ => ()
+
+class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy | Tile, engine: GameEngine) extends Projectile(startX, startY, tower, target, Pin):
+  val (targetX, targetY) = getXY
+  val angle = Math.atan2(targetY - startY, targetX - startX)
+  val velocityX = Math.cos(angle) * speed
+  val velocityY = Math.sin(angle) * speed
+
+  val hitEnemies = mutable.Buffer[Enemy]()
+
+  def colliding(enemy: Enemy): Boolean =
+    Math.hypot(enemy.x - x, enemy.y - y) < Config.tileSize / 2
+
+  override def updateProjectile() =
+    x += velocityX
+    y += velocityY
+
+    engine.enemies.foreach( enemy =>
+      if !hitEnemies.contains(enemy) && colliding(enemy) then
+        enemy.takeDamage(tower.damage)
+        println(s"Enemy HP: ${enemy.getHP}")
+        hitEnemies += enemy
+    )
+
+    if x < 0 || x > Config.defaultWidth || y < 0 || y > Config.defaultHeight then
+      atGoal = true
+
