@@ -1,5 +1,6 @@
+import Config.tileSize
 import GameState.{LevelSelect, Playing}
-import TileType.Grass
+import TileType.{Grass, Tower}
 import TowerType.{PipingBag, SprinkleGun}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
@@ -22,12 +23,13 @@ object Main extends JFXApp3:
   private var isPaused = false
 
   private lazy val buildMenu = BuildMenu()
+  private lazy val towerMenu = TowerMenu()
   private lazy val renderer = new Renderer(Config.defaultWidth, Config.defaultHeight)
 
 
-  private val levels = Array(
-    Level(1, "test1", "test.json", 200, null),
-    Level(2, "test2", "test.json", 300, null)
+  private lazy val levels = Array(
+    Level(1, "Level 1", "level1.json", 200, level1Thumbnail, 0, 0),
+    Level(2, "Level 2", "level2.json", 300, level2Thumbnail, 0, 0)
   )
 
   // TODO: Make own class for the top menu bar
@@ -66,7 +68,7 @@ object Main extends JFXApp3:
     }
 
     renderer.canvas.width <== root.width
-    renderer.canvas.height <== root.height
+    renderer.canvas.height <== root.height - menuBar.height
 
     stage = new JFXApp3.PrimaryStage:
       title = "Baker's Dozen"
@@ -74,7 +76,7 @@ object Main extends JFXApp3:
       minWidth = Config.defaultWidth / 2
       minHeight = Config.defaultHeight / 2
 
-      val aspectRatio = 1.6 //Config.defaultWidth / Config.defaultHeight
+      val aspectRatio = 16.0 / 9.0
 
     mouseInput()
 
@@ -91,8 +93,15 @@ object Main extends JFXApp3:
       renderer.canvas.onMouseClicked = (e) => {
         currentState match
           case LevelSelect =>
-            startLevel(levels(0))
-            // TODO: Check which level clicked on and start level
+            val clickedLevel = levels.find( level =>
+              e.x >= level.x && e.x <= level.x + level.thumbnailWidth &&
+                e.y >= level.y && e.y <= level.y + level.thumbnailHeight
+            )
+
+            clickedLevel.foreach( level =>
+              startLevel(level)
+            )
+
           case Playing =>
             currentEngine.foreach( engine =>
               val (x, y) = renderer.screenToGame(e.x, e.y, engine)
@@ -101,8 +110,7 @@ object Main extends JFXApp3:
           case _ => ()
       }
 
-    // Handles in-game clicks
-    def gameClick(engine: GameEngine, mouseX: Double, mouseY: Double) =
+    def openBuildMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
       if buildMenu.isOpen then
         val menuWidth = buildMenu.totalWidth
 
@@ -122,19 +130,51 @@ object Main extends JFXApp3:
                   val centerY = tile.row * Config.tileSize + Config.tileSize / 2.0
 
                   val newTower = selectedTower match
-                    case SprinkleGun => new SprinkleGun(centerX, centerY)
-                    case PipingBag   => new PipingBag(centerX, centerY)
+                    case SprinkleGun => new SprinkleGun(centerX, centerY, tile.col, tile.row)
+                    case PipingBag   => new PipingBag(centerX, centerY, tile.col, tile.row)
 
                   engine.towers += newTower
                   tile.placeTower(newTower)
                   engine.player.spendMoney(newTower.cost)
                 }
           buildMenu.close()
+
+    def openTowerMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+      if towerMenu.isOpen then
+        val menuWidth = towerMenu.totalWidth
+
+          val insideMenu: Boolean =
+            mouseX >= towerMenu.x && mouseX <= towerMenu.x + menuWidth &&
+              mouseY >= towerMenu.y && mouseY <= towerMenu.y + towerMenu.buttonSize
+
+          if insideMenu then
+            val clickedIndex = ((mouseX - towerMenu.x) / (towerMenu.buttonSize + towerMenu.padding)).toInt
+
+            if clickedIndex >= 0 && clickedIndex < 1 then
+              println("yay this works")
+
+          towerMenu.close()
+
+    // Handles in-game clicks
+    def gameClick(engine: GameEngine, mouseX: Double, mouseY: Double) =
+      if buildMenu.isOpen then openBuildMenu(engine, mouseX, mouseY)
+      else if towerMenu.isOpen then openTowerMenu(engine, mouseX, mouseY)
+
       else if !isPaused then
         engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach { tile =>
-          if tile.tileType == Grass then
-            if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then buildMenu.open(tile, true)
-            else buildMenu.open(tile, false)
+          tile.getTower(engine) match
+            case Some(tower) =>
+              if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then
+                towerMenu.open(tower, true)
+              else
+                towerMenu.open(tower, false)
+
+            case None if tile.tileType == Grass =>
+              if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then
+                buildMenu.open(tile, true)
+              else
+                buildMenu.open(tile, false)
+            case _ => ()
         }
 
     def updateUI() =
@@ -157,7 +197,7 @@ object Main extends JFXApp3:
 
       updateUI()
 
-      renderer.render(currentState, currentEngine, buildMenu, isPaused)
+      renderer.render(currentState, currentEngine, buildMenu, towerMenu, isPaused, levels)
     )
     timer.start()
 

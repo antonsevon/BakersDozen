@@ -23,46 +23,45 @@ class Renderer(val width: Double, val height: Double):
       graphics.restore()
 
   // Activates the other methods
-  def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, isPaused: Boolean) =
+  def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, towerMenu: TowerMenu, isPaused: Boolean, levels: Array[Level]) =
     clear()
 
-    gameEngine.foreach( engine =>
-      val width = engine.mapManager.width * tileSize
-      val heigth = engine.mapManager.heigth * tileSize
+    state match
+      case GameState.LevelSelect =>
+        drawLevelSelect(levels)
 
-      if width > 0 && heigth > 0 then
-        val scaleX = canvas.width.value / width
-        val scaleY = canvas.height.value / heigth
+      case GameState.Playing =>
+        gameEngine.foreach(engine =>
 
-        val scale = Math.min(scaleX, scaleY)
+          val width = engine.mapManager.width * tileSize
+          val heigth = engine.mapManager.heigth * tileSize
 
-        val offsetX = (canvas.width.value - (width * scale)) / 2
-        val offsetY = (canvas.height.value - (height * scale)) / 2
+          if width > 0 && heigth > 0 then
+            val scaleX = canvas.width.value / width
+            val scaleY = canvas.height.value / heigth
 
-        graphics.save()
-        graphics.translate(offsetX, offsetY)
-        graphics.scale(scale, scale)
+            val scale = Math.min(scaleX, scaleY)
 
-        state match
-          case GameState.LevelSelect =>
-            graphics.fill = Color.White
-            graphics.font = scalafx.scene.text.Font.font("Arial", 30)
-            graphics.fillText("CLICK ANYWHERE TO START (TEST)", 400, 400)
-          case GameState.Playing =>
-            gameEngine.foreach(engine =>
-              drawMap(engine.mapManager)
-              drawEnemy(engine.enemies.toSeq)
-              drawTower(engine.towers.toSeq, engine.enemies.toSeq)
-              drawProjectile(engine.getProjectiles)
-              if isPaused then drawOverlay("PAUSED")
-              if !engine.player.isAlive then drawOverlay("GAME OVER")
-              if engine.waveManager.hasWon then drawOverlay("YOU WON!")
-              if buildMenu.isOpen then drawMenu(buildMenu, engine)
-            )
-          case _ => ()
-      drawTileSelect(buildMenu)
-        graphics.restore()
-    )
+            val offsetX = (canvas.width.value - (width * scale)) / 2
+            val offsetY = (canvas.height.value - (height * scale)) / 2
+
+            graphics.save()
+            graphics.translate(offsetX, offsetY)
+            graphics.scale(scale, scale)
+
+            drawMap(engine.mapManager)
+            drawEnemy(engine.enemies.toSeq)
+            drawTower(engine.towers.toSeq, engine.enemies.toSeq)
+            drawProjectile(engine.getProjectiles)
+            drawTileSelect(buildMenu)
+            if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
+            if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
+            graphics.restore()
+            if isPaused then drawOverlay("PAUSED")
+            if !engine.player.isAlive then drawOverlay("GAME OVER")
+            if engine.waveManager.hasWon then drawOverlay("YOU WON!")
+        )
+      case _ => ()
 
   def screenToGame(screenX: Double, screenY: Double, engine: GameEngine): (Double, Double) =
     val width = engine.mapManager.width * tileSize
@@ -85,18 +84,30 @@ class Renderer(val width: Double, val height: Double):
     graphics.fill = Color.Black
     graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
 
+
+    val spacing = 50
+
     levels.zipWithIndex.foreach( (level, index) =>
-      val x = 100 + (index * 200)
+      val thumbnailWidth = level.thumbnailWidth
+      val thumbnailHeight = level.thumbnailHeight
+      val x = 100 + index * (thumbnailWidth + spacing)
       val y = 200
 
-      graphics.drawImage(level.thumbnail, x, y, 150, 200)
+      level.x = x
+      level.y = y
+
+      graphics.fill = Color.Grey
+      graphics.fillRoundRect(x, y, thumbnailWidth, thumbnailHeight, 20, 20)
+
+      if level.thumbnail != null then
+        graphics.drawImage(level.thumbnail, x, y, thumbnailWidth, thumbnailHeight)
 
       graphics.fill = Color.White
       graphics.font = Font.font("Arial", 30)
-      graphics.fillText(level.name, x, y + 130)
+      graphics.fillText(level.name, x, y + 160)
     )
 
-  private def drawMenu(menu: BuildMenu, engine: GameEngine) =
+  private def drawBuildMenu(menu: BuildMenu, engine: GameEngine) =
     if menu.isOpen then
 
       val yOffset = 0
@@ -147,6 +158,41 @@ class Renderer(val width: Double, val height: Double):
 
       graphics.restore()
     )
+
+  private def drawTowerMenu(menu: TowerMenu, engine: GameEngine) =
+    if menu.isOpen then
+
+      val upgradeCost = 100 // TODO: Make this tower specific
+
+      val yOffset = 0
+      val width = menu.totalWidth
+      val height = menu.buttonSize + menu.padding * 2
+      val arc = Config.tileSize / 1.3
+
+      graphics.fill = Color.Grey
+      graphics.fillRoundRect(menu.x, menu.y, width, height, arc, arc)
+
+
+      // Upgrade stuff
+      val upgradeX = menu.x + menu.padding + 0 * (menu.buttonSize + menu.padding)
+      val upgradePriceX = upgradeX + menu.buttonSize / 4
+
+      //graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+      graphics.fill = Color.Green
+      graphics.fillRect(upgradeX, menu.y - yOffset, menu.buttonSize - 20, menu.buttonSize - 20)
+
+      if engine.player.money >= upgradeCost then graphics.fill = Color.LightGreen
+      else graphics.fill = Color.Red
+      graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
+      graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize / 1.1)
+
+      // Sell stuff
+      val sellX = menu.x + menu.padding + 1 * (menu.buttonSize + menu.padding)
+      val sellPriceX = upgradeX + menu.buttonSize / 4
+
+      graphics.fill = Color.Red
+      graphics.fillRect(upgradeX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+
 
   private def drawProjectile(projectiles: Seq[Projectile]): Unit =
     val size = tileSize / 16

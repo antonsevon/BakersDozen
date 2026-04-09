@@ -56,3 +56,8 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
   def worldPos(): (Double, Double) =
     (row * tileSize + tileSize / 2,
      col * tileSize + tileSize / 2)
+
+  def getTower(engine: GameEngine): Option[Tower] =
+    engine.towers.find( tower =>
+      tower.col == this.col && tower.row == this.row
+    )

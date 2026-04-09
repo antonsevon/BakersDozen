@@ -8,7 +8,7 @@ enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val
   case SprinkleGun extends TowerType(3, 30, 100, Seq(sprinkleGunTop1, sprinkleGunTop2, sprinkleGunTop3, sprinkleGunTop4))
   case PipingBag extends TowerType(2, 10, 200, Seq(pipingBagTop1, pipingBagTop2, pipingBagTop3, pipingBagTop4))
 
-trait Tower(val x: Double, val y: Double, var towerType: TowerType):
+trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):
   var range: Double = towerType.baseRange * 64 // TODO: Make a file for tile size etc for everyone to use <3
   var damage: Double = towerType.baseDamage
   var cost: Int = towerType.cost
@@ -86,7 +86,7 @@ trait Tower(val x: Double, val y: Double, var towerType: TowerType):
 
 end Tower
 
-class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun):
+class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, col, row, SprinkleGun):
 
   def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles, add firerate constriction
 
@@ -95,7 +95,7 @@ class SprinkleGun(x: Double, y: Double) extends Tower(x, y, SprinkleGun):
     activeProjectiles += projectile
 
 
-class PipingBag(x: Double, y: Double) extends Tower(x, y, PipingBag):
+class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, col, row, PipingBag):
   var effectTime: Int = 8 * 60 // seconds * fps
   var effectAmount: Double = 0.5
 
