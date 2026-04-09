@@ -125,7 +125,7 @@ object Main extends JFXApp3:
               val selectedTower = buildMenu.towerOptions(clickedIndex)
 
               if engine.player.money >= selectedTower.cost then
-                buildMenu.activeTile.foreach { tile =>
+                buildMenu.activeTile.foreach( tile =>
                   val centerX = tile.col * Config.tileSize + Config.tileSize / 2.0
                   val centerY = tile.row * Config.tileSize + Config.tileSize / 2.0
 
@@ -136,7 +136,7 @@ object Main extends JFXApp3:
                   engine.towers += newTower
                   tile.placeTower(newTower)
                   engine.player.spendMoney(newTower.cost)
-                }
+                )
           buildMenu.close()
 
     def openTowerMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
@@ -150,8 +150,14 @@ object Main extends JFXApp3:
           if insideMenu then
             val clickedIndex = ((mouseX - towerMenu.x) / (towerMenu.buttonSize + towerMenu.padding)).toInt
 
-            if clickedIndex >= 0 && clickedIndex < 1 then
-              println("yay this works")
+            towerMenu.activeTower.foreach( tower =>
+              val currentUpgradeCost = tower.upgradeCost
+              if clickedIndex >= 0 && clickedIndex < 1 && engine.player.money >= currentUpgradeCost then
+                tower.upgrade()
+                engine.player.spendMoney(currentUpgradeCost)
+              else if clickedIndex >= 1 && clickedIndex < 2 then
+                println("Sell")
+            )
 
           towerMenu.close()
 
@@ -161,7 +167,7 @@ object Main extends JFXApp3:
       else if towerMenu.isOpen then openTowerMenu(engine, mouseX, mouseY)
 
       else if !isPaused then
-        engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach { tile =>
+        engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
           tile.getTower(engine) match
             case Some(tower) =>
               if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then
@@ -175,7 +181,7 @@ object Main extends JFXApp3:
               else
                 buildMenu.open(tile, false)
             case _ => ()
-        }
+        )
 
     def updateUI() =
       currentEngine match

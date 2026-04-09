@@ -134,8 +134,8 @@ class Renderer(val width: Double, val height: Double):
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) =
     val size = tileSize
 
-    val sprinkleGunFrames = Array(sprinkleGunTop1, sprinkleGunTop2, sprinkleGunTop3, sprinkleGunTop4)
-    val pipingBagFrames = Array(pipingBagTop1, pipingBagTop2, pipingBagTop3, pipingBagTop4)
+    val sprinkleGunFrames = Array(sprinkleGunTop1_lvl1, sprinkleGunTop2_lvl1, sprinkleGunTop3_lvl1, sprinkleGunTop4_lvl1)
+    val pipingBagFrames = Array(pipingBagTop1_lvl1, pipingBagTop2_lvl1, pipingBagTop3_lvl1, pipingBagTop4_lvl1)
 
     towers.foreach( tower =>
       graphics.save()
@@ -152,9 +152,9 @@ class Renderer(val width: Double, val height: Double):
 
       tower.towerType match
         case SprinkleGun =>
-          graphics.drawImage(SprinkleGun.topFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
+          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
         case PipingBag =>
-          graphics.drawImage(PipingBag.topFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
+          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
 
       graphics.restore()
     )
@@ -162,24 +162,31 @@ class Renderer(val width: Double, val height: Double):
   private def drawTowerMenu(menu: TowerMenu, engine: GameEngine) =
     if menu.isOpen then
 
-      val upgradeCost = 100 // TODO: Make this tower specific
+      val upgradeCost = menu.activeTower.map( _.upgradeCost ).getOrElse(0)
+      val range = menu.activeTower.map( _.range ).getOrElse(0.0) * 2
 
       val yOffset = 0
       val width = menu.totalWidth
       val height = menu.buttonSize + menu.padding * 2
       val arc = Config.tileSize / 1.3
+      val imagePadding = 20
+
+      // Range indicator
+      graphics.fill = Color.rgb(0, 255, 10, 0.3)
+      val offsetX = menu.centerX - range / 2
+      val offsetY = menu.centerY - range / 2
+      graphics.fillOval(offsetX, offsetY, range, range)
 
       graphics.fill = Color.Grey
       graphics.fillRoundRect(menu.x, menu.y, width, height, arc, arc)
 
-
       // Upgrade stuff
-      val upgradeX = menu.x + menu.padding + 0 * (menu.buttonSize + menu.padding)
+      val upgradeX = menu.x + menu.padding + 0 * (menu.buttonSize + menu.padding) + imagePadding / 2
       val upgradePriceX = upgradeX + menu.buttonSize / 4
 
       //graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
       graphics.fill = Color.Green
-      graphics.fillRect(upgradeX, menu.y - yOffset, menu.buttonSize - 20, menu.buttonSize - 20)
+      graphics.fillRect(upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
       if engine.player.money >= upgradeCost then graphics.fill = Color.LightGreen
       else graphics.fill = Color.Red
@@ -187,11 +194,11 @@ class Renderer(val width: Double, val height: Double):
       graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize / 1.1)
 
       // Sell stuff
-      val sellX = menu.x + menu.padding + 1 * (menu.buttonSize + menu.padding)
+      val sellX = menu.x + menu.padding + 1 * (menu.buttonSize + menu.padding) + imagePadding / 2
       val sellPriceX = upgradeX + menu.buttonSize / 4
 
       graphics.fill = Color.Red
-      graphics.fillRect(upgradeX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+      graphics.fillRect(sellX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
 
   private def drawProjectile(projectiles: Seq[Projectile]): Unit =

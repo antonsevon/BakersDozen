@@ -7,9 +7,9 @@ case class Level(id: Int, name: String, file: String, val startMoney: Int, thumb
   val thumbnailHeight = 720 / 6
 
 object Config:
-  val tileSize = 80
   val fps = 60
   val playerHP = 10
   val animationSpeed = 15
   val defaultWidth = 1280
   val defaultHeight = 720
+  val tileSize = defaultWidth / 16

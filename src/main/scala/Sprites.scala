@@ -43,18 +43,45 @@ val croissant4 = Image(getClass.getResource("/graphics/croissant_2.png").toExter
 // Towers
 
 // Sprinkle gun
-val sprinkleGunTop1 = Image(getClass.getResource("/graphics/sprinklegun_top_1.png").toExternalForm)
-val sprinkleGunTop2 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
-val sprinkleGunTop3 = Image(getClass.getResource("/graphics/sprinklegun_top_3.png").toExternalForm)
-val sprinkleGunTop4 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
+// Level 1
+val sprinkleGunTop1_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_1.png").toExternalForm)
+val sprinkleGunTop2_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
+val sprinkleGunTop3_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_3.png").toExternalForm)
+val sprinkleGunTop4_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
+
+// Level 2
+val sprinkleGunTop1_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_1_level2.png").toExternalForm)
+val sprinkleGunTop2_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)
+val sprinkleGunTop3_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_3_level2.png").toExternalForm)
+val sprinkleGunTop4_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)
+
+// Level 2
+val sprinkleGunTop1_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_1_level3.png").toExternalForm)
+val sprinkleGunTop2_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
+val sprinkleGunTop3_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_3_level3.png").toExternalForm)
+val sprinkleGunTop4_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
+
 val sprinkleGunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
 
-// Piping bag
-val pipingBagTop1 = Image(getClass.getResource("/graphics/pipingbag_top_1.png").toExternalForm)
-val pipingBagTop2 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
-val pipingBagTop3 = Image(getClass.getResource("/graphics/pipingbag_top_3.png").toExternalForm)
-val pipingBagTop4 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
 
+// Piping bag
+// Level 1
+val pipingBagTop1_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_1.png").toExternalForm)
+val pipingBagTop2_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
+val pipingBagTop3_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_3.png").toExternalForm)
+val pipingBagTop4_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
+
+// Level 2
+val pipingBagTop1_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_1_level2.png").toExternalForm)
+val pipingBagTop2_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)
+val pipingBagTop3_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_3_level2.png").toExternalForm)
+val pipingBagTop4_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)
+
+// Level 2
+val pipingBagTop1_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_1_level3.png").toExternalForm)
+val pipingBagTop2_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
+val pipingBagTop3_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_3_level3.png").toExternalForm)
+val pipingBagTop4_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
 
 // Effects
 
