@@ -6,26 +6,37 @@ import scala.collection.mutable.Buffer
 
 class WaveManager:
   var waveIndex: Int = 0
-  var enemyCount: Int = 0
   var waveAmount: Int = 0
-  var currentEnemy: Option[EnemyType] = None
   var delayBetweenEnemy: Int = 120
+  var difficulty: Double = 0
+  var waveEnemies: Vector[String] = Vector()
+  var enemyIndex = 0
 
-  def hasWon = waveIndex == waveAmount // TODO: actually not winnable atm
+  def currentEnemy: Option[EnemyType] =
+    if enemyIndex < waveEnemies.length then
+      waveEnemies(enemyIndex) match
+        case "doughnut"  => Some(EnemyType.Doughnut)
+        case "croissant" => Some(EnemyType.Croissant)
+        case _           => None
+    else None
+
+  def nextEnemy() = enemyIndex += 1
+  
+  def enemyCount = waveEnemies.length
+
+  def waveOver = enemyIndex >= enemyCount
 
   def loadWave(filename: String) =
-    val raw = Source.fromFile(filename).mkString
+    val raw = Source.fromFile(filename).getLines().mkString
     val json = ujson.read(raw)
-
-    waveAmount = json("waveAmount").num.toInt
+    val waves = json("waves").arr
+    waveAmount = waves.length
 
     if waveIndex < waveAmount then
-      val waveData = json("waves")(waveIndex)
-      enemyCount = waveData("count").num.toInt
-      
+      val waveData = waves(waveIndex)
+      waveEnemies = waveData("enemyType").arr.map(_.str).toVector
+      enemyIndex = 0
       delayBetweenEnemy = (waveData("delay").num * 60).toInt
+      difficulty = waveData("difficulty").num
 
-      currentEnemy = waveData("type").str match
-        case "doughnut" => Some(EnemyType.Doughnut)
-        case "test"     => Some(EnemyType.Croissant)
-        case _          => None
+

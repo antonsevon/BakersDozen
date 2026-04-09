@@ -7,6 +7,7 @@ class GameEngine(val level: Level):
   val waveManager = new WaveManager()
   
   var enemies = Buffer[Enemy]()
+  var deadEnemies = Buffer[Enemy]()
   var towers = Buffer[Tower]()
   var projectiles = Buffer[Projectile]()
   
@@ -26,8 +27,16 @@ class GameEngine(val level: Level):
     )
       
   private def filterEnemies() =
+    val justDied = enemies.filter( !_.isAlive )
+
+    deadEnemies ++= justDied
+
     enemies = enemies.filter( enemy =>
       enemy.isAlive && !enemy.atGoal 
+    )
+
+    deadEnemies = deadEnemies.filter( enemy =>
+      enemy.deathAnimFrame < enemy.deathFrames.length - 1
     )
     
   // Handles transitioning between waves
@@ -37,25 +46,28 @@ class GameEngine(val level: Level):
       waveManager.waveIndex += 1
       waveManager.loadWave(getClass.getResource(s"/levels/${level.file}").getPath)
       spawnedEnemies = 0
-      framesSinceLastWave = 0 
+      framesSinceLastWave = 0
     
   // Handles spawning of a single enemy
   private def spawnEnemy() =
-    waveManager.currentEnemy.foreach {
-      case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld)
-      case EnemyType.Croissant => enemies += TestEnemy(mapManager.getWaypointsWorld)
-    }
-    spawnedEnemies += 1
+    waveManager.currentEnemy.foreach( enemy =>
+      enemy match
+        case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld, waveManager.difficulty)
+        case EnemyType.Croissant => enemies += TestEnemy(mapManager.getWaypointsWorld, waveManager.difficulty)
+
+      waveManager.nextEnemy()
+      spawnedEnemies += 1
+    )
     
   // Handles spawning of multiple enemies
   private def spawnEnemies() = 
     if waveManager.waveIndex < waveManager.waveAmount then
-      if spawnedEnemies < waveManager.enemyCount then
+      if !waveManager.waveOver then
         framesSinceLastSpawn += 1
         if framesSinceLastSpawn >= waveManager.delayBetweenEnemy then
           spawnEnemy()
           framesSinceLastSpawn = 0
-      else if enemies.isEmpty then
+      else if enemies.isEmpty && deadEnemies.isEmpty then
         transitionWave()
         
   def getProjectiles = towers.flatMap(_.activeProjectiles).toSeq
@@ -64,8 +76,7 @@ class GameEngine(val level: Level):
     if player.isAlive then
       spawnEnemies()
       enemies.foreach(_.update())
+      deadEnemies.foreach( _.updateAnimation() )
       towers.foreach(_.update(enemies.toSeq))
       checkCollision()
       filterEnemies()
-      
-      

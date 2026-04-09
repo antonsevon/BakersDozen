@@ -1,6 +1,5 @@
 {
   "level": 1,
-  "waveAmount": 6,
   "rows": 9,
   "cols": 16,
   "layout": [
@@ -13,15 +12,48 @@
     "----#BB--#----#-",
     "----######----#-",
     "----------------"
-
   ],
   "path": [[0,1], [4,1], [4, 7], [9,7], [9, 1], [14, 1], [14, 7]],
   "waves": [
-    {"type": "doughnut", "count": 10, "delay": 3},
-    {"type": "test", "count": 10, "delay": 2},
-    {"type": "doughnut", "count": 15, "delay": 3},
-    {"type": "test", "count": 10, "delay": 1.5},
-    {"type": "doughnut", "count": 15, "delay": 2.5},
-    {"type": "test", "count": 10, "delay": 1.5}
+    {"delay": 3, "difficulty": 1, "enemyType": [
+      "doughnut", "doughnut", "doughnut", "doughnut",
+      "doughnut", "doughnut", "doughnut", "doughnut",
+      "doughnut", "doughnut", "doughnut", "doughnut"
+    ]},
+    {"delay": 3, "difficulty": 2, "enemyType": [
+      "doughnut", "doughnut", "doughnut", "doughnut",
+      "doughnut", "doughnut", "doughnut", "doughnut",
+      "croissant", "croissant", "croissant", "croissant"
+    ]},
+    {"delay": 3, "difficulty": 4, "enemyType": [
+      "doughnut", "croissant", "doughnut", "croissant",
+      "doughnut", "croissant", "doughnut", "croissant",
+      "doughnut", "croissant", "doughnut", "croissant"
+    ]},
+    {"delay": 2.5, "difficulty": 8, "enemyType": [
+      "croissant", "croissant", "croissant", "croissant",
+      "croissant", "croissant", "croissant", "croissant",
+      "croissant", "croissant", "croissant", "croissant"
+    ]},
+    {"delay": 2.5, "difficulty": 12, "enemyType": [
+      "doughnut", "doughnut", "croissant", "croissant",
+      "croissant", "croissant", "doughnut", "doughnut",
+      "doughnut", "doughnut", "doughnut", "doughnut"
+    ]},
+    {"delay": 2.5, "difficulty": 14, "enemyType": [
+      "croissant", "croissant", "croissant", "croissant",
+      "croissant", "croissant", "croissant", "croissant",
+      "doughnut", "doughnut", "doughnut", "doughnut"
+    ]},
+    {"delay": 3, "difficulty": 18, "enemyType": [
+      "doughnut", "doughnut", "doughnut", "doughnut",
+      "croissant", "croissant", "doughnut", "croissant",
+      "doughnut", "doughnut", "croissant", "doughnut"
+    ]},
+    {"delay": 3, "difficulty": 20, "enemyType": [
+      "doughnut", "croissant", "doughnut", "croissant",
+      "doughnut", "croissant", "doughnut", "croissant",
+      "doughnut", "croissant", "doughnut", "croissant"
+    ]}
   ]
 }

@@ -4,19 +4,19 @@ import scalafx.scene.image.Image
 import scala.math.*
 
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
-  case Doughnut extends EnemyType(150, 0.5, 15, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
-  case Croissant extends EnemyType(50, 1, 15, Seq(croissant1, croissant2, croissant3, croissant4))
+  case Doughnut extends EnemyType(50, 0.5, 15, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
+  case Croissant extends EnemyType(35, 1, 15, Seq(croissant1, croissant2, croissant3, croissant4))
 
-trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
+trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, difficulty: Double):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
 
   var x = waypoints.head._1
   var y = waypoints.head._2
 
-  private var currentHP: Double = enemyType.HP
+  private var currentHP: Double = enemyType.HP * difficulty
   var baseSpeed: Double = enemyType.speed
   var currentSpeed: Double = baseSpeed
-  var slowTimer: Int = 0
+  var slowTimer: Double = 0
   var reward: Int = enemyType.reward
   var atGoal = false
   var isAlive = true
@@ -29,7 +29,9 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
   // Animation vars
   var frameClock = 0
   var currentAnimFrame = 0
-  val animationSpeed = 15
+  var deathAnimFrame = 0
+  val animationSpeed = Config.animationSpeed
+  val deathFrames = Array(death1, death2, death3, death4)
 
   def getHP = this.currentHP
 
@@ -37,9 +39,14 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
     frameClock += 1
     if frameClock >= animationSpeed then
       frameClock = 0
-      currentAnimFrame = (currentAnimFrame + 1) % enemyType.frames.length
 
-  def applySlowing(amount: Double, duration: Int) =
+      if isAlive then
+        currentAnimFrame = (currentAnimFrame + 1) % enemyType.frames.length
+      else
+        if deathAnimFrame < deathFrames.length then
+          deathAnimFrame += 1
+
+  def applySlowing(amount: Double, duration: Double) =
     currentSpeed = baseSpeed * amount
     slowTimer = duration
     isSlowed = true
@@ -85,5 +92,5 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType):
     currentHP -= amount
     if currentHP <= 0 then isAlive = false
 
-class Doughnut(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Doughnut)
-class TestEnemy(waypoints: Vector[(Double, Double)]) extends Enemy(waypoints, Croissant)
+class Doughnut(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, Doughnut, difficulty)
+class TestEnemy(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, Croissant, difficulty)

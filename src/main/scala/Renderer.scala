@@ -51,6 +51,7 @@ class Renderer(val width: Double, val height: Double):
 
             drawMap(engine.mapManager)
             drawEnemy(engine.enemies.toSeq)
+            drawDeath(engine)
             drawTower(engine.towers.toSeq, engine.enemies.toSeq)
             drawProjectile(engine.getProjectiles)
             drawTileSelect(buildMenu)
@@ -59,7 +60,6 @@ class Renderer(val width: Double, val height: Double):
             graphics.restore()
             if isPaused then drawOverlay("PAUSED")
             if !engine.player.isAlive then drawOverlay("GAME OVER")
-            if engine.waveManager.hasWon then drawOverlay("YOU WON!")
         )
       case _ => ()
 
@@ -259,6 +259,14 @@ class Renderer(val width: Double, val height: Double):
       if enemy.isSlowed then
         if piping1 != null then
           graphics.drawImage(pipingFrames(enemy.currentAnimFrame), x, y, size, size)
+    )
+
+  def drawDeath(engine: GameEngine) =
+    engine.deadEnemies.foreach( enemy =>
+      val x = enemy.x - tileSize / 2
+      val y = enemy.y - tileSize / 2
+      val size = tileSize
+      graphics.drawImage(enemy.deathFrames(enemy.deathAnimFrame), x, y, size, size)
     )
 
   // Clears the map
