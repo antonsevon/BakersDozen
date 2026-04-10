@@ -6,7 +6,7 @@ import scala.math.*
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
   case Doughnut extends EnemyType(50, 0.5, 15, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
   case Croissant extends EnemyType(35, 1, 15, Seq(croissant1, croissant2, croissant3, croissant4))
-  case IceCream extends EnemyType(70, 0.3, 20, Seq(iceCream1))
+  case IceCream extends EnemyType(100, 0.3, 20, Seq(iceCream1))
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, difficulty: Double):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")

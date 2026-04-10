@@ -5,9 +5,9 @@ import scala.math.*
 import scala.collection.mutable.Buffer
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val baseFireRate: Double, val baseProjSpeed: Double, val thumbnail: Image):
-  case SprinkleGun extends TowerType(1.5, 50, 100, 40, 3, sprinkleGun1_lvl1)
-  case PipingBag extends TowerType(1.3, 15, 200, 50, 3, pipingBag1_lvl1)
-  case RollingPin extends TowerType(2.5, 110, 300, 120, 2, rollingPin1_lvl1)
+  case SprinkleGun extends TowerType(1.5, 50, 100, 60, 3, sprinkleGun1_lvl1)
+  case PipingBag extends TowerType(1.3, 15, 150, 50, 3, pipingBag1_lvl1)
+  case RollingPin extends TowerType(2, 100, 300, 120, 2, rollingPin1_lvl1)
 
 trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):
   var range: Double = towerType.baseRange * Config.tileSize
@@ -107,10 +107,9 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
   def upgrade(): Unit =
     if level < 3 then
       spentOnUpgrades += upgradeCost
-      damage *= 1.3
-      range *= 1.2
+      damage *= 1.1
+      range *= 1.1
       level += 1
-      fireRate /= 1.4
       normalFireRate = fireRate
       currentFrames = if level == 2 then level2Frames else level3Frames
 
@@ -139,7 +138,13 @@ class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, 
 
   override def upgrade(): Unit =
     super.upgrade()
-    if level == 2 then upgradeCost = 300
+
+    if level == 2 then
+      upgradeCost = 300
+      fireRate = 40
+    else if level == 3 then
+      fireRate = 30
+
 
   def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles
     val projectile = new Sprinkle(this.x, this.y, this, target)
@@ -151,8 +156,8 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
   level3Frames = Seq(pipingBag1_lvl3, pipingBag2_lvl3, pipingBag3_lvl3, pipingBag4_lvl3)
   currentFrames = level1Frames
 
-  var effectTime: Double = 8 * 60 // seconds * fps
-  var effectAmount: Double = 0.5
+  var effectTime: Double = 5 * 60 // seconds * fps
+  var effectAmount: Double = 0.7
   upgradeCost = 230
 
   def shoot(target: Enemy | Tile) =
@@ -161,9 +166,15 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
 
   override def upgrade(): Unit =
     super.upgrade()
-    if level == 2 then upgradeCost = 270
-    effectTime *= 1.1
-    effectAmount *= 1.3
+
+    if level == 2 then
+      upgradeCost = 270
+      effectAmount = 0.5
+      fireRate = 55
+      effectTime *= 1.2
+    else if level == 3 then
+      effectAmount = 0.3
+      fireRate = 60
 
 
 class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, RollingPin):
@@ -180,4 +191,9 @@ class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) e
 
   override def upgrade(): Unit =
     super.upgrade()
-    if level == 2 then upgradeCost = 450
+
+    if level == 2 then
+      upgradeCost = 450
+      fireRate = 100
+    else if level == 3 then
+      fireRate = 80

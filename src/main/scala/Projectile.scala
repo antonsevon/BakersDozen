@@ -13,6 +13,8 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy |
   var speed: Double = tower.projSpeed
   var isSlowed = false
   var atGoal = false
+  
+  val hitEnemies = mutable.Buffer[Enemy]()
 
   // Returns the target's location as (x, y)
   def getXY: (Double, Double) =
@@ -32,8 +34,8 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy |
    val distY = getDistanceXY._2
 
     hypot(distX, distY)
-    
-  def applySlowing(amount: Double) = 
+
+  def applySlowing(amount: Double) =
     speed = tower.projSpeed * amount
     isSlowed = true
 
@@ -77,8 +79,6 @@ class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy | Til
   val velocityX = Math.cos(angle) * speed
   val velocityY = Math.sin(angle) * speed
 
-  val hitEnemies = mutable.Buffer[Enemy]()
-
   def colliding(enemy: Enemy): Boolean =
     Math.hypot(enemy.x - x, enemy.y - y) < Config.tileSize / 2
 
@@ -87,7 +87,7 @@ class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy | Til
     y += velocityY
 
     engine.enemies.foreach( enemy =>
-      if !hitEnemies.contains(enemy) && colliding(enemy) then
+      if hitEnemies.size < 6 && !hitEnemies.contains(enemy) && colliding(enemy) then
         enemy.takeDamage(tower.damage)
         hitEnemies += enemy
     )

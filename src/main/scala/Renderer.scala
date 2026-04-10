@@ -161,7 +161,6 @@ class Renderer(val width: Double, val height: Double):
 
   private def drawTowerMenu(menu: TowerMenu, engine: GameEngine) =
     if menu.isOpen then
-
       val upgradeCost = menu.activeTower.map( _.upgradeCost ).getOrElse(0)
       val sellValue = menu.activeTower.map( _.sellValue() ).getOrElse(0)
       val range = menu.activeTower.map( _.range ).getOrElse(0.0) * 2
@@ -182,21 +181,24 @@ class Renderer(val width: Double, val height: Double):
       graphics.fillRoundRect(menu.x, menu.y, width, height, arc, arc)
 
       // Upgrade stuff
-      val upgradeX = menu.x + menu.padding + 0 * (menu.buttonSize + menu.padding) + imagePadding / 2
-      val upgradePriceX = upgradeX + menu.buttonSize / 4
+      if menu.upgradeAvail then
+        val upgradeX = menu.x + menu.padding + imagePadding / 2
+        val upgradePriceX = upgradeX + menu.buttonSize / 4
 
-      //graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
-      graphics.fill = Color.Green
-      graphics.fillRect(upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
+        //graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+        graphics.fill = Color.Green
+        graphics.fillRect(upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
-      if engine.player.money >= upgradeCost then graphics.fill = Color.LightGreen
-      else graphics.fill = Color.Red
-      graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
-      graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize / 1.1)
+        if engine.player.money >= upgradeCost then graphics.fill = Color.LightGreen
+        else graphics.fill = Color.Red
+
+        graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
+        graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize / 1.1)
 
       // Sell stuff
-      val sellX = menu.x + menu.padding + 1 * (menu.buttonSize + menu.padding) + imagePadding / 2
-      val sellPriceX = upgradeX + menu.buttonSize / 4
+      val sellIndex = if menu.upgradeAvail then 1 else 0
+      val sellX = menu.x + menu.padding + sellIndex * (menu.buttonSize + menu.padding) + imagePadding / 2
+      val sellPriceX = sellX + menu.buttonSize / 4
 
       graphics.fill = Color.Red
       graphics.fillRect(sellX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
@@ -223,8 +225,9 @@ class Renderer(val width: Double, val height: Double):
           graphics.fill = Color.MintCream
           graphics.fillRect(x, y, size / 2, size)
         case Pin =>
-          graphics.fill = Color.Beige
-          graphics.fillRect(x, y, size * 5, size / 2)
+          if projectile.hitEnemies.size < 6 then
+            graphics.fill = Color.Beige
+            graphics.fillRect(x, y, size * 5, size / 2)
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
@@ -242,12 +245,12 @@ class Renderer(val width: Double, val height: Double):
       graphics.fill = Color.rgb(133, 0, 55, 0.3)
       val locationX = x + healthBar.bgOffsetX
       val locationY = y - tileSize / 25
-      graphics.fillRoundRect(locationX, locationY, healthBar.width, healthBar.height, healthBar.arc, healthBar.arc)
+      graphics.fillRoundRect(locationX, locationY, healthBar.bgWidth, healthBar.bgHeight, healthBar.arc, healthBar.arc)
 
       // Health bar health
       val padding = healthBar.padding
       graphics.fill = Color.rgb(255, 114, 172, 1)
-      graphics.fillRoundRect(locationX + padding / 2, locationY + padding / 2, healthBar.newWidth(), healthBar.height - padding, 5, 5)
+      graphics.fillRoundRect(locationX + padding / 2, locationY + padding / 2, healthBar.newWidth(), healthBar.bgHeight - padding, 5, 5)
 
       enemy.enemyType match
         case Doughnut =>
