@@ -63,12 +63,12 @@ class GameEngine(val level: Level):
   // Handles spawning of multiple enemies
   private def spawnEnemies() = 
     if waveManager.waveIndex < waveManager.waveAmount then
-      if !waveManager.waveOver then
+      if !waveManager.allSpawned then
         framesSinceLastSpawn += 1
         if framesSinceLastSpawn >= waveManager.delayBetweenEnemy then
           spawnEnemy()
           framesSinceLastSpawn = 0
-      else if enemies.isEmpty && deadEnemies.isEmpty then
+      else if waveOver && deadEnemies.isEmpty then
         transitionWave()
         
   def getProjectiles = towers.flatMap(_.activeProjectiles).toSeq
@@ -78,9 +78,16 @@ class GameEngine(val level: Level):
       case iceCream: IceCream => iceCream.freeze(this)
       case _ => ()
     }
+
+  def waveOver = waveManager.allSpawned && enemies.isEmpty
+
+  def hasWon =
+    val lastWave = waveManager.waveIndex == waveManager.waveAmount - 1
+
+    lastWave && waveOver && player.isAlive
   
   def update(): Unit =
-    if player.isAlive then
+    if player.isAlive && !hasWon then
       spawnEnemies()
       towers.foreach( tower =>
         tower.isSlowed = false

@@ -5,7 +5,7 @@ class WaveController(val waveManager: WaveManager, val waypoints: Vector[(Double
   def getNextEnemy() =
     timer += 1
 
-    if timer >= waveManager.delayBetweenEnemy && !waveManager.waveOver then
+    if timer >= waveManager.delayBetweenEnemy && !waveManager.allSpawned then
       timer = 0
       val enemy = waveManager.currentEnemy
       waveManager.nextEnemy()
@@ -13,6 +13,6 @@ class WaveController(val waveManager: WaveManager, val waypoints: Vector[(Double
     else None
 
   def waveIsCleared(activeEnemies: Int) =
-    waveManager.waveOver && activeEnemies == 0
+    waveManager.allSpawned && activeEnemies == 0
 
 

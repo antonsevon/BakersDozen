@@ -59,7 +59,8 @@ class Renderer(val width: Double, val height: Double):
             if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
             graphics.restore()
             if isPaused then drawOverlay("PAUSED")
-            if !engine.player.isAlive then drawOverlay("GAME OVER")
+            if !engine.player.isAlive then drawOverlay("GAME OVER!\nPlayer out of HP!")
+            if engine.hasWon then drawOverlay("YOU WON!\nEnemies defeated!")
         )
       case _ => ()
 

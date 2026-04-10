@@ -25,7 +25,7 @@ class WaveManager:
 
   def enemyCount = waveEnemies.length
 
-  def waveOver = enemyIndex >= enemyCount
+  def allSpawned = enemyIndex >= enemyCount
 
   def loadWave(filename: String) =
     val raw = Source.fromFile(filename).getLines().mkString

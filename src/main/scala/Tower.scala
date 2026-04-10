@@ -67,6 +67,10 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
 
     else if target.isDefined then
       reloadTime = fireRate
+
+      if fireFrame == 0 then
+        target.foreach( target => shoot(target) )
+
       updateAnimation()
 
     else
@@ -110,7 +114,6 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       damage *= 1.1
       range *= 1.1
       level += 1
-      normalFireRate = fireRate
       currentFrames = if level == 2 then level2Frames else level3Frames
 
   def sell(engine: GameEngine): Unit =
@@ -143,7 +146,9 @@ class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, 
       upgradeCost = 300
       fireRate = 40
     else if level == 3 then
-      fireRate = 30
+      fireRate = 25
+
+    normalFireRate = fireRate
 
 
   def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles
@@ -170,11 +175,13 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
     if level == 2 then
       upgradeCost = 270
       effectAmount = 0.5
-      fireRate = 55
+      fireRate = 45
       effectTime *= 1.2
     else if level == 3 then
       effectAmount = 0.3
-      fireRate = 60
+      fireRate = 40
+
+    normalFireRate = fireRate
 
 
 class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, RollingPin):
@@ -197,3 +204,5 @@ class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) e
       fireRate = 100
     else if level == 3 then
       fireRate = 80
+
+    normalFireRate = fireRate
