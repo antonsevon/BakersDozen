@@ -5,9 +5,9 @@ import scala.math.*
 import scala.collection.mutable.Buffer
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val baseFireRate: Double, val baseProjSpeed: Double, val thumbnail: Image):
-  case SprinkleGun extends TowerType(1.5, 50, 100, 40, 3, sprinkleGunTop1_lvl1)
-  case PipingBag extends TowerType(1.3, 15, 200, 50, 3, pipingBagTop1_lvl1)
-  case RollingPin extends TowerType(2.5, 80, 300, 120, 2, selectedTile2)
+  case SprinkleGun extends TowerType(1.5, 50, 100, 40, 3, sprinkleGun1_lvl1)
+  case PipingBag extends TowerType(1.3, 15, 200, 50, 3, pipingBag1_lvl1)
+  case RollingPin extends TowerType(2.5, 80, 300, 120, 2, rollingPin1_lvl1)
 
 trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):
   var range: Double = towerType.baseRange * Config.tileSize
@@ -24,36 +24,44 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
 
   var activeProjectiles = Buffer[Projectile]()
 
-  // Animation vars
-  var frameClock = 0
-  var currentAnimFrame = 0
-  val animationSpeed = Config.animationSpeed
-
   var level1Frames = Seq[Image]()
   var level2Frames = Seq[Image]()
   var level3Frames = Seq[Image]()
   var currentFrames = level1Frames
+  var fireFrame = 2
+
+  // Animation vars
+  var frameClock = 0
+  var currentAnimFrame = 0
+  def animationSpeed = fireRate / (currentFrames.length).toDouble
 
   def updateAnimation() =
     frameClock += 1
     if frameClock >= animationSpeed then
       frameClock = 0
-      currentAnimFrame = (currentAnimFrame + 1) % 3
+      currentAnimFrame = (currentAnimFrame + 1) % currentFrames.length
 
   // Updates stuff :)
   def update(enemies: Seq[Enemy]) =
     val target = findTargetEnemy(enemies) // TODO: Update with obstacle targeting
 
-    if target.isDefined then 
+    if reloadTime > 0 then
+      reloadTime -= 1
+
+      val prevFrame = currentAnimFrame
       updateAnimation()
 
-      if reloadTime > 0 then
-        reloadTime -= 1
-      else
-        target.foreach( target =>
-          shoot(target)
-          reloadTime = fireRate
-        )
+      if currentAnimFrame == fireFrame && prevFrame != fireFrame then
+        target.foreach( target => shoot(target) )
+
+      if reloadTime == 0 then
+        currentAnimFrame = 0
+        frameClock = 0
+
+    else if target.isDefined then
+      reloadTime = fireRate
+      updateAnimation()
+
     else
       currentAnimFrame = 0
       frameClock = 0
@@ -74,7 +82,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
         val xDiff = x - target.x
         val yDiff = y - target.y
 
-        val angle = toDegrees(atan2(yDiff, xDiff))
+        val angle = toDegrees(atan2(yDiff, xDiff)) - 90
 
         if !angle.isNaN && !angle.isInfinity then
           currentAngle = angle
@@ -114,11 +122,12 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
 end Tower
 
 class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, col, row, SprinkleGun):
-  level1Frames = Seq(sprinkleGunTop1_lvl1, sprinkleGunTop2_lvl1, sprinkleGunTop3_lvl1, sprinkleGunTop4_lvl1)
-  level2Frames = Seq(sprinkleGunTop1_lvl2, sprinkleGunTop2_lvl2, sprinkleGunTop3_lvl2, sprinkleGunTop2_lvl2)
-  level3Frames = Seq(sprinkleGunTop1_lvl3, sprinkleGunTop2_lvl3, sprinkleGunTop3_lvl3, sprinkleGunTop2_lvl3)
+  level1Frames = Seq(sprinkleGun1_lvl1, sprinkleGun2_lvl1, sprinkleGun3_lvl1, sprinkleGun4_lvl1)
+  level2Frames = Seq(sprinkleGun1_lvl2, sprinkleGun2_lvl2, sprinkleGun3_lvl2, sprinkleGun2_lvl2)
+  level3Frames = Seq(sprinkleGun1_lvl3, sprinkleGun2_lvl3, sprinkleGun3_lvl3, sprinkleGun2_lvl3)
   currentFrames = level1Frames
   upgradeCost = 200
+  fireFrame = 0
 
   override def upgrade(): Unit =
     super.upgrade()
@@ -129,9 +138,9 @@ class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, 
     activeProjectiles += projectile
 
 class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, col, row, PipingBag):
-  level1Frames = Seq(pipingBagTop1_lvl1, pipingBagTop2_lvl1, pipingBagTop3_lvl1, pipingBagTop4_lvl1)
-  level2Frames = Seq(pipingBagTop1_lvl2, pipingBagTop2_lvl2, pipingBagTop3_lvl2, pipingBagTop4_lvl2)
-  level3Frames = Seq(pipingBagTop1_lvl3, pipingBagTop2_lvl3, pipingBagTop3_lvl3, pipingBagTop4_lvl3)
+  level1Frames = Seq(pipingBag1_lvl1, pipingBag2_lvl1, pipingBag3_lvl1, pipingBag4_lvl1)
+  level2Frames = Seq(pipingBag2_lvl2, pipingBag2_lvl2, pipingBag3_lvl2, pipingBag4_lvl2)
+  level3Frames = Seq(pipingBag1_lvl3, pipingBag2_lvl3, pipingBag3_lvl3, pipingBag4_lvl3)
   currentFrames = level1Frames
 
   var effectTime: Double = 8 * 60 // seconds * fps
@@ -150,9 +159,10 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
 
 
 class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, RollingPin):
-  level1Frames = Seq()
-  level2Frames = Seq()
-  level3Frames = Seq()
+  level1Frames = Seq(rollingPin1_lvl1, rollingPin2_lvl1, rollingPin3_lvl1, rollingPin4_lvl1, rollingPin5_lvl1, rollingPin6_lvl1)
+  level2Frames = Seq(rollingPin1_lvl1, rollingPin2_lvl1, rollingPin3_lvl1, rollingPin4_lvl1, rollingPin5_lvl1, rollingPin6_lvl1)
+  level3Frames = Seq(rollingPin1_lvl1, rollingPin2_lvl1, rollingPin3_lvl1, rollingPin4_lvl1, rollingPin5_lvl1, rollingPin6_lvl1)
+  currentFrames = level1Frames
 
   upgradeCost = 350
 

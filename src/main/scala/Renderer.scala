@@ -139,11 +139,11 @@ class Renderer(val width: Double, val height: Double):
 
       tower.towerType match
         case SprinkleGun =>
-          graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
+          graphics.drawImage(gunBottom, -size/2, -size/2, size, size)
         case PipingBag =>
-          graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
+          graphics.drawImage(gunBottom, -size/2, -size/2, size, size)
         case RollingPin =>
-          graphics.drawImage(sprinkleGunBottom, -size/2, -size/2, size, size)
+          graphics.drawImage(gunBottom, -size/2, -size/2, size, size)
 
       val angle = tower.findAngle(enemies)
       graphics.rotate(angle)
@@ -154,8 +154,7 @@ class Renderer(val width: Double, val height: Double):
         case PipingBag =>
           graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
         case RollingPin =>
-          graphics.fill = Color.DarkOrchid
-          graphics.fillOval(-size/2, -size/2, size, size)
+          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
 
       graphics.restore()
     )

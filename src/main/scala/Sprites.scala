@@ -44,44 +44,53 @@ val croissant4 = Image(getClass.getResource("/graphics/croissant_2.png").toExter
 
 // Sprinkle gun
 // Level 1
-val sprinkleGunTop1_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_1.png").toExternalForm)
-val sprinkleGunTop2_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
-val sprinkleGunTop3_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_3.png").toExternalForm)
-val sprinkleGunTop4_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
+val sprinkleGun1_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_1.png").toExternalForm)
+val sprinkleGun2_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
+val sprinkleGun3_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_3.png").toExternalForm)
+val sprinkleGun4_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)
 
 // Level 2
-val sprinkleGunTop1_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_1_level2.png").toExternalForm)
-val sprinkleGunTop2_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)
-val sprinkleGunTop3_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_3_level2.png").toExternalForm)
-val sprinkleGunTop4_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)
+val sprinkleGun1_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_1_level2.png").toExternalForm)
+val sprinkleGun2_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)
+val sprinkleGun3_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_3_level2.png").toExternalForm)
+val sprinkleGun4_lvl2 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)
 
-// Level 2
-val sprinkleGunTop1_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_1_level3.png").toExternalForm)
-val sprinkleGunTop2_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
-val sprinkleGunTop3_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_3_level3.png").toExternalForm)
-val sprinkleGunTop4_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
+// Level 3
+val sprinkleGun1_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_1_level3.png").toExternalForm)
+val sprinkleGun2_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
+val sprinkleGun3_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_3_level3.png").toExternalForm)
+val sprinkleGun4_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
 
-val sprinkleGunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
+val gunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
 
 
 // Piping bag
 // Level 1
-val pipingBagTop1_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_1.png").toExternalForm)
-val pipingBagTop2_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
-val pipingBagTop3_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_3.png").toExternalForm)
-val pipingBagTop4_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
+val pipingBag1_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_1.png").toExternalForm)
+val pipingBag2_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
+val pipingBag3_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_3.png").toExternalForm)
+val pipingBag4_lvl1 = Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)
 
 // Level 2
-val pipingBagTop1_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_1_level2.png").toExternalForm)
-val pipingBagTop2_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)
-val pipingBagTop3_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_3_level2.png").toExternalForm)
-val pipingBagTop4_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)
+val pipingBag1_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_1_level2.png").toExternalForm)
+val pipingBag2_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)
+val pipingBag3_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_3_level2.png").toExternalForm)
+val pipingBag4_lvl2 = Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)
 
-// Level 2
-val pipingBagTop1_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_1_level3.png").toExternalForm)
-val pipingBagTop2_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
-val pipingBagTop3_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_3_level3.png").toExternalForm)
-val pipingBagTop4_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
+// Level 3
+val pipingBag1_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_1_level3.png").toExternalForm)
+val pipingBag2_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
+val pipingBag3_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_3_level3.png").toExternalForm)
+val pipingBag4_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
+
+// Rolliing pin
+// Levvel 1
+val rollingPin1_lvl1 = Image(getClass.getResource("/graphics/rollingpin_1_level1.png").toExternalForm)
+val rollingPin2_lvl1 = Image(getClass.getResource("/graphics/rollingpin_2_level1.png").toExternalForm)
+val rollingPin3_lvl1 = Image(getClass.getResource("/graphics/rollingpin_3_level1.png").toExternalForm)
+val rollingPin4_lvl1 = Image(getClass.getResource("/graphics/rollingpin_4_level1.png").toExternalForm)
+val rollingPin5_lvl1 = Image(getClass.getResource("/graphics/rollingpin_5_level1.png").toExternalForm)
+val rollingPin6_lvl1 = Image(getClass.getResource("/graphics/rollingpin_6_level1.png").toExternalForm)
 
 // Effects
 
