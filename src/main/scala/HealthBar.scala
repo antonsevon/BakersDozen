@@ -18,7 +18,7 @@ class HealthBar(host: Enemy):
 
   def newWidth(): Double =
     val potWidth = width * ratio - padding
-    if potWidth > 0 then
+    if potWidth > padding then
       width * ratio - padding
     else potWidth + padding
 

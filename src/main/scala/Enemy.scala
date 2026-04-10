@@ -1,4 +1,4 @@
-import EnemyType.{Doughnut, Croissant}
+import EnemyType.{Croissant, Doughnut, IceCream}
 import scalafx.scene.image.Image
 
 import scala.math.*
@@ -6,6 +6,7 @@ import scala.math.*
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
   case Doughnut extends EnemyType(50, 0.5, 15, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
   case Croissant extends EnemyType(35, 1, 15, Seq(croissant1, croissant2, croissant3, croissant4))
+  case IceCream extends EnemyType(70, 0.3, 20, Seq(iceCream1))
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, difficulty: Double):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
@@ -21,6 +22,16 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, d
   var atGoal = false
   var isAlive = true
   var isSlowed = false
+  var iceCreamRange: Double = 1.5 * Config.tileSize
+
+  def iceCreamSlowing: Double =
+    var multiplier = 1
+
+    if difficulty <= 10 then multiplier = 1
+    else if difficulty <= 20 then multiplier = 2
+    else multiplier = 3
+
+    2 * multiplier
 
   var nextTargetIndx = 0
   var target = waypoints(nextTargetIndx)
@@ -93,4 +104,14 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, d
     if currentHP <= 0 then isAlive = false
 
 class Doughnut(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, Doughnut, difficulty)
+
 class TestEnemy(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, Croissant, difficulty)
+
+class IceCream(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, IceCream, difficulty):
+
+  def freeze(engine: GameEngine) =
+
+    engine.towers.foreach( tower =>
+      if hypot( (this.x - tower.x), (this.y - tower.y) ) <= iceCreamRange then
+        tower.applySlowing(iceCreamSlowing)
+    )

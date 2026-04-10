@@ -1,4 +1,4 @@
-import EnemyType.{Croissant, Doughnut}
+import EnemyType.{Croissant, Doughnut, IceCream}
 import ProjectileType.{Pin, Piping, Sprinkle}
 import TileType.Path
 import TowerType.{PipingBag, RollingPin, SprinkleGun}
@@ -254,6 +254,13 @@ class Renderer(val width: Double, val height: Double):
           graphics.drawImage(Doughnut.frames(enemy.currentAnimFrame), x, y, size, size)
         case Croissant =>
           graphics.drawImage(Croissant.frames(enemy.currentAnimFrame), x, y, size, size)
+        case IceCream =>
+          val range = enemy.iceCreamRange * 2
+          val offsetX = enemy.x - range / 2
+          val offsetY = enemy.y - range / 2
+          graphics.fill = Color.rgb(130, 200, 255, 0.3)
+          graphics.fillOval(offsetX, offsetY, range, range)
+          graphics.drawImage(IceCream.frames(enemy.currentAnimFrame), x, y, size, size)
 
       if enemy.isSlowed then
         if piping1 != null then

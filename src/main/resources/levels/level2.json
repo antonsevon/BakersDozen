@@ -18,29 +18,29 @@
   "path": [[0,7], [14,7], [14, 1], [1,1], [1, 5], [12, 5], [12, 3], [3, 3]],
   "waves": [
     {"delay": 3, "difficulty": 1, "enemyType": [
-      "croissant", "croissant", "croissant", "croissant", 
       "croissant", "croissant", "croissant", "croissant",
-      "croissant", "croissant", "croissant", "croissant" 
+      "croissant", "croissant", "croissant", "croissant",
+      "croissant", "croissant", "croissant", "croissant"
     ]},
     {"delay": 3, "difficulty": 1.1, "enemyType": [
-      "doughnut", "doughnut", "doughnut", "croissant", 
       "doughnut", "doughnut", "doughnut", "croissant",
-      "doughnut", "doughnut", "doughnut", "croissant" 
+      "doughnut", "doughnut", "doughnut", "croissant",
+      "doughnut", "doughnut", "doughnut", "croissant"
     ]},
     {"delay": 3, "difficulty": 1.2, "enemyType": [
-      "doughnut", "doughnut", "doughnut", "croissant", 
       "doughnut", "doughnut", "doughnut", "croissant",
-      "doughnut", "doughnut", "doughnut", "croissant" 
+      "doughnut", "doughnut", "doughnut", "croissant",
+      "doughnut", "doughnut", "doughnut", "croissant"
     ]},
     {"delay": 3, "difficulty": 1.3, "enemyType": [
-      "doughnut", "croissant", "croissant", "croissant", 
+      "doughnut", "croissant", "croissant", "croissant",
       "croissant", "doughnut", "croissant", "croissant",
-      "doughnut", "croissant", "doughnut", "croissant" 
+      "doughnut", "croissant", "doughnut", "croissant"
     ]},
     {"delay": 3, "difficulty": 1.3, "enemyType": [
-      "doughnut", "doughnut", "doughnut", "doughnut", 
       "doughnut", "doughnut", "doughnut", "doughnut",
-      "doughnut", "doughnut", "doughnut", "doughnut" 
+      "doughnut", "doughnut", "doughnut", "doughnut",
+      "doughnut", "doughnut", "doughnut", "doughnut"
     ]}
   ]
 }

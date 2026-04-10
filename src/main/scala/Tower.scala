@@ -7,7 +7,7 @@ import scala.collection.mutable.Buffer
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val baseFireRate: Double, val baseProjSpeed: Double, val thumbnail: Image):
   case SprinkleGun extends TowerType(1.5, 50, 100, 40, 3, sprinkleGun1_lvl1)
   case PipingBag extends TowerType(1.3, 15, 200, 50, 3, pipingBag1_lvl1)
-  case RollingPin extends TowerType(2.5, 80, 300, 120, 2, rollingPin1_lvl1)
+  case RollingPin extends TowerType(2.5, 110, 300, 120, 2, rollingPin1_lvl1)
 
 trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):
   var range: Double = towerType.baseRange * Config.tileSize
@@ -19,6 +19,8 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
   var level: Int = 1 // 1-3
   var upgradeCost: Int = 0
   var spentOnUpgrades: Int = 0
+  var normalFireRate: Double = fireRate
+  var isSlowed = false
 
   var currentAngle: Double = 0
 
@@ -33,7 +35,12 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
   // Animation vars
   var frameClock = 0
   var currentAnimFrame = 0
+
   def animationSpeed = fireRate / (currentFrames.length).toDouble
+
+  def applySlowing(amount: Double) =
+    fireRate = normalFireRate * amount
+    isSlowed = true
 
   def updateAnimation() =
     frameClock += 1
@@ -104,6 +111,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       range *= 1.2
       level += 1
       fireRate /= 1.4
+      normalFireRate = fireRate
       currentFrames = if level == 2 then level2Frames else level3Frames
 
   def sell(engine: GameEngine): Unit =

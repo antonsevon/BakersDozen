@@ -17,11 +17,12 @@ class WaveManager:
       waveEnemies(enemyIndex) match
         case "doughnut"  => Some(EnemyType.Doughnut)
         case "croissant" => Some(EnemyType.Croissant)
+        case "icecream"  => Some(EnemyType.IceCream)
         case _           => None
     else None
 
   def nextEnemy() = enemyIndex += 1
-  
+
   def enemyCount = waveEnemies.length
 
   def waveOver = enemyIndex >= enemyCount

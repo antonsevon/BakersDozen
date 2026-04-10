@@ -28,8 +28,9 @@ object Main extends JFXApp3:
 
 
   private lazy val levels = Array(
-    Level(1, "Level 1", "level1.json", 200, level1Thumbnail, 0, 0),
-    Level(2, "Level 2", "level2.json", 300, level2Thumbnail, 0, 0)
+    Level(1, "Level 1", "level1.json", 400, level1Thumbnail, 0, 0),
+    Level(2, "Level 2", "level2.json", 300, level2Thumbnail, 0, 0),
+    Level(3, "Level 3", "level3.json", 300, level2Thumbnail, 0, 0),
   )
 
   // TODO: Make own class for the top menu bar

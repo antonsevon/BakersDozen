@@ -40,6 +40,9 @@ val croissant2 = Image(getClass.getResource("/graphics/croissant_2.png").toExter
 val croissant3 = Image(getClass.getResource("/graphics/croissant_3.png").toExternalForm)
 val croissant4 = Image(getClass.getResource("/graphics/croissant_2.png").toExternalForm)
 
+// Ice cream
+val iceCream1 = Image(getClass.getResource("/graphics/icecream_1.png").toExternalForm)
+
 // Towers
 
 // Sprinkle gun

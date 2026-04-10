@@ -54,6 +54,7 @@ class GameEngine(val level: Level):
       enemy match
         case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld, waveManager.difficulty)
         case EnemyType.Croissant => enemies += TestEnemy(mapManager.getWaypointsWorld, waveManager.difficulty)
+        case EnemyType.IceCream => enemies += IceCream(mapManager.getWaypointsWorld, waveManager.difficulty)
 
       waveManager.nextEnemy()
       spawnedEnemies += 1
@@ -71,12 +72,22 @@ class GameEngine(val level: Level):
         transitionWave()
         
   def getProjectiles = towers.flatMap(_.activeProjectiles).toSeq
+
+  def applyFreezing() =
+    enemies.foreach {
+      case iceCream: IceCream => iceCream.freeze(this)
+      case _ => ()
+    }
   
   def update(): Unit =
     if player.isAlive then
       spawnEnemies()
+      towers.foreach( tower =>
+        tower.isSlowed = false
+        tower.fireRate = tower.normalFireRate )
       enemies.foreach(_.update())
       deadEnemies.foreach( _.updateAnimation() )
+      applyFreezing()
       towers.foreach(_.update(enemies.toSeq))
       checkCollision()
       filterEnemies()

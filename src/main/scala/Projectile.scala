@@ -10,7 +10,8 @@ enum ProjectileType:
 
 trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy | Tile, val projectileType: ProjectileType):
 
-  val speed: Double = tower.projSpeed
+  var speed: Double = tower.projSpeed
+  var isSlowed = false
   var atGoal = false
 
   // Returns the target's location as (x, y)
@@ -26,12 +27,15 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy |
 
     (distX, distY)
 
-
   def getDistance: Double =
    val distX = getDistanceXY._1
    val distY = getDistanceXY._2
 
     hypot(distX, distY)
+    
+  def applySlowing(amount: Double) = 
+    speed = tower.projSpeed * amount
+    isSlowed = true
 
   def updateProjectile() =
     val (targetX, targetY) = getXY
@@ -85,7 +89,6 @@ class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy | Til
     engine.enemies.foreach( enemy =>
       if !hitEnemies.contains(enemy) && colliding(enemy) then
         enemy.takeDamage(tower.damage)
-        println(s"Enemy HP: ${enemy.getHP}")
         hitEnemies += enemy
     )
 
