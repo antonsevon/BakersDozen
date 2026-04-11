@@ -1,14 +1,15 @@
-import ProjectileType.{Pin, Piping, Sprinkle}
+import ProjectileType.{FlourBomb, Pin, Piping, Sprinkle}
 
 import scala.collection.mutable
-import scala.math.{hypot, toRadians}
+import scala.math.{exp, hypot, toRadians}
 
 enum ProjectileType:
   case Sprinkle
   case Piping
   case Pin
+  case FlourBomb
 
-trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, val projectileType: ProjectileType):
+trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, val projectileType: ProjectileType, val engine: GameEngine):
 
   var speed: Double = tower.projSpeed
   var isSlowed = false
@@ -39,6 +40,8 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, 
     speed = tower.projSpeed * amount
     isSlowed = true
 
+  def hitEnemy() = target.takeDamage(tower.damage)
+
   def updateProjectile() =
     val (targetX, targetY) = getXY
     val (distX, distY) = getDistanceXY
@@ -47,11 +50,7 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, 
       x = targetX
       y = targetY
       atGoal = true
-
-      target match
-        case enemy: Enemy => enemy.takeDamage(tower.damage)
-        case obstacle: Tile => ??? //TODO: Add obstacle damage
-
+      hitEnemy()
     else
       if getDistance > 0 then
         x += (distX / getDistance) * speed
@@ -60,9 +59,9 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, 
   def update(): Unit =
     updateProjectile()
 
-class Sprinkle(x: Double, y: Double, tower: SprinkleGun, target: Enemy) extends Projectile(x, y, tower, target, Sprinkle)
+class Sprinkle(x: Double, y: Double, tower: SprinkleGun, target: Enemy, engine: GameEngine) extends Projectile(x, y, tower, target, Sprinkle, engine)
 
-class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy) extends Projectile(x, y, tower, target, Piping):
+class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy, engine: GameEngine) extends Projectile(x, y, tower, target, Piping, engine):
   var effectClock: Int = 0
 
   override def update(): Unit =
@@ -73,7 +72,7 @@ class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy) extends Proj
         case enemy: Enemy => enemy.applySlowing(tower.effectAmount, tower.effectTime)
         case _ => ()
 
-class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engine: GameEngine) extends Projectile(startX, startY, tower, target, Pin):
+class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engine: GameEngine) extends Projectile(startX, startY, tower, target, Pin, engine):
   val (targetX, targetY) = getXY
   val angle = Math.atan2(targetY - startY, targetX - startX)
   val velocityX = Math.cos(angle) * speed
@@ -95,3 +94,16 @@ class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engi
     if x < 0 || x > Config.defaultWidth || y < 0 || y > Config.defaultHeight then
       atGoal = true
 
+
+class FlourBomb(x: Double, y: Double, tower: FlourMortar, target: Enemy, engine: GameEngine) extends Projectile(x, y, tower, target, FlourBomb, engine):
+
+  override def hitEnemy() =
+    val impactX = target.x
+    val impactY = target.y
+
+    super.hitEnemy()
+
+    val splashTargets = engine.enemies.filter( other =>
+      other != target && other.isAlive && hypot(other.x - impactX, other.y - impactY) <= tower.splashRadius
+    )
+    splashTargets.foreach( _.takeDamage(tower.damage / 1.2) )

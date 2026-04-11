@@ -87,13 +87,16 @@ val pipingBag3_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_3_leve
 val pipingBag4_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
 
 // Rolliing pin
-// Levvel 1
+// Level 1
 val rollingPin1_lvl1 = Image(getClass.getResource("/graphics/rollingpin_1_level1.png").toExternalForm)
 val rollingPin2_lvl1 = Image(getClass.getResource("/graphics/rollingpin_2_level1.png").toExternalForm)
 val rollingPin3_lvl1 = Image(getClass.getResource("/graphics/rollingpin_3_level1.png").toExternalForm)
 val rollingPin4_lvl1 = Image(getClass.getResource("/graphics/rollingpin_4_level1.png").toExternalForm)
 val rollingPin5_lvl1 = Image(getClass.getResource("/graphics/rollingpin_5_level1.png").toExternalForm)
 val rollingPin6_lvl1 = Image(getClass.getResource("/graphics/rollingpin_6_level1.png").toExternalForm)
+
+// Egg TImer
+val eggTimer1 = Image(getClass.getResource("/graphics/eggtimer_1.png").toExternalForm)
 
 // Test
 val testTower = Image(getClass.getResource("/graphics/testgun_top.png").toExternalForm)

@@ -16,7 +16,7 @@
   "path": [[0,1], [4,1], [4, 7], [9,7], [9, 1], [14, 1], [14, 8]],
   "waves": [
     {"delay": 3, "difficulty": 1, "enemyType": [
-      "doughnut", "doughnut", "doughnut", "doughnut",
+      "icecream", "doughnut", "doughnut", "doughnut",
       "doughnut", "doughnut", "doughnut", "doughnut",
       "doughnut", "doughnut", "doughnut", "doughnut"
     ]},

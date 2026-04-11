@@ -1,7 +1,7 @@
 import Config.tileSize
 import GameState.{LevelSelect, Playing}
 import TileType.{Grass, Tower}
-import TowerType.{EggTimer, PipingBag, RollingPin, SprinkleGun}
+import TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -134,6 +134,7 @@ object Main extends JFXApp3:
                     case SprinkleGun => new SprinkleGun(centerX, centerY, tile.col, tile.row)
                     case PipingBag   => new PipingBag(centerX, centerY, tile.col, tile.row)
                     case RollingPin  => new RollingPin(centerX, centerY, tile.col, tile.row, engine)
+                    case FlourMortar => new FlourMortar(centerX, centerY, tile.col, tile.row, engine)
                     case EggTimer    => new EggTimer(centerX, centerY, tile.col, tile.row, engine)
 
                   engine.towers += newTower
