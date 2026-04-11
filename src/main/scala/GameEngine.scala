@@ -89,12 +89,18 @@ class GameEngine(val level: Level):
   def update(): Unit =
     if player.isAlive && !hasWon then
       spawnEnemies()
+      
+      towers.foreach( _.applyBoost() )
+      
       towers.foreach( tower =>
         tower.isSlowed = false
         tower.fireRate = tower.normalFireRate )
+      
       enemies.foreach(_.update())
       deadEnemies.foreach( _.updateAnimation() )
       applyFreezing()
-      towers.foreach(_.update(enemies.toSeq))
+      
+      towers.foreach(_.update(this))
+      
       checkCollision()
       filterEnemies()

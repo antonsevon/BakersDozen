@@ -1,7 +1,7 @@
 import Config.tileSize
 import GameState.{LevelSelect, Playing}
 import TileType.{Grass, Tower}
-import TowerType.{PipingBag, SprinkleGun, RollingPin}
+import TowerType.{EggTimer, PipingBag, RollingPin, SprinkleGun}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -134,6 +134,7 @@ object Main extends JFXApp3:
                     case SprinkleGun => new SprinkleGun(centerX, centerY, tile.col, tile.row)
                     case PipingBag   => new PipingBag(centerX, centerY, tile.col, tile.row)
                     case RollingPin  => new RollingPin(centerX, centerY, tile.col, tile.row, engine)
+                    case EggTimer    => new EggTimer(centerX, centerY, tile.col, tile.row, engine)
 
                   engine.towers += newTower
                   tile.placeTower(newTower)
@@ -144,21 +145,32 @@ object Main extends JFXApp3:
     def openTowerMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
       if towerMenu.isOpen then
         val menuWidth = towerMenu.totalWidth
+        val height = towerMenu.buttonSize + towerMenu.padding * 2
 
           val insideMenu: Boolean =
             mouseX >= towerMenu.x && mouseX <= towerMenu.x + menuWidth &&
-              mouseY >= towerMenu.y && mouseY <= towerMenu.y + towerMenu.buttonSize
+              mouseY >= towerMenu.y && mouseY <= towerMenu.y + height
 
           if insideMenu then
             val clickedIndex = ((mouseX - towerMenu.x) / (towerMenu.buttonSize + towerMenu.padding)).toInt
 
             towerMenu.activeTower.foreach( tower =>
-              val currentUpgradeCost = tower.upgradeCost
-              if clickedIndex >= 0 && clickedIndex < 1 && engine.player.money >= currentUpgradeCost then
-                tower.upgrade()
-                engine.player.spendMoney(currentUpgradeCost)
-              else if clickedIndex >= 1 && clickedIndex < 2 then
-                tower.sell(engine)
+              tower match
+                case eggTimer: EggTimer =>
+                  if clickedIndex == 0 then
+                    eggTimer.activate(engine)
+                  else if clickedIndex == 1 then
+                    eggTimer.sell(engine)
+                case normTower =>
+                  val sellIndex = if towerMenu.upgradeAvail then 1 else 0
+
+                  if clickedIndex == 0 && towerMenu.upgradeAvail then
+                    val currentUpgradeCost = tower.upgradeCost
+                    if engine.player.money >= currentUpgradeCost then
+                      tower.upgrade()
+                      engine.player.spendMoney(currentUpgradeCost)
+                  else if clickedIndex == sellIndex then
+                    normTower.sell(engine)
             )
 
           towerMenu.close()

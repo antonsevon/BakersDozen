@@ -11,7 +11,8 @@ class TowerMenu:
   def upgradeAvail = activeTower.forall( _.level < 3 )
 
   def totalWidth =
-    val multiplier = if upgradeAvail then 2 else 1
+    val isEggTimer = activeTower.exists( _.isInstanceOf[EggTimer] )
+    val multiplier = if upgradeAvail || isEggTimer then 2 else 1
 
     multiplier * ((buttonSize + padding) + padding)
 

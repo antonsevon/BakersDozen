@@ -1,7 +1,7 @@
 import EnemyType.{Croissant, Doughnut, IceCream}
 import ProjectileType.{Pin, Piping, Sprinkle}
 import TileType.Path
-import TowerType.{PipingBag, RollingPin, SprinkleGun}
+import TowerType.{EggTimer, PipingBag, RollingPin, SprinkleGun}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
@@ -145,6 +145,7 @@ class Renderer(val width: Double, val height: Double):
           graphics.drawImage(gunBottom, -size/2, -size/2, size, size)
         case RollingPin =>
           graphics.drawImage(gunBottom, -size/2, -size/2, size, size)
+        case EggTimer => ()
 
       val angle = tower.findAngle(enemies)
       graphics.rotate(angle)
@@ -156,6 +157,8 @@ class Renderer(val width: Double, val height: Double):
           graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
         case RollingPin =>
           graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
+        case EggTimer =>
+          graphics.drawImage(testTower, -size/2, -size/2, size, size)
 
       graphics.restore()
     )
@@ -178,26 +181,42 @@ class Renderer(val width: Double, val height: Double):
       val offsetY = menu.centerY - range / 2
       graphics.fillOval(offsetX, offsetY, range, range)
 
+      // Background
       graphics.fill = Color.Grey
       graphics.fillRoundRect(menu.x, menu.y, width, height, arc, arc)
 
-      // Upgrade stuff
-      if menu.upgradeAvail then
-        val upgradeX = menu.x + menu.padding + imagePadding / 2
-        val upgradePriceX = upgradeX + menu.buttonSize / 4
+      menu.activeTower match
+        case Some(eggTimer: EggTimer) =>
+          val boostX = menu.x + menu.padding + imagePadding / 2
+          val isReady = eggTimer.reloadTime <= 0
+          
+          graphics.fill = if isReady then Color.Yellow else Color.Red
+          graphics.fillRect(boostX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
+          
+          val boostTextX = boostX + menu.buttonSize / 4
+          graphics.fill = Color.White
+          graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
+          val label = if isReady then "READY" else s"${(eggTimer.reloadTime / 60).toInt}s"
+          graphics.fillText(label, boostTextX, menu.y + Config.tileSize / 1.1)
 
-        //graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
-        graphics.fill = Color.Green
-        graphics.fillRect(upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
-
-        if engine.player.money >= upgradeCost then graphics.fill = Color.LightGreen
-        else graphics.fill = Color.Red
-
-        graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
-        graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize / 1.1)
+        case _ =>
+          // Upgrade stuff
+          if menu.upgradeAvail then
+            val upgradeX = menu.x + menu.padding + imagePadding / 2
+            val upgradePriceX = upgradeX + menu.buttonSize / 4
+    
+            //graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+            graphics.fill = Color.Green
+            graphics.fillRect(upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
+    
+            if engine.player.money >= upgradeCost then graphics.fill = Color.LightGreen
+            else graphics.fill = Color.Red
+    
+            graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
+            graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize / 1.1)
 
       // Sell stuff
-      val sellIndex = if menu.upgradeAvail then 1 else 0
+      val sellIndex = if menu.activeTower.get.isInstanceOf[EggTimer] || menu.upgradeAvail then 1 else 0
       val sellX = menu.x + menu.padding + sellIndex * (menu.buttonSize + menu.padding) + imagePadding / 2
       val sellPriceX = sellX + menu.buttonSize / 4
 

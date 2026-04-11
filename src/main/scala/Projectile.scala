@@ -8,7 +8,7 @@ enum ProjectileType:
   case Piping
   case Pin
 
-trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy | Tile, val projectileType: ProjectileType):
+trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, val projectileType: ProjectileType):
 
   var speed: Double = tower.projSpeed
   var isSlowed = false
@@ -60,9 +60,9 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy |
   def update(): Unit =
     updateProjectile()
 
-class Sprinkle(x: Double, y: Double, tower: SprinkleGun, target: Enemy | Tile) extends Projectile(x, y, tower, target, Sprinkle)
+class Sprinkle(x: Double, y: Double, tower: SprinkleGun, target: Enemy) extends Projectile(x, y, tower, target, Sprinkle)
 
-class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy | Tile) extends Projectile(x, y, tower, target, Piping):
+class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy) extends Projectile(x, y, tower, target, Piping):
   var effectClock: Int = 0
 
   override def update(): Unit =
@@ -73,7 +73,7 @@ class Piping(x: Double, y: Double, tower: PipingBag, target: Enemy | Tile) exten
         case enemy: Enemy => enemy.applySlowing(tower.effectAmount, tower.effectTime)
         case _ => ()
 
-class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy | Tile, engine: GameEngine) extends Projectile(startX, startY, tower, target, Pin):
+class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engine: GameEngine) extends Projectile(startX, startY, tower, target, Pin):
   val (targetX, targetY) = getXY
   val angle = Math.atan2(targetY - startY, targetX - startX)
   val velocityX = Math.cos(angle) * speed

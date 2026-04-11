@@ -1,4 +1,4 @@
-import TowerType.{PipingBag, RollingPin, SprinkleGun}
+import TowerType.{EggTimer, PipingBag, RollingPin, SprinkleGun}
 import scalafx.scene.image.Image
 
 import scala.math.*
@@ -8,6 +8,7 @@ enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val
   case SprinkleGun extends TowerType(1.5, 50, 100, 60, 3, sprinkleGun1_lvl1)
   case PipingBag extends TowerType(1.3, 15, 150, 50, 3, pipingBag1_lvl1)
   case RollingPin extends TowerType(2, 100, 300, 120, 2, rollingPin1_lvl1)
+  case EggTimer extends TowerType(0, 0, 350, 6000, 0, selectedTile2)
 
 trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):
   var range: Double = towerType.baseRange * Config.tileSize
@@ -21,6 +22,11 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
   var spentOnUpgrades: Int = 0
   var normalFireRate: Double = fireRate
   var isSlowed = false
+
+  // Egg Timer boost vars
+  var normalDamage: Double = towerType.baseDamage
+  var boostTimer: Double = 0
+  var isBoosted = false
 
   var currentAngle: Double = 0
 
@@ -38,6 +44,16 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
 
   def animationSpeed = fireRate / (currentFrames.length).toDouble
 
+  def applyBoost() =
+    fireRate = normalFireRate
+    damage = normalDamage
+    isBoosted = boostTimer > 0
+
+    if isBoosted then
+      fireRate /= 1.3
+      damage *= 1.5
+      boostTimer -= 1
+
   def applySlowing(amount: Double) =
     fireRate = normalFireRate * amount
     isSlowed = true
@@ -49,8 +65,8 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       currentAnimFrame = (currentAnimFrame + 1) % currentFrames.length
 
   // Updates stuff :)
-  def update(enemies: Seq[Enemy]) =
-    val target = findTargetEnemy(enemies) // TODO: Update with obstacle targeting
+  def update(engine: GameEngine) =
+    val target = findTargetEnemy(engine.enemies.toSeq)
 
     if reloadTime > 0 then
       reloadTime -= 1
@@ -59,7 +75,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       updateAnimation()
 
       if currentAnimFrame == fireFrame && prevFrame != fireFrame then
-        target.foreach( target => shoot(target) )
+        shoot(engine)
 
       if reloadTime == 0 then
         currentAnimFrame = 0
@@ -69,7 +85,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       reloadTime = fireRate
 
       if fireFrame == 0 then
-        target.foreach( target => shoot(target) )
+        shoot(engine)
 
       updateAnimation()
 
@@ -103,7 +119,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       currentAngle
 
   // Shoots at the enemy
-  def shoot(target: Enemy | Tile): Unit
+  def shoot(engine: GameEngine): Unit
 
   def sellValue() =
     (this.cost + spentOnUpgrades) / 2
@@ -115,6 +131,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       range *= 1.1
       level += 1
       currentFrames = if level == 2 then level2Frames else level3Frames
+      normalDamage = damage
 
   def sell(engine: GameEngine): Unit =
     engine.towers -= this
@@ -151,9 +168,15 @@ class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, 
     normalFireRate = fireRate
 
 
-  def shoot(target: Enemy | Tile) = // TODO: Update to feature obstacles
-    val projectile = new Sprinkle(this.x, this.y, this, target)
-    activeProjectiles += projectile
+  def shoot(engine: GameEngine) = // TODO: Update to feature obstacles
+    val targets = engine.enemies.toSeq
+    val target = findTargetEnemy(targets)
+
+    target.foreach( t =>
+      val projectile = new Sprinkle(this.x, this.y, this, t)
+      activeProjectiles += projectile
+    )
+
 
 class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, col, row, PipingBag):
   level1Frames = Seq(pipingBag1_lvl1, pipingBag2_lvl1, pipingBag3_lvl1, pipingBag4_lvl1)
@@ -165,9 +188,14 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
   var effectAmount: Double = 0.7
   upgradeCost = 230
 
-  def shoot(target: Enemy | Tile) =
-    val projectile = new Piping(this.x, this.y, this, target)
-    activeProjectiles += projectile
+  def shoot(engine: GameEngine) =
+    val targets = engine.enemies.toSeq
+    val target = findTargetEnemy(targets)
+
+    target.foreach( t =>
+      val projectile = new Piping(this.x, this.y, this, t)
+      activeProjectiles += projectile
+    )
 
   override def upgrade(): Unit =
     super.upgrade()
@@ -183,6 +211,17 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
 
     normalFireRate = fireRate
 
+  // First tries to find an enemy not slowed, if none then picks a slowed one
+  override def findTargetEnemy(enemies: Seq[Enemy]): Option[Enemy] =
+    val notSlowed = enemies.find( enemy =>
+      !enemy.isSlowed && enemy.isAlive && hypot( (enemy.x - x), (enemy.y - y) ) <= range
+    )
+
+    if notSlowed.isDefined then notSlowed
+    else enemies.find( enemy =>
+      enemy.isAlive && hypot( (enemy.x - x), (enemy.y - y) ) <= range
+    )
+
 
 class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, RollingPin):
   level1Frames = Seq(rollingPin1_lvl1, rollingPin2_lvl1, rollingPin3_lvl1, rollingPin4_lvl1, rollingPin5_lvl1, rollingPin6_lvl1)
@@ -192,9 +231,14 @@ class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) e
 
   upgradeCost = 350
 
-  def shoot(target: Enemy | Tile) =
-    val projectile = new Pin(this.x, this.y, this, target, engine)
-    activeProjectiles += projectile
+  def shoot(engine: GameEngine) =
+    val targets = engine.enemies.toSeq
+    val target = findTargetEnemy(targets)
+
+    target.foreach( t =>
+      val projectile = new Pin(this.x, this.y, this, t, engine)
+      activeProjectiles += projectile
+    )
 
   override def upgrade(): Unit =
     super.upgrade()
@@ -206,3 +250,43 @@ class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) e
       fireRate = 80
 
     normalFireRate = fireRate
+
+
+class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, EggTimer):
+  level1Frames = Seq()
+  level2Frames = Seq()
+  level3Frames = Seq()
+  currentFrames = level1Frames
+
+  fireRate = -1
+  val boostTime = 10 * 60
+
+  def shoot(engine: GameEngine): Unit =
+    engine.towers.foreach( tower =>
+      if tower.towerType != EggTimer then tower.boostTimer = boostTime
+    )
+
+  override def update(engine: GameEngine): Unit =
+    if reloadTime > 0 then
+      reloadTime -= 1
+
+      val prevFrame = currentAnimFrame
+      updateAnimation()
+
+      if reloadTime == 0 then
+        currentAnimFrame = 0
+        frameClock = 0
+
+      updateAnimation()
+
+    else
+      currentAnimFrame = 0
+      frameClock = 0
+
+    activeProjectiles.clear()
+
+  def activate(engine: GameEngine) =
+    if reloadTime <= 0 then
+      shoot(engine)
+      reloadTime = fireRate
+      println("activated")

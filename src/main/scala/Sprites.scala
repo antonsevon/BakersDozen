@@ -45,6 +45,8 @@ val iceCream1 = Image(getClass.getResource("/graphics/icecream_1.png").toExterna
 
 // Towers
 
+val gunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
+
 // Sprinkle gun
 // Level 1
 val sprinkleGun1_lvl1 = Image(getClass.getResource("/graphics/sprinklegun_top_1.png").toExternalForm)
@@ -63,8 +65,6 @@ val sprinkleGun1_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_1_
 val sprinkleGun2_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
 val sprinkleGun3_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_3_level3.png").toExternalForm)
 val sprinkleGun4_lvl3 = Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)
-
-val gunBottom = Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)
 
 
 // Piping bag
@@ -94,6 +94,9 @@ val rollingPin3_lvl1 = Image(getClass.getResource("/graphics/rollingpin_3_level1
 val rollingPin4_lvl1 = Image(getClass.getResource("/graphics/rollingpin_4_level1.png").toExternalForm)
 val rollingPin5_lvl1 = Image(getClass.getResource("/graphics/rollingpin_5_level1.png").toExternalForm)
 val rollingPin6_lvl1 = Image(getClass.getResource("/graphics/rollingpin_6_level1.png").toExternalForm)
+
+// Test
+val testTower = Image(getClass.getResource("/graphics/testgun_top.png").toExternalForm)
 
 // Effects
 

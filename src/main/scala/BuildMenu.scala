@@ -1,4 +1,4 @@
-import TowerType.{PipingBag, RollingPin, SprinkleGun}
+import TowerType.{EggTimer, PipingBag, RollingPin, SprinkleGun}
 
 class BuildMenu:
   var isOpen: Boolean = false
@@ -9,7 +9,7 @@ class BuildMenu:
 
   val buttonSize: Double = 60
 
-  val towerOptions: List[TowerType] = List(SprinkleGun, PipingBag, RollingPin)
+  val towerOptions: List[TowerType] = List(SprinkleGun, PipingBag, RollingPin, EggTimer)
 
   def totalWidth =
     towerOptions.size * (buttonSize + padding) + padding
