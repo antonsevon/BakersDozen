@@ -4,17 +4,18 @@ import scalafx.scene.image.Image
 import scala.math.*
 
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
-  case Doughnut extends EnemyType(50, 0.5, 15, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
-  case Croissant extends EnemyType(35, 1, 15, Seq(croissant1, croissant2, croissant3, croissant4))
-  case IceCream extends EnemyType(100, 0.3, 20, Seq(iceCream1))
+  case Doughnut extends EnemyType(50, 0.5, 20, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
+  case Croissant extends EnemyType(35, 1, 20, Seq(croissant1, croissant2, croissant3, croissant4))
+  case IceCream extends EnemyType(100, 0.3, 50, Seq(iceCream1))
 
-trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, difficulty: Double):
+trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, waveDifficulty: Double, lvlDifficulty: Double):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
 
   var x = waypoints.head._1
   var y = waypoints.head._2
 
-  private var currentHP: Double = enemyType.HP * difficulty
+  private val maxHP = enemyType.HP * lvlDifficulty
+  private var currentHP: Double = maxHP * waveDifficulty
   var baseSpeed: Double = enemyType.speed
   var currentSpeed: Double = baseSpeed
   var slowTimer: Double = 0
@@ -27,8 +28,8 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, d
   def iceCreamSlowing: Double =
     var multiplier = 1
 
-    if difficulty <= 10 then multiplier = 1
-    else if difficulty <= 20 then multiplier = 2
+    if waveDifficulty <= 10 then multiplier = 1
+    else if waveDifficulty <= 20 then multiplier = 2
     else multiplier = 3
 
     2 * multiplier
@@ -103,11 +104,11 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, d
     currentHP -= amount
     if currentHP <= 0 then isAlive = false
 
-class Doughnut(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, Doughnut, difficulty)
+class Doughnut(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, Doughnut, wDifficulty, lDifficulty)
 
-class TestEnemy(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, Croissant, difficulty)
+class TestEnemy(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, Croissant, wDifficulty, lDifficulty)
 
-class IceCream(waypoints: Vector[(Double, Double)], difficulty: Double) extends Enemy(waypoints, IceCream, difficulty):
+class IceCream(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, IceCream, wDifficulty, lDifficulty):
 
   def freeze(engine: GameEngine) =
 

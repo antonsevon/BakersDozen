@@ -15,10 +15,18 @@ class GameEngine(val level: Level):
   var framesSinceLastSpawn = 0
   var framesSinceLastWave = 0
   val waveDelay = 8 * Config.fps
+
+  var difficultyMult = 1.5
+  var selectingDifficulty = false
+  var selectedLevel = 0
   
   player.money = level.startMoney
   val jsonPath = getClass.getResource(s"/levels/${level.file}").getPath
   mapManager.loadMap(jsonPath, waveManager)
+
+  def onLevelClick(levelNr: Int) =
+    selectedLevel = levelNr
+    selectingDifficulty = true
     
   private def checkCollision() =
     enemies.foreach( enemy =>
@@ -52,9 +60,9 @@ class GameEngine(val level: Level):
   private def spawnEnemy() =
     waveManager.currentEnemy.foreach( enemy =>
       enemy match
-        case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld, waveManager.difficulty)
-        case EnemyType.Croissant => enemies += TestEnemy(mapManager.getWaypointsWorld, waveManager.difficulty)
-        case EnemyType.IceCream => enemies += IceCream(mapManager.getWaypointsWorld, waveManager.difficulty)
+        case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
+        case EnemyType.Croissant => enemies += TestEnemy(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
+        case EnemyType.IceCream => enemies += IceCream(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
 
       waveManager.nextEnemy()
       spawnedEnemies += 1

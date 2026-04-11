@@ -8,7 +8,7 @@ class WaveManager:
   var waveIndex: Int = 0
   var waveAmount: Int = 0
   var delayBetweenEnemy: Int = 120
-  var difficulty: Double = 0
+  var waveDifficulty: Double = 0
   var waveEnemies: Vector[String] = Vector()
   var enemyIndex = 0
 
@@ -38,6 +38,6 @@ class WaveManager:
       waveEnemies = waveData("enemyType").arr.map(_.str).toVector
       enemyIndex = 0
       delayBetweenEnemy = (waveData("delay").num * 60).toInt
-      difficulty = waveData("difficulty").num
+      waveDifficulty = waveData("waveDifficulty").num
 
 

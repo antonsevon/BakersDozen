@@ -1,5 +1,5 @@
 import Config.tileSize
-import GameState.{LevelSelect, Playing}
+import GameState.{DifficultySelect, LevelSelect, Playing}
 import TileType.{Grass, Tower}
 import TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
 import scalafx.Includes.*
@@ -26,9 +26,8 @@ object Main extends JFXApp3:
   private lazy val towerMenu = TowerMenu()
   private lazy val renderer = new Renderer(Config.defaultWidth, Config.defaultHeight)
 
-
   private lazy val levels = Array(
-    Level(1, "Level 1", "level1.json", 10000, level1Thumbnail, 0, 0),
+    Level(1, "Level 1", "level1.json", 400, level1Thumbnail, 0, 0),
     Level(2, "Level 2", "level2.json", 300, level2Thumbnail, 0, 0),
     Level(3, "Level 3", "level3.json", 300, level2Thumbnail, 0, 0),
   )
@@ -85,12 +84,16 @@ object Main extends JFXApp3:
       currentEngine = Some(new GameEngine(level))
       currentState = GameState.Playing
 
-    def startLevel(level: Level) =
-      currentEngine = Some(new GameEngine(level))
+    def startLevel(level: Level, difficulty: Double) =
+      val engine = new GameEngine(level)
+
+      engine.difficultyMult = difficulty
+      currentEngine = Some(engine)
       currentState = GameState.Playing
 
     // Handles mouse input
     def mouseInput() =
+      var selectedLevel: Option[Level] = None
       renderer.canvas.onMouseClicked = (e) => {
         currentState match
           case LevelSelect =>
@@ -100,7 +103,16 @@ object Main extends JFXApp3:
             )
 
             clickedLevel.foreach( level =>
-              startLevel(level)
+              selectedLevel = Some(level)
+              currentState = DifficultySelect
+            )
+
+            // TODO: Update with actual difficulty button locations
+          case DifficultySelect =>
+            val centerX = Config.defaultWidth / 2
+            selectedLevel.foreach( level =>
+              if e.y >= 200 && e.y <= 250 then startLevel(level, 1.0)
+              else if e.y >= 300 && e.y <= 350  then startLevel(level, 1.3)
             )
 
           case Playing =>

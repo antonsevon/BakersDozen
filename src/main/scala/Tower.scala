@@ -7,9 +7,9 @@ import scala.collection.mutable.Buffer
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val baseFireRate: Double, val baseProjSpeed: Double, val thumbnail: Image):
   case SprinkleGun extends TowerType(1.5, 50, 100, 60, 3, sprinkleGun1_lvl1)
   case PipingBag extends TowerType(1.3, 15, 150, 50, 3, pipingBag1_lvl1)
-  case RollingPin extends TowerType(2, 100, 300, 120, 2, rollingPin1_lvl1)
+  case RollingPin extends TowerType(2, 120, 300, 120, 2, rollingPin1_lvl1)
+  case FlourMortar extends TowerType(2.5, 180, 300, 200, 4, testTower)
   case EggTimer extends TowerType(0, 0, 350, 6000, 0, eggTimer1)
-  case FlourMortar extends TowerType(2.5, 150, 400, 240, 4, testTower)
 
 trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):
   var range: Double = towerType.baseRange * Config.tileSize
@@ -272,7 +272,7 @@ class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) 
   level3Frames = Seq(testTower, testTower, testTower, testTower)
   currentFrames = level1Frames
 
-  upgradeCost = 500
+  upgradeCost = 400
 
   var splashRadius: Double = 2 * Config.tileSize
 
@@ -289,7 +289,7 @@ class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) 
     super.upgrade()
 
     if level == 2 then
-      upgradeCost = 600
+      upgradeCost = 500
       fireRate = 180
       splashRadius *= 1.2
     else if level == 3 then

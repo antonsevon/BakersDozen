@@ -30,6 +30,10 @@ class Renderer(val width: Double, val height: Double):
       case GameState.LevelSelect =>
         drawLevelSelect(levels)
 
+      case GameState.DifficultySelect =>
+        drawLevelSelect(levels)
+        drawDifficultyMenu()
+
       case GameState.Playing =>
         gameEngine.foreach(engine =>
 
@@ -164,6 +168,33 @@ class Renderer(val width: Double, val height: Double):
 
       graphics.restore()
     )
+
+  private def drawDiffButton(text: String, x: Double, y: Double) =
+    val width = 400
+    val height = 80
+
+    graphics.fill = Color.Grey
+    graphics.fillRoundRect(x - width / 2, y, width, height, 20, 20)
+
+    graphics.fill = Color.White
+    graphics.font = Font.font("Arial", 25)
+    graphics.fillText(text, x, y + 50)
+
+  private def drawDifficultyMenu() =
+    graphics.save()
+    graphics.fill = Color.rgb(0, 0, 0, 0.8)
+    graphics.fillRect(0, 0, Config.defaultWidth, Config.defaultHeight)
+
+    val centerX = canvas.width.value / 2
+    graphics.textAlign = scalafx.scene.text.TextAlignment.Center
+    graphics.fill = Color.White
+    graphics.font = Font.font("Arial", 40)
+    graphics.fillText("CHOOSE YOUR DIFFICULTY", centerX, 150)
+
+    drawDiffButton("Normal", centerX, 200)
+    drawDiffButton("Hard", centerX, 300)
+
+
 
   private def drawTowerMenu(menu: TowerMenu, engine: GameEngine) =
     if menu.isOpen then

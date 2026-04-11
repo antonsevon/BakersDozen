@@ -17,102 +17,102 @@
   ],
   "path": [[0,7], [14,7], [14, 1], [1,1], [1, 5], [12, 5], [12, 3], [3, 3]],
   "waves": [
-    {"delay": 3, "difficulty": 1, "enemyType": [
+    {"delay": 3, "waveDifficulty": 1, "enemyType": [
       "croissant", "croissant", "croissant", "croissant",
       "croissant", "croissant", "croissant", "croissant",
       "croissant", "croissant", "croissant", "croissant"
     ]},
-    {"delay": 3, "difficulty": 2, "enemyType": [
+    {"delay": 3, "waveDifficulty": 2, "enemyType": [
       "doughnut", "doughnut", "doughnut", "doughnut",
       "doughnut", "doughnut", "doughnut", "doughnut",
       "doughnut", "doughnut", "doughnut", "doughnut"
     ]},
-    {"delay": 3, "difficulty": 4, "enemyType": [
+    {"delay": 3, "waveDifficulty": 4, "enemyType": [
       "doughnut", "doughnut", "croissant", "doughnut",
       "doughnut", "croissant", "doughnut", "doughnut",
       "croissant", "doughnut", "doughnut", "croissant"
     ]},
-    {"delay": 2.5, "difficulty": 8, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 8, "enemyType": [
       "croissant", "croissant", "doughnut", "croissant",
       "croissant", "doughnut", "croissant", "croissant",
       "doughnut", "croissant", "croissant", "doughnut"
     ]},
-    {"delay": 2.5, "difficulty": 12, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 12, "enemyType": [
       "doughnut", "doughnut", "icecream", "croissant",
       "croissant", "doughnut", "doughnut", "icecream",
       "croissant", "croissant", "doughnut", "croissant"
     ]},
-    {"delay": 2.5, "difficulty": 14, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 14, "enemyType": [
       "croissant", "doughnut", "doughnut", "doughnut",
       "croissant", "doughnut", "doughnut", "doughnut",
       "doughnut", "croissant", "croissant", "croissant"
     ]},
-    {"delay": 3, "difficulty": 18, "enemyType": [
+    {"delay": 3, "waveDifficulty": 18, "enemyType": [
       "doughnut", "doughnut", "icecream", "doughnut",
       "croissant", "croissant", "doughnut", "croissant",
       "doughnut", "doughnut", "croissant", "doughnut"
     ]},
-    {"delay": 3, "difficulty": 20, "enemyType": [
+    {"delay": 3, "waveDifficulty": 20, "enemyType": [
       "doughnut", "doughnut", "doughnut", "croissant",
       "doughnut", "doughnut", "doughnut", "croissant",
       "doughnut", "doughnut", "doughnut", "croissant"
     ]},
-    {"delay": 2.5, "difficulty": 22, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 22, "enemyType": [
       "doughnut", "doughnut", "icecream", "icecream",
       "doughnut", "doughnut", "doughnut", "doughnut",
       "doughnut", "doughnut", "doughnut", "doughnut"
     ]},
-    {"delay": 3, "difficulty": 28, "enemyType": [
+    {"delay": 3, "waveDifficulty": 28, "enemyType": [
       "doughnut", "doughnut", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
       "doughnut", "croissant", "doughnut", "croissant"
     ]},
-    {"delay": 3, "difficulty": 30, "enemyType": [
+    {"delay": 3, "waveDifficulty": 30, "enemyType": [
       "doughnut", "doughnut", "doughnut", "icecream",
       "doughnut", "doughnut", "doughnut", "icecream",
       "doughnut", "doughnut", "doughnut", "doughnut"
     ]},
-    {"delay": 2.5, "difficulty": 30, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 30, "enemyType": [
       "doughnut", "doughnut", "doughnut", "croissant",
       "croissant", "croissant", "doughnut", "doughnut",
       "doughnut", "croissant", "croissant", "doughnut"
     ]},
-    {"delay": 2.5, "difficulty": 30, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 30, "enemyType": [
       "doughnut", "croissant", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
       "doughnut", "croissant", "doughnut", "croissant"
     ]},
-    {"delay": 2.2, "difficulty": 28, "enemyType": [
+    {"delay": 2.2, "waveDifficulty": 28, "enemyType": [
       "doughnut", "croissant", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
       "doughnut", "croissant", "doughnut", "croissant"
     ]},
-    {"delay": 2.2, "difficulty": 30, "enemyType": [
+    {"delay": 2.2, "waveDifficulty": 30, "enemyType": [
       "croissant", "croissant", "croissant", "icecream",
       "croissant", "croissant", "croissant", "croissant",
       "croissant", "croissant", "croissant", "croissant"
     ]},
-    {"delay": 2.2, "difficulty": 32, "enemyType": [
+    {"delay": 2.2, "waveDifficulty": 32, "enemyType": [
       "doughnut", "croissant", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
       "doughnut", "croissant", "doughnut", "croissant"
     ]},
-    {"delay": 2.5, "difficulty": 34, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 34, "enemyType": [
       "doughnut", "doughnut", "croissant", "croissant",
       "doughnut", "doughnut", "croissant", "croissant",
       "doughnut", "doughnut", "croissant", "croissant"
     ]},
-    {"delay": 2.5, "difficulty": 34, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 34, "enemyType": [
       "doughnut", "croissant", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
       "doughnut", "croissant", "doughnut", "croissant"
     ]},
-    {"delay": 2.5, "difficulty": 36, "enemyType": [
+    {"delay": 2.5, "waveDifficulty": 36, "enemyType": [
       "doughnut", "croissant", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
       "doughnut", "croissant", "doughnut", "croissant"
     ]},
-    {"delay": 2.7, "difficulty": 38, "enemyType": [
+    {"delay": 2.7, "waveDifficulty": 38, "enemyType": [
       "doughnut", "doughnut", "doughnut", "icecream",
       "croissant", "croissant", "doughnut", "doughnut",
       "doughnut", "icecream", "croissant", "croissant"
