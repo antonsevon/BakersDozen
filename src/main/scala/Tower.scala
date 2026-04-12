@@ -220,7 +220,7 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
       fireRate = 45
       effectTime *= 1.2
     else if level == 3 then
-      effectAmount = 0.3
+      effectAmount = 0.4
       fireRate = 40
 
     normalFireRate = fireRate
@@ -293,7 +293,7 @@ class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) 
       fireRate = 180
       splashRadius *= 1.2
     else if level == 3 then
-      fireRate = 140
+      fireRate = 150
 
     normalFireRate = fireRate
 

@@ -20,9 +20,13 @@ class GameEngine(val level: Level):
   var selectingDifficulty = false
   var selectedLevel = 0
   
+  var towerSold = false
+  
   player.money = level.startMoney
   val jsonPath = getClass.getResource(s"/levels/${level.file}").getPath
   mapManager.loadMap(jsonPath, waveManager)
+  
+  def reportSale() = towerSold = true
 
   def onLevelClick(levelNr: Int) =
     selectedLevel = levelNr

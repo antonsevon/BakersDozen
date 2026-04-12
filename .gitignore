@@ -12,6 +12,7 @@ target/
 *.iml
 *.ipr
 out/
+achievements.json
 !**/src/main/**/out/
 !**/src/test/**/out/
 

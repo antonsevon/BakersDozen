@@ -26,10 +26,12 @@ object Main extends JFXApp3:
   private lazy val towerMenu = TowerMenu()
   private lazy val renderer = new Renderer(Config.defaultWidth, Config.defaultHeight)
 
+  private var resultSaved = false
+
   private lazy val levels = Array(
-    Level(1, "Level 1", "level1.json", 400, level1Thumbnail, 0, 0),
-    Level(2, "Level 2", "level2.json", 300, level2Thumbnail, 0, 0),
-    Level(3, "Level 3", "level3.json", 300, level2Thumbnail, 0, 0),
+    Level(1, "Level 1", "level1.json", 400, level1Thumbnail),
+    Level(2, "Level 2", "level2.json", 300, level2Thumbnail),
+    Level(3, "Level 3", "level3.json", 300, level2Thumbnail),
   )
 
   // TODO: Make own class for the top menu bar
@@ -85,6 +87,7 @@ object Main extends JFXApp3:
       currentState = GameState.Playing
 
     def startLevel(level: Level, difficulty: Double) =
+      resultSaved = false
       val engine = new GameEngine(level)
 
       engine.difficultyMult = difficulty
@@ -112,7 +115,7 @@ object Main extends JFXApp3:
             val centerX = Config.defaultWidth / 2
             selectedLevel.foreach( level =>
               if e.y >= 200 && e.y <= 250 then startLevel(level, 1.0)
-              else if e.y >= 300 && e.y <= 350  then startLevel(level, 1.3)
+              else if e.y >= 300 && e.y <= 350  then startLevel(level, Config.hardDifficultyMult)
             )
 
           case Playing =>
@@ -221,12 +224,37 @@ object Main extends JFXApp3:
           moneyLabel.text = s"Money: --"
           waveLabel.text = s"Wave: --"
 
+    def handleWin() =
+      currentEngine.foreach( engine =>
+        val levelID = engine.level.id
+        val gotNormalWin = engine.difficultyMult >= 1
+        val gotHardWin = engine.difficultyMult >= Config.hardDifficultyMult
+        val gotNoSales = !engine.towerSold
+
+        val currentSave = Save.load()
+
+        val existing = currentSave.levels.getOrElse(levelID, Achievement())
+        val updated = Achievement(
+          existing.normalWin || gotNormalWin,
+          existing.noSales || gotNoSales,
+          existing.hardWin || gotHardWin
+        )
+
+        val updatedSave = currentSave.copy(currentSave.levels + (levelID -> updated))
+
+        Save.save(updatedSave)
+      )
+
 
     // Updates the game 60 times a second
     // Calls on the "update" methods
     val timer = AnimationTimer( _ =>
       if !isPaused then
         currentEngine.foreach(_.update())
+
+      if currentEngine.exists(_.hasWon) && !resultSaved then
+        handleWin()
+        resultSaved = true
 
       updateUI()
 

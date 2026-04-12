@@ -2,6 +2,6 @@
 <project version="4">
   <component name="ScalaCompilerConfiguration">
     <option name="separateProdTestSources" value="true" />
-    <profile name="sbt 1" modules="MuseumHeist,MuseumHeist.main,MuseumHeist.test" />
+    <profile name="sbt 1" modules="BakersDozen,BakersDozen.main,BakersDozen.test,MuseumHeist,MuseumHeist.main,MuseumHeist.test" />
   </component>
 </project>

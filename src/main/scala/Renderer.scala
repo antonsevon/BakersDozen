@@ -85,6 +85,22 @@ class Renderer(val width: Double, val height: Double):
         graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
 
+
+  private def drawStars(levels: Array[Level]) =
+    val achievements = Save.load()
+
+    levels.zipWithIndex.foreach( (level, index) =>
+      val x = level.x
+      val y = level.y
+      val stars = achievements.levels.getOrElse(level.id, Achievement()).starCount
+
+      for i <- 0 until 3 do
+        val starX = x + (i * 30)
+
+        graphics.fill = if i < stars then Color.Gold else Color.DarkGrey
+        graphics.fillPolygon(Array(starX, starX + 10, starX + 20), Array(y + 180, y + 160, y + 180), 3)
+    )
+
   private def drawLevelSelect(levels: Array[Level]) =
     graphics.fill = Color.Black
     graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
@@ -110,6 +126,7 @@ class Renderer(val width: Double, val height: Double):
       graphics.font = Font.font("Arial", 30)
       graphics.fillText(level.name, x, y + 160)
     )
+    drawStars(levels)
 
   private def drawBuildMenu(menu: BuildMenu, engine: GameEngine) =
     if menu.isOpen then

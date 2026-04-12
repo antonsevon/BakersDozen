@@ -3,9 +3,15 @@ import scalafx.scene.image.Image
 enum GameState:
   case MainMenu, LevelSelect, DifficultySelect, Playing, GameOver, Won
   
-case class Level(id: Int, name: String, file: String, val startMoney: Int, thumbnail: Image, var x: Double, var y: Double):
+case class Level(id: Int, name: String, file: String, val startMoney: Int, thumbnail: Image):
   val thumbnailWidth = 1280 / 6
   val thumbnailHeight = 720 / 6
+  
+  var x = id * (Config.defaultWidth / 3)
+  var y = id * (Config.defaultHeight / 3)
+  
+  def centerX = (Config.defaultWidth / 3) / 2 + x
+  def centerY = (Config.defaultHeight / 3) / 2 + y
 
 object Config:
   val fps = 60
@@ -14,3 +20,4 @@ object Config:
   val defaultWidth = 1280
   val defaultHeight = 720
   val tileSize = defaultWidth / 16
+  val hardDifficultyMult = 1.3
