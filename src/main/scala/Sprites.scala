@@ -101,6 +101,11 @@ val eggTimer1 = Image(getClass.getResource("/graphics/eggtimer_1.png").toExterna
 // Test
 val testTower = Image(getClass.getResource("/graphics/testgun_top.png").toExternalForm)
 
+// Projectiles
+
+// Rolling Pin
+val pin1 = Image(getClass.getResource("/graphics/rollingpin_proj_1.png").toExternalForm)
+
 // Effects
 
 // Piping

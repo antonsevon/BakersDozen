@@ -57,7 +57,7 @@ class Renderer(val width: Double, val height: Double):
             drawEnemy(engine.enemies.toSeq)
             drawDeath(engine)
             drawTower(engine.towers.toSeq, engine.enemies.toSeq)
-            drawProjectile(engine.getProjectiles)
+            drawProjectile(engine)
             drawTileSelect(buildMenu)
             if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
             if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
@@ -278,29 +278,40 @@ class Renderer(val width: Double, val height: Double):
       graphics.fillText(s"${sellValue}", sellX, menu.y + Config.tileSize / 1.1)
 
 
-  private def drawProjectile(projectiles: Seq[Projectile]): Unit =
-    val size = tileSize / 16
+  private def drawProjectile(engine: GameEngine): Unit =
+    val projectiles = engine.getProjectiles
+    val enemies = engine.enemies.toSeq
     
     for projectile <- projectiles do
-
+      val size = tileSize / 16
       val x = projectile.x - size / 2
       val y = projectile.y - size / 2
+
+      graphics.save()
+      graphics.translate(projectile.x, projectile.y)
+
+      val angle = projectile.tower.findAngle(enemies)
+      graphics.rotate(angle)
 
       projectile.projectileType match
         case Sprinkle =>
           val colors = Array(Color.Red, Color.Blue, Color.Yellow, Color.Green)
           graphics.fill = colors(projectile.tower.currentAnimFrame)
-          graphics.fillRect(x, y, size / 2, size * 2)
+          graphics.fillRect(-size / 4, -size, size / 2, size * 2)
         case Piping =>
           graphics.fill = Color.MintCream
-          graphics.fillRect(x, y, size / 2, size)
+          graphics.fillRect(-size / 4, -size, size / 2, size)
         case Pin =>
           if projectile.hitEnemies.size < 6 then
-            graphics.fill = Color.Beige
-            graphics.fillRect(x, y, size * 5, size / 2)
+            //graphics.fill = Color.Beige
+            //graphics.fillRect(x, y, size * 5, size / 2)
+            graphics.drawImage(pin1, -tileSize / 2, -tileSize / 2, tileSize, tileSize)
         case FlourBomb =>
+          val s = size * 4
           graphics.fill = Color.Grey
-          graphics.fillOval(x, y, size * 4, size * 4)
+          graphics.fillOval(-s / 2, -s / 2, s, s)
+
+      graphics.restore()
 
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
