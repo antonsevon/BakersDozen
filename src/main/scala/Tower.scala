@@ -8,7 +8,7 @@ enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val
   case SprinkleGun extends TowerType(1.5, 50, 100, 60, 3, sprinkleGun1_lvl1)
   case PipingBag extends TowerType(1.3, 15, 150, 50, 3, pipingBag1_lvl1)
   case RollingPin extends TowerType(2, 120, 300, 120, 2, rollingPin1_lvl1)
-  case FlourMortar extends TowerType(2.5, 180, 300, 200, 4, testTower)
+  case FlourMortar extends TowerType(2.5, 180, 300, 200, 4, flourMortar_lvl1)
   case EggTimer extends TowerType(0, 0, 350, 6000, 0, eggTimer1)
 
 trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):
@@ -267,12 +267,14 @@ class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) e
 
 
 class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, FlourMortar):
-  level1Frames = Seq(testTower, testTower, testTower, testTower)
-  level2Frames = Seq(testTower, testTower, testTower, testTower)
-  level3Frames = Seq(testTower, testTower, testTower, testTower)
+  level1Frames = Seq(flourMortar_lvl1, flourMortar_lvl2, flourMortar_lvl3, flourMortar_lvl4, flourMortar_lvl5, flourMortar_lvl6)
+  level2Frames = Seq(flourMortar_lvl1, flourMortar_lvl2, flourMortar_lvl3, flourMortar_lvl4, flourMortar_lvl5, flourMortar_lvl6)
+  level3Frames = Seq(flourMortar_lvl1, flourMortar_lvl2, flourMortar_lvl3, flourMortar_lvl4, flourMortar_lvl5, flourMortar_lvl6)
   currentFrames = level1Frames
 
   upgradeCost = 400
+
+  fireFrame = 4
 
   var splashRadius: Double = 2 * Config.tileSize
 
@@ -299,33 +301,42 @@ class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) 
 
 
 class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, EggTimer):
-  level1Frames = Seq(eggTimer1)
-  currentFrames = level1Frames
+  currentFrames = Seq(eggTimer1, eggTimer2, eggTimer3, eggTimer4)
 
   fireRate = -1
-  val boostTime = 20 * 60
+  val boostTime = 15 * 60
+  var animationTimer = 0
+
+  override def animationSpeed: Double = Config.animationSpeed
 
   def shoot(engine: GameEngine): Unit =
     engine.towers.foreach( tower =>
       if tower.towerType != EggTimer then tower.boostTimer = boostTime
     )
+    animationTimer = boostTime
+
+  override def updateAnimation(): Unit =
+    if animationTimer > 0 then
+      frameClock += 1
+
+      if frameClock >= animationSpeed then
+        frameClock = 0
+
+        if currentAnimFrame < 1 || currentAnimFrame >= 3 then
+          currentAnimFrame = 1
+        else
+          currentAnimFrame += 1
+    else
+      currentAnimFrame = 0
+      frameClock = 0
 
   override def update(engine: GameEngine): Unit =
     if reloadTime > 0 then
       reloadTime -= 1
 
-      val prevFrame = currentAnimFrame
-      updateAnimation()
+    if animationTimer > 0 then animationTimer -= 1
 
-      if reloadTime == 0 then
-        currentAnimFrame = 0
-        frameClock = 0
-
-      updateAnimation()
-
-    else
-      currentAnimFrame = 0
-      frameClock = 0
+    updateAnimation()
 
     activeProjectiles.clear()
 

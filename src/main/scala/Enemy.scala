@@ -6,7 +6,7 @@ import scala.math.*
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
   case Doughnut extends EnemyType(50, 0.5, 20, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
   case Croissant extends EnemyType(35, 1, 20, Seq(croissant1, croissant2, croissant3, croissant4))
-  case IceCream extends EnemyType(100, 0.3, 50, Seq(iceCream1))
+  case IceCream extends EnemyType(100, 0.3, 50, Seq(iceCream1, iceCream2, iceCream3, iceCream4))
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, waveDifficulty: Double, lvlDifficulty: Double):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
@@ -111,7 +111,6 @@ class TestEnemy(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDiffi
 class IceCream(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, IceCream, wDifficulty, lDifficulty):
 
   def freeze(engine: GameEngine) =
-
     engine.towers.foreach( tower =>
       if hypot( (this.x - tower.x), (this.y - tower.y) ) <= iceCreamRange then
         tower.applySlowing(iceCreamSlowing)

@@ -5,6 +5,7 @@ enum TileType:
   case Path
   case Obstacle
   case Tower
+  case Barrier
 
 class Tile(val row: Int, val col: Int, var tileType: TileType, private var buildable: Boolean = true):
 
@@ -17,6 +18,8 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
   var frameClock = 0
   var currentAnimFrame = 0
   val animationSpeed = 15
+  
+  def setTile(tileType: TileType) = this.tileType = tileType
   
   def updateAnimation() = 
     frameClock += 1
@@ -52,6 +55,11 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
     buildable = true
     tileType = TileType.Grass
     objectOrigin = None
+  
+  // Places a barrier type tile
+  def placeBarrier() =
+    buildable = false
+    tileType = TileType.Barrier
 
   // Checks if the tile is a path tile
   def isPath = tileType == TileType.Path

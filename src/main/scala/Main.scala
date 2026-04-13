@@ -112,11 +112,20 @@ object Main extends JFXApp3:
 
             // TODO: Update with actual difficulty button locations
           case DifficultySelect =>
-            val centerX = Config.defaultWidth / 2
-            selectedLevel.foreach( level =>
-              if e.y >= 200 && e.y <= 250 then startLevel(level, 1.0)
-              else if e.y >= 300 && e.y <= 350  then startLevel(level, Config.hardDifficultyMult)
-            )
+            val panelX = Config.centerX - basicPanel.width.value / 2
+            val panelY = Config.centerY - basicPanel.height.value / 2
+
+            if e.x >= panelX && e.x <= panelX + basicPanel.width.value && e.y >= panelY && e.y <= panelY + basicPanel.height.value then
+              selectedLevel.foreach( level =>
+                val normalX = Config.centerX - mediumRoast.width.value / 2
+                val normalY = Config.centerY - (mediumRoast.height.value / 2) - 130 + Config.labelSpacing * 1.5
+                val hardX = Config.centerX - burnt.width.value / 2
+                val hardY = normalY + Config.labelSpacing
+
+                if e.x >= normalX && e.x <= normalX + mediumRoast.width.value && e.y >= normalY && e.y <= normalY + mediumRoast.height.value then startLevel(level, 1.0)
+                else if e.x >= hardX && e.x <= hardX + burnt.width.value &&  e.y >= hardY && e.y <= hardY + burnt.height.value then startLevel(level, Config.hardDifficultyMult)
+              )
+            else currentState = LevelSelect
 
           case Playing =>
             currentEngine.foreach( engine =>

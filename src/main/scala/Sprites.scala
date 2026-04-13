@@ -42,6 +42,10 @@ val croissant4 = Image(getClass.getResource("/graphics/croissant_2.png").toExter
 
 // Ice cream
 val iceCream1 = Image(getClass.getResource("/graphics/icecream_1.png").toExternalForm)
+val iceCream2 = Image(getClass.getResource("/graphics/icecream_2.png").toExternalForm)
+val iceCream3 = Image(getClass.getResource("/graphics/icecream_3.png").toExternalForm)
+val iceCream4 = Image(getClass.getResource("/graphics/icecream_4.png").toExternalForm)
+
 
 // Towers
 
@@ -86,7 +90,7 @@ val pipingBag2_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_leve
 val pipingBag3_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_3_level3.png").toExternalForm)
 val pipingBag4_lvl3 = Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)
 
-// Rolliing pin
+// Rolling pin
 // Level 1
 val rollingPin1_lvl1 = Image(getClass.getResource("/graphics/rollingpin_1_level1.png").toExternalForm)
 val rollingPin2_lvl1 = Image(getClass.getResource("/graphics/rollingpin_2_level1.png").toExternalForm)
@@ -95,8 +99,21 @@ val rollingPin4_lvl1 = Image(getClass.getResource("/graphics/rollingpin_4_level1
 val rollingPin5_lvl1 = Image(getClass.getResource("/graphics/rollingpin_5_level1.png").toExternalForm)
 val rollingPin6_lvl1 = Image(getClass.getResource("/graphics/rollingpin_6_level1.png").toExternalForm)
 
-// Egg TImer
+// Flour Mortar
+// Level 1
+val flourMortar_lvl1 = Image(getClass.getResource("/graphics/flourmortar_1_level1.png").toExternalForm)
+val flourMortar_lvl2 = Image(getClass.getResource("/graphics/flourmortar_2_level1.png").toExternalForm)
+val flourMortar_lvl3 = Image(getClass.getResource("/graphics/flourmortar_3_level1.png").toExternalForm)
+val flourMortar_lvl4 = Image(getClass.getResource("/graphics/flourmortar_4_level1.png").toExternalForm)
+val flourMortar_lvl5 = Image(getClass.getResource("/graphics/flourmortar_5_level1.png").toExternalForm)
+val flourMortar_lvl6 = Image(getClass.getResource("/graphics/flourmortar_6_level1.png").toExternalForm)
+
+
+// Egg Timer
 val eggTimer1 = Image(getClass.getResource("/graphics/eggtimer_1.png").toExternalForm)
+val eggTimer2 = Image(getClass.getResource("/graphics/eggtimer_2.png").toExternalForm)
+val eggTimer3 = Image(getClass.getResource("/graphics/eggtimer_3.png").toExternalForm)
+val eggTimer4 = Image(getClass.getResource("/graphics/eggtimer_4.png").toExternalForm)
 
 // Test
 val testTower = Image(getClass.getResource("/graphics/testgun_top.png").toExternalForm)
@@ -104,7 +121,16 @@ val testTower = Image(getClass.getResource("/graphics/testgun_top.png").toExtern
 // Projectiles
 
 // Rolling Pin
-val pin1 = Image(getClass.getResource("/graphics/rollingpin_proj_1.png").toExternalForm)
+val pin1 = Image(getClass.getResource("/graphics/pin1.png").toExternalForm)
+val pin2 = Image(getClass.getResource("/graphics/pin2.png").toExternalForm)
+val pin3 = Image(getClass.getResource("/graphics/pin3.png").toExternalForm)
+val pin4 = Image(getClass.getResource("/graphics/pin4.png").toExternalForm)
+
+// Flour Bomb
+val flourBomb1 = Image(getClass.getResource("/graphics/flourbomb1.png").toExternalForm)
+val flourBomb2 = Image(getClass.getResource("/graphics/flourbomb2.png").toExternalForm)
+val flourBomb3 = Image(getClass.getResource("/graphics/flourbomb3.png").toExternalForm)
+val flourBomb4 = Image(getClass.getResource("/graphics/flourbomb4.png").toExternalForm)
 
 // Effects
 
@@ -122,6 +148,17 @@ val death4 = Image(getClass.getResource("/graphics/death_2.png").toExternalForm)
 
 // UI
 
+// Gradient
+val gradient = Image(getClass.getResource("/graphics/border_gradient.png").toExternalForm)
+
+// Panels
+val basicPanel = Image(getClass.getResource("/graphics/panel_basic.png").toExternalForm)
+
+//Labels
+val difficultyLabel = Image(getClass.getResource("/graphics/text_difficulty.png").toExternalForm)
+val mediumRoast = Image(getClass.getResource("/graphics/text_mediumroast.png").toExternalForm)
+val burnt = Image(getClass.getResource("/graphics/text_burnt.png").toExternalForm)
+
 // Selection
 val selectedTile1 = Image(getClass.getResource("/graphics/selected_tile_1.png").toExternalForm)
 val selectedTile2 = Image(getClass.getResource("/graphics/selected_tile_2.png").toExternalForm)
@@ -131,3 +168,10 @@ val selectedTile4 = Image(getClass.getResource("/graphics/selected_tile_4.png").
 // Level thumbnails
 val level1Thumbnail = Image(getClass.getResource("/graphics/thumbnail_level1.png").toExternalForm)
 val level2Thumbnail = Image(getClass.getResource("/graphics/thumbnail_level2.png").toExternalForm)
+
+// Stars
+val star = Image(getClass.getResource("/graphics/star.png").toExternalForm)
+val starShadow = Image(getClass.getResource("/graphics/star_shadow.png").toExternalForm)
+
+// Level Select Background
+val bgLevelSelect = Image(getClass.getResource("/graphics/background_levelselect.png").toExternalForm)

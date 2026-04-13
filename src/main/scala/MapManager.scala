@@ -101,10 +101,11 @@ class MapManager(val tileSize: Int):
       grid.getTileAt(row, col).foreach( tile =>
         if tile.tileType == TileType.Grass then
           char match
-            case '-' => tile.tileType = TileType.Grass // Teeppä tähän oma metodi setTile viel tile luokkaan
-            case '#' => tile.tileType = TileType.Path
-            case 'O' => tile.tileType = TileType.Obstacle
+            case '-' => tile.setTile(TileType.Grass)
+            case '#' => tile.setTile(TileType.Path)
+            case 'O' => tile.setTile(TileType.Obstacle)
             case 'B' => spawnLargeObstacle(row, col, grid)
+            case 'U' => tile.setTile(TileType.Barrier)
             case _   => tile.tileType = TileType.Grass
       )
 
@@ -134,17 +135,6 @@ class MapManager(val tileSize: Int):
   // Gets the tile pixel. For mouse handeling
   def getTileAtPixel(x: Double, y: Double): Option[Tile] =
     tileGrid.flatMap(_.getTileAtPixel(x, y, tileSize))
-
-  // Spawns an obstacle to the map
-  def spawnObstacle(row: Int, col: Int): Boolean =
-    tileGrid match
-      case Some(grid) =>
-        grid.getTileAt(row, col) match
-          case Some(tile) if tile.tileType == TileType.Grass =>
-            tile.placeObstacle()
-            true
-          case _ => false
-      case None => false
 
   // Spawns a larger 2x2 obstacle
   def spawnLargeObstacle(startRow: Int, startCol: Int, grid: TileGrid) =

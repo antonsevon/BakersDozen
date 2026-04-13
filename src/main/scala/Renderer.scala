@@ -61,6 +61,7 @@ class Renderer(val width: Double, val height: Double):
             drawTileSelect(buildMenu)
             if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
             if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
+            graphics.drawImage(gradient, 0, 0)
             graphics.restore()
             if isPaused then drawOverlay("PAUSED")
             if !engine.player.isAlive then drawOverlay("GAME OVER!\nPlayer out of HP!")
@@ -85,7 +86,6 @@ class Renderer(val width: Double, val height: Double):
         graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
 
-
   private def drawStars(levels: Array[Level]) =
     val achievements = Save.load()
 
@@ -97,13 +97,14 @@ class Renderer(val width: Double, val height: Double):
       for i <- 0 until 3 do
         val starX = x + (i * 30)
 
-        graphics.fill = if i < stars then Color.Gold else Color.DarkGrey
-        graphics.fillPolygon(Array(starX, starX + 10, starX + 20), Array(y + 180, y + 160, y + 180), 3)
+        if i < stars then
+          graphics.drawImage(star, x + i * 30, y + 170, 30, 30)
+        else
+          graphics.drawImage(starShadow, x + i * 30, y + 170, 30, 30)
     )
 
   private def drawLevelSelect(levels: Array[Level]) =
-    graphics.fill = Color.Black
-    graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
+    graphics.drawImage(bgLevelSelect, 0, 0)
 
     val spacing = 50
 
@@ -175,7 +176,7 @@ class Renderer(val width: Double, val height: Double):
         case RollingPin =>
           graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
         case FlourMortar =>
-          graphics.drawImage(testTower, -size/2, -size/2, size, size)
+          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
         case EggTimer =>
           graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
 
@@ -186,30 +187,33 @@ class Renderer(val width: Double, val height: Double):
       graphics.restore()
     )
 
-  private def drawDiffButton(text: String, x: Double, y: Double) =
-    val width = 400
-    val height = 80
-
-    graphics.fill = Color.Grey
-    graphics.fillRoundRect(x - width / 2, y, width, height, 20, 20)
-
-    graphics.fill = Color.White
-    graphics.font = Font.font("Arial", 25)
-    graphics.fillText(text, x, y + 50)
-
   private def drawDifficultyMenu() =
     graphics.save()
-    graphics.fill = Color.rgb(0, 0, 0, 0.8)
-    graphics.fillRect(0, 0, Config.defaultWidth, Config.defaultHeight)
+    //graphics.fill = Color.rgb(0, 0, 0, 0.8)
+    //graphics.fillRect(0, 0, Config.defaultWidth, Config.defaultHeight)
+    val centerX = Config.centerX
+    val centerY = Config.centerY
 
-    val centerX = canvas.width.value / 2
-    graphics.textAlign = scalafx.scene.text.TextAlignment.Center
-    graphics.fill = Color.White
-    graphics.font = Font.font("Arial", 40)
-    graphics.fillText("CHOOSE YOUR DIFFICULTY", centerX, 150)
+    // Panel
+    val panelX = centerX - basicPanel.width.value / 2
+    val panelY = centerY - basicPanel.height.value / 2
 
-    drawDiffButton("Normal", centerX, 200)
-    drawDiffButton("Hard", centerX, 300)
+    graphics.drawImage(basicPanel, panelX, panelY)
+
+    // Label
+    val difficultyX = centerX - difficultyLabel.width.value / 2
+    val difficultyY = centerY - (difficultyLabel.height.value / 2) - 130
+
+    graphics.drawImage(difficultyLabel, difficultyX, difficultyY)
+
+    // Buttons
+    val normalX = centerX - mediumRoast.width.value / 2
+    val normalY = centerY - (mediumRoast.height.value / 2) - 130 + Config.labelSpacing * 1.5
+    val hardX = centerX - burnt.width.value / 2
+    val hardY = normalY + Config.labelSpacing
+
+    graphics.drawImage(mediumRoast, normalX, normalY )
+    graphics.drawImage(burnt, hardX, hardY)
 
 
 
@@ -290,8 +294,7 @@ class Renderer(val width: Double, val height: Double):
       graphics.save()
       graphics.translate(projectile.x, projectile.y)
 
-      val angle = projectile.tower.findAngle(enemies)
-      graphics.rotate(angle)
+      graphics.rotate(projectile.rotationAngle)
 
       projectile.projectileType match
         case Sprinkle =>
@@ -303,13 +306,9 @@ class Renderer(val width: Double, val height: Double):
           graphics.fillRect(-size / 4, -size, size / 2, size)
         case Pin =>
           if projectile.hitEnemies.size < 6 then
-            //graphics.fill = Color.Beige
-            //graphics.fillRect(x, y, size * 5, size / 2)
-            graphics.drawImage(pin1, -tileSize / 2, -tileSize / 2, tileSize, tileSize)
+            graphics.drawImage(projectile.animationFrames(projectile.currentAnimFrame), -tileSize / 2, -tileSize / 2, tileSize, tileSize)
         case FlourBomb =>
-          val s = size * 4
-          graphics.fill = Color.Grey
-          graphics.fillOval(-s / 2, -s / 2, s, s)
+          graphics.drawImage(projectile.animationFrames(projectile.currentAnimFrame), -tileSize / 2, -tileSize / 2, tileSize, tileSize)
 
       graphics.restore()
 

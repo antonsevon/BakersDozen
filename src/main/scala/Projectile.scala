@@ -1,4 +1,5 @@
 import ProjectileType.{FlourBomb, Pin, Piping, Sprinkle}
+import scalafx.scene.image.Image
 
 import scala.collection.mutable
 import scala.math.{exp, hypot, toRadians}
@@ -16,6 +17,22 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, 
   var atGoal = false
   
   val hitEnemies = mutable.Buffer[Enemy]()
+
+  val rotationAngle = tower.currentAngle
+
+  // Animation
+  var animationFrames = Seq[Image]()
+  var frameClock = 0
+  var currentAnimFrame = 0
+  val animationSpeed: Double = Config.animationSpeed
+
+  def updateAnimation() =
+    frameClock += 1
+    if frameClock >= animationSpeed then
+      frameClock = 0
+
+      if !atGoal && animationFrames.nonEmpty then
+        currentAnimFrame = (currentAnimFrame + 1) % animationFrames.length
 
   // Returns the target's location as (x, y)
   def getXY: (Double, Double) =
@@ -58,6 +75,7 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, 
 
   def update(): Unit =
     updateProjectile()
+    updateAnimation()
 
 class Sprinkle(x: Double, y: Double, tower: SprinkleGun, target: Enemy, engine: GameEngine) extends Projectile(x, y, tower, target, Sprinkle, engine)
 
@@ -78,6 +96,8 @@ class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engi
   val velocityX = Math.cos(angle) * speed
   val velocityY = Math.sin(angle) * speed
 
+  animationFrames = Seq(pin1, pin2, pin3, pin4)
+
   def colliding(enemy: Enemy): Boolean =
     Math.hypot(enemy.x - x, enemy.y - y) < Config.tileSize / 2
 
@@ -96,6 +116,8 @@ class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engi
 
 
 class FlourBomb(x: Double, y: Double, tower: FlourMortar, target: Enemy, engine: GameEngine) extends Projectile(x, y, tower, target, FlourBomb, engine):
+
+  animationFrames = Seq(flourBomb1, flourBomb2, flourBomb3, flourBomb4)
 
   override def hitEnemy() =
     val impactX = target.x

@@ -21,3 +21,8 @@ object Config:
   val defaultHeight = 720
   val tileSize = defaultWidth / 16
   val hardDifficultyMult = 1.3
+
+  val centerX = defaultWidth / 2
+  val centerY = defaultHeight / 2
+
+  val labelSpacing = 85
