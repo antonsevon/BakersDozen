@@ -21,6 +21,8 @@ object Config:
   val defaultHeight = 720
   val tileSize = defaultWidth / 16
   val hardDifficultyMult = 1.3
+  
+  val aspectRatio = 16.0 / 9.0
 
   val centerX = defaultWidth / 2
   val centerY = defaultHeight / 2

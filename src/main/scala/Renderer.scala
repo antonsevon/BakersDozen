@@ -13,6 +13,9 @@ class Renderer(val width: Double, val height: Double):
   val canvas = new Canvas(width, height)
   private val graphics: GraphicsContext = canvas.graphicsContext2D
 
+  val fixedWidth = 16 * tileSize
+  val fixedHeight = 9 * tileSize
+
   def drawOverlay(text: String) =
     graphics.save()
       graphics.fill = Color.rgb(0, 0, 0, 0.5)
@@ -26,6 +29,14 @@ class Renderer(val width: Double, val height: Double):
   def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, towerMenu: TowerMenu, levels: Array[Level]) =
     clear()
 
+    val scale = Math.min(canvas.width.value / fixedWidth, canvas.height.value / fixedHeight)
+    val offsetX = (canvas.width.value - fixedWidth * scale) / 2
+    val offsetY = (canvas.height.value - fixedHeight * scale) / 2
+
+    graphics.save()
+    graphics.translate(offsetX, offsetY)
+    graphics.scale(scale, scale)
+
     state match
       case GameState.LevelSelect =>
         drawLevelSelect(levels)
@@ -36,23 +47,6 @@ class Renderer(val width: Double, val height: Double):
 
       case GameState.Playing =>
         gameEngine.foreach(engine =>
-
-          val width = engine.mapManager.width * tileSize
-          val heigth = engine.mapManager.heigth * tileSize
-
-          if width > 0 && heigth > 0 then
-            val scaleX = canvas.width.value / width
-            val scaleY = canvas.height.value / heigth
-
-            val scale = Math.min(scaleX, scaleY)
-
-            val offsetX = (canvas.width.value - (width * scale)) / 2
-            val offsetY = (canvas.height.value - (height * scale)) / 2
-
-            graphics.save()
-            graphics.translate(offsetX, offsetY)
-            graphics.scale(scale, scale)
-
             drawMap(engine.mapManager)
             graphics.drawImage(gradient, 0, 0)
             drawMenuBar(engine)
@@ -64,19 +58,15 @@ class Renderer(val width: Double, val height: Double):
             if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
             if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
             if engine.isPaused then drawPauseMenu(engine)
-            graphics.restore()
-            //if engine.isPaused then drawOverlay("PAUSED")
             if !engine.player.isAlive then drawOverlay("GAME OVER!\nPlayer out of HP!")
             if engine.hasWon then drawOverlay("YOU WON!\nEnemies defeated!")
         )
       case _ => ()
 
-  def screenToGame(screenX: Double, screenY: Double, engine: GameEngine): (Double, Double) =
-    val width = engine.mapManager.width * tileSize
-    val height = engine.mapManager.heigth * tileSize
-    val scale = Math.min(canvas.width.value / width, canvas.height.value / height)
-    val offsetX = (canvas.width.value - (width * scale)) / 2
-    val offsetY = (canvas.height.value - (height * scale)) / 2
+  def screenToGame(screenX: Double, screenY: Double, targetW: Double, targetH: Double): (Double, Double) =
+    val scale = Math.min(canvas.width.value / targetW, canvas.height.value / targetH)
+    val offsetX = (canvas.width.value - (targetW * scale)) / 2
+    val offsetY = (canvas.height.value - (targetH * scale)) / 2
     ( (screenX - offsetX) / scale, (screenY - offsetY) / scale )
 
   def drawTileSelect(buildMenu: BuildMenu) =
@@ -163,19 +153,19 @@ class Renderer(val width: Double, val height: Double):
     val spacing = 50
 
     levels.zipWithIndex.foreach( (level, index) =>
-      val thumbnailWidth = level.thumbnailWidth
-      val thumbnailHeight = level.thumbnailHeight
-      val x = 100 + index * (thumbnailWidth + spacing)
-      val y = 200
+      val totalWidth = levels.length * level.thumbnailWidth + (levels.length - 1) * spacing
+      val firstX = (fixedWidth - totalWidth) / 2
+      val x = firstX + index * (level.thumbnailWidth + spacing)
+      val y = fixedHeight / 2 - level.thumbnailHeight
 
       level.x = x
       level.y = y
 
       graphics.fill = Color.Grey
-      graphics.fillRoundRect(x, y, thumbnailWidth, thumbnailHeight, 20, 20)
+      graphics.fillRoundRect(x, y, level.thumbnailWidth, level.thumbnailHeight, 20, 20)
 
       if level.thumbnail != null then
-        graphics.drawImage(level.thumbnail, x, y, thumbnailWidth, thumbnailHeight)
+        graphics.drawImage(level.thumbnail, x, y, level.thumbnailWidth, level.thumbnailHeight)
 
       graphics.fill = Color.White
       graphics.font = Font.font("Arial", 30)
