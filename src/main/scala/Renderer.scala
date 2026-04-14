@@ -6,7 +6,7 @@ import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.paint.Color
 import scalafx.scene.image.Image
-import scalafx.scene.text.Font
+import scalafx.scene.text.{Font, FontWeight}
 
 class Renderer(val width: Double, val height: Double):
   val tileSize = Config.tileSize
@@ -23,7 +23,7 @@ class Renderer(val width: Double, val height: Double):
       graphics.restore()
 
   // Activates the other methods
-  def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, towerMenu: TowerMenu, isPaused: Boolean, levels: Array[Level]) =
+  def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, towerMenu: TowerMenu, levels: Array[Level]) =
     clear()
 
     state match
@@ -54,6 +54,8 @@ class Renderer(val width: Double, val height: Double):
             graphics.scale(scale, scale)
 
             drawMap(engine.mapManager)
+            graphics.drawImage(gradient, 0, 0)
+            drawMenuBar(engine)
             drawEnemy(engine.enemies.toSeq)
             drawDeath(engine)
             drawTower(engine.towers.toSeq, engine.enemies.toSeq)
@@ -61,9 +63,9 @@ class Renderer(val width: Double, val height: Double):
             drawTileSelect(buildMenu)
             if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
             if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
-            graphics.drawImage(gradient, 0, 0)
+            if engine.isPaused then drawPauseMenu(engine)
             graphics.restore()
-            if isPaused then drawOverlay("PAUSED")
+            //if engine.isPaused then drawOverlay("PAUSED")
             if !engine.player.isAlive then drawOverlay("GAME OVER!\nPlayer out of HP!")
             if engine.hasWon then drawOverlay("YOU WON!\nEnemies defeated!")
         )
@@ -85,6 +87,58 @@ class Renderer(val width: Double, val height: Double):
         val frame = selectFrames(tile.currentAnimFrame)
         graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
+
+  def drawPauseMenu(engine: GameEngine) =
+    if engine.isPaused then
+      val centerX = Config.centerX
+      val centerY = Config.centerY
+
+      // Panel
+      val panelX = centerX - basicPanel.width.value / 2
+      val panelY = centerY - basicPanel.height.value / 2
+
+      graphics.drawImage(basicPanel, panelX, panelY)
+
+      // Label
+      val difficultyX = centerX - pauseLabel.width.value / 2
+      val difficultyY = centerY - (pauseLabel.height.value / 2) - 130
+
+      graphics.drawImage(pauseLabel, difficultyX, difficultyY)
+
+      // Buttons
+      val resumeX = centerX - resumeLabel.width.value / 2
+      val resumeY = centerY - (resumeLabel.height.value / 2) - 130 + Config.labelSpacing * 1.5
+      val restartX = centerX - restartLabel.width.value / 2
+      val restartY = resumeY + Config.labelSpacing
+      val quitX = centerX - quitLabel.width.value / 2
+      val quitY = restartY + Config.labelSpacing
+
+      graphics.drawImage(resumeLabel, resumeX, resumeY )
+      graphics.drawImage(restartLabel, restartX, restartY)
+      graphics.drawImage(quitLabel, quitX, quitY)
+
+
+  def drawMenuBar(engine: GameEngine) =
+
+    // Money
+    val coinX = Config.tileSize
+    val moneyX = coinX + Config.tileSize
+
+    graphics.drawImage(coin, coinX, 0)
+
+    graphics.fill = Color.White
+    graphics.font = Font.font("American Typewriter", FontWeight.Bold, 27)
+    graphics.fillText(s"${engine.player.money}", moneyX, Config.tileSize / 2 + 10)
+
+    // Wave indicator
+    graphics.font = Font.font("American Typewriter", FontWeight.Bold, 27)
+    graphics.fillText("Wave:", Config.tileSize * 7 - 15, Config.tileSize / 2 + 10)
+    graphics.fillText(s"${engine.waveManager.waveIndex + 1} / ${engine.waveManager.waveAmount}", Config.tileSize * 8 + 30 - 30, Config.tileSize / 2 + 10)
+
+    // Pause and play
+    val buttonX = Config.defaultWidth - Config.tileSize * 2
+
+    if engine.isPaused then graphics.drawImage(playButton, buttonX, 0) else graphics.drawImage(pauseButton, buttonX, 0)
 
   private def drawStars(levels: Array[Level]) =
     val achievements = Save.load()
@@ -188,9 +242,6 @@ class Renderer(val width: Double, val height: Double):
     )
 
   private def drawDifficultyMenu() =
-    graphics.save()
-    //graphics.fill = Color.rgb(0, 0, 0, 0.8)
-    //graphics.fillRect(0, 0, Config.defaultWidth, Config.defaultHeight)
     val centerX = Config.centerX
     val centerY = Config.centerY
 

@@ -20,7 +20,6 @@ object Main extends JFXApp3:
   
   private var currentState = GameState.LevelSelect
   private var currentEngine: Option[GameEngine] = None
-  private var isPaused = false
 
   private lazy val buildMenu = BuildMenu()
   private lazy val towerMenu = TowerMenu()
@@ -34,7 +33,7 @@ object Main extends JFXApp3:
     Level(3, "Level 3", "level3.json", 300, level2Thumbnail),
   )
 
-  // TODO: Make own class for the top menu bar
+  private var currentLevel: Option[(Level, Double)] = None
 
   def start() =
 
@@ -51,26 +50,19 @@ object Main extends JFXApp3:
     // Pause button for pausing the game
     val pauseButton = new Button("Pause") { // TODO: Add images for pause and resume
       onAction = _ => {
-        isPaused = !isPaused
-        text = if isPaused then "Resume" else "Pause"
+        currentEngine.foreach( engine =>
+          engine.isPaused = !engine.isPaused
+          text = if engine.isPaused then "Resume" else "Pause"
+        )
       }
     }
 
-    // Top menu bar
-    val menuBar = new HBox {
-      spacing = 10
-      padding = Insets(10)
-      style = "-fx-background-color: #333; -fx-text-fill: white;"
-      children = Seq(hpLabel, moneyLabel, waveLabel, pauseButton)
-    }
-
     val root = new BorderPane {
-      top = menuBar
       center = renderer.canvas
     }
 
     renderer.canvas.width <== root.width
-    renderer.canvas.height <== root.height - menuBar.height
+    renderer.canvas.height <== root.height
 
     stage = new JFXApp3.PrimaryStage:
       title = "Baker's Dozen"
@@ -100,6 +92,7 @@ object Main extends JFXApp3:
       renderer.canvas.onMouseClicked = (e) => {
         currentState match
           case LevelSelect =>
+            currentLevel = None
             val clickedLevel = levels.find( level =>
               e.x >= level.x && e.x <= level.x + level.thumbnailWidth &&
                 e.y >= level.y && e.y <= level.y + level.thumbnailHeight
@@ -115,23 +108,62 @@ object Main extends JFXApp3:
             val panelX = Config.centerX - basicPanel.width.value / 2
             val panelY = Config.centerY - basicPanel.height.value / 2
 
-            if e.x >= panelX && e.x <= panelX + basicPanel.width.value && e.y >= panelY && e.y <= panelY + basicPanel.height.value then
+            if e.x >= panelX && e.x <= panelX + basicPanel.width.value &&
+              e.y >= panelY && e.y <= panelY + basicPanel.height.value then
               selectedLevel.foreach( level =>
                 val normalX = Config.centerX - mediumRoast.width.value / 2
                 val normalY = Config.centerY - (mediumRoast.height.value / 2) - 130 + Config.labelSpacing * 1.5
                 val hardX = Config.centerX - burnt.width.value / 2
                 val hardY = normalY + Config.labelSpacing
 
-                if e.x >= normalX && e.x <= normalX + mediumRoast.width.value && e.y >= normalY && e.y <= normalY + mediumRoast.height.value then startLevel(level, 1.0)
-                else if e.x >= hardX && e.x <= hardX + burnt.width.value &&  e.y >= hardY && e.y <= hardY + burnt.height.value then startLevel(level, Config.hardDifficultyMult)
+                if e.x >= normalX && e.x <= normalX + mediumRoast.width.value &&
+                  e.y >= normalY && e.y <= normalY + mediumRoast.height.value then
+                  currentLevel = Some((level, 1.0))
+                  startLevel(level, 1.0)
+                else if e.x >= hardX && e.x <= hardX + burnt.width.value &&
+                  e.y >= hardY && e.y <= hardY + burnt.height.value then
+                  currentLevel = Some((level, Config.hardDifficultyMult))
+                  startLevel(level, Config.hardDifficultyMult)
               )
             else currentState = LevelSelect
 
           case Playing =>
             currentEngine.foreach( engine =>
-              val (x, y) = renderer.screenToGame(e.x, e.y, engine)
-              gameClick(engine, x, y)
+              val buttonX = Config.defaultWidth - Config.tileSize * 2
+
+              if e.x >= buttonX && e.x <= buttonX + Config.tileSize  && e.y >= 0 && e.y <= Config.tileSize then
+                engine.isPaused = true
+
+              // Pause menu
+              else if engine.isPaused then
+                val panelX = Config.centerX - basicPanel.width.value / 2
+                val panelY = Config.centerY - basicPanel.height.value / 2
+
+                if e.x >= panelX && e.x <= panelX + basicPanel.width.value &&
+                  e.y >= panelY && e.y <= panelY + basicPanel.height.value then
+                  val resumeX = Config.centerX - resumeLabel.width.value / 2
+                  val resumeY = Config.centerY - (resumeLabel.height.value / 2) - 130 + Config.labelSpacing * 1.5
+                  val restartX = Config.centerX - restartLabel.width.value / 2
+                  val restartY = resumeY + Config.labelSpacing
+                  val quitX = Config.centerX - quitLabel.width.value / 2
+                  val quitY = restartY + Config.labelSpacing
+
+                  if e.x >= resumeX && e.x <= resumeX + resumeLabel.width.value &&
+                     e.y >= resumeY && e.y <= resumeY + resumeLabel.height.value then
+                    engine.isPaused = false
+                  else if e.x >= restartX && e.x <= restartX + restartLabel.width.value &&
+                          e.y >= restartY && e.y <= restartY + restartLabel.height.value then
+                    currentLevel.foreach( (lvl, diff) => startLevel(lvl, diff))
+                  else if e.x >= quitX && e.x <= quitX + quitLabel.width.value &&
+                          e.y >= quitY && e.y <= quitY + quitLabel.height.value then
+                    currentState = LevelSelect
+                else engine.isPaused = false
+
+              else
+                val (x, y) = renderer.screenToGame(e.x, e.y, engine)
+                gameClick(engine, x, y)
             )
+
           case _ => ()
       }
 
@@ -205,7 +237,7 @@ object Main extends JFXApp3:
       if buildMenu.isOpen then openBuildMenu(engine, mouseX, mouseY)
       else if towerMenu.isOpen then openTowerMenu(engine, mouseX, mouseY)
 
-      else if !isPaused then
+      else if !engine.isPaused then
         engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
           tile.getTower(engine) match
             case Some(tower) =>
@@ -258,16 +290,18 @@ object Main extends JFXApp3:
     // Updates the game 60 times a second
     // Calls on the "update" methods
     val timer = AnimationTimer( _ =>
-      if !isPaused then
-        currentEngine.foreach(_.update())
+      currentEngine foreach( engine =>
+        if !engine.isPaused then
+          engine.update()
 
-      if currentEngine.exists(_.hasWon) && !resultSaved then
-        handleWin()
-        resultSaved = true
+        if engine.hasWon && !resultSaved then
+          handleWin()
+          resultSaved = true
+        )
 
       updateUI()
 
-      renderer.render(currentState, currentEngine, buildMenu, towerMenu, isPaused, levels)
+      renderer.render(currentState, currentEngine, buildMenu, towerMenu, levels)
     )
     timer.start()
 

@@ -156,6 +156,11 @@ val basicPanel = Image(getClass.getResource("/graphics/panel_basic.png").toExter
 
 //Labels
 val difficultyLabel = Image(getClass.getResource("/graphics/text_difficulty.png").toExternalForm)
+val pauseLabel = Image(getClass.getResource("/graphics/text_paused.png").toExternalForm)
+val resumeLabel = Image(getClass.getResource("/graphics/text_resume.png").toExternalForm)
+val restartLabel = Image(getClass.getResource("/graphics/text_restart.png").toExternalForm)
+val quitLabel = Image(getClass.getResource("/graphics/text_quit.png").toExternalForm)
+
 val mediumRoast = Image(getClass.getResource("/graphics/text_mediumroast.png").toExternalForm)
 val burnt = Image(getClass.getResource("/graphics/text_burnt.png").toExternalForm)
 
@@ -172,6 +177,13 @@ val level2Thumbnail = Image(getClass.getResource("/graphics/thumbnail_level2.png
 // Stars
 val star = Image(getClass.getResource("/graphics/star.png").toExternalForm)
 val starShadow = Image(getClass.getResource("/graphics/star_shadow.png").toExternalForm)
+
+// Coin
+val coin = Image(getClass.getResource("/graphics/coin.png").toExternalForm)
+
+// Play & Pause
+val playButton = Image(getClass.getResource("/graphics/playButton.png").toExternalForm)
+val pauseButton = Image(getClass.getResource("/graphics/pauseButton.png").toExternalForm)
 
 // Level Select Background
 val bgLevelSelect = Image(getClass.getResource("/graphics/background_levelselect.png").toExternalForm)

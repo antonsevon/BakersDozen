@@ -6,6 +6,8 @@ class GameEngine(val level: Level):
   val mapManager = new MapManager(tileSize)
   val waveManager = new WaveManager()
   
+  var isPaused = false
+  
   var enemies = Buffer[Enemy]()
   var deadEnemies = Buffer[Enemy]()
   var towers = Buffer[Tower]()

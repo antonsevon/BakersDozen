@@ -1,7 +1,7 @@
 import scalafx.scene.image.Image
   
 enum GameState:
-  case MainMenu, LevelSelect, DifficultySelect, Playing, GameOver, Won
+  case LevelSelect, DifficultySelect, Playing, GameOver, Won
   
 case class Level(id: Int, name: String, file: String, val startMoney: Int, thumbnail: Image):
   val thumbnailWidth = 1280 / 6
