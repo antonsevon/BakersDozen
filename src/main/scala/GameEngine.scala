@@ -21,6 +21,8 @@ class GameEngine(val level: Level):
   var difficultyMult = 1.5
   var selectingDifficulty = false
   var selectedLevel = 0
+
+  var afterWinTimer: Double = 0
   
   var towerSold = false
   
@@ -96,9 +98,16 @@ class GameEngine(val level: Level):
   def waveOver = waveManager.allSpawned && enemies.isEmpty
 
   def hasWon =
+    var won = false
     val lastWave = waveManager.waveIndex == waveManager.waveAmount - 1
 
-    lastWave && waveOver && player.isAlive
+    if lastWave && waveOver && player.isAlive then
+      if afterWinTimer == waveDelay then
+        won = true
+      else
+        afterWinTimer += 1
+
+    won
   
   def update(): Unit =
     if player.isAlive && !hasWon then

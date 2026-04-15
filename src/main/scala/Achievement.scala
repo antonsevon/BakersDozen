@@ -4,6 +4,7 @@ case class Achievement(normalWin: Boolean = false, noSales: Boolean = false, har
   
   def starCount = Seq(normalWin, noSales, hardWin).count( _ == true )
   
+  
 object Achievement: 
   implicit val readWriter: ReadWriter[Achievement] = macroRW
   

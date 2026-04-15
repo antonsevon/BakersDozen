@@ -16,15 +16,6 @@ class Renderer(val width: Double, val height: Double):
   val fixedWidth = 16 * tileSize
   val fixedHeight = 9 * tileSize
 
-  def drawOverlay(text: String) =
-    graphics.save()
-      graphics.fill = Color.rgb(0, 0, 0, 0.5)
-      graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
-      graphics.fill = Color.White
-      graphics.font = scalafx.scene.text.Font.font("Arial", 30)
-      graphics.fillText(text, canvas.width.value / 2 - 50, canvas.height.value / 2)
-      graphics.restore()
-
   // Activates the other methods
   def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, towerMenu: TowerMenu, levels: Array[Level]) =
     clear()
@@ -45,7 +36,7 @@ class Renderer(val width: Double, val height: Double):
         drawLevelSelect(levels)
         drawDifficultyMenu()
 
-      case GameState.Playing =>
+      case GameState.Playing | GameState.Won | GameState.Lost =>
         gameEngine.foreach(engine =>
             drawMap(engine.mapManager)
             graphics.drawImage(gradient, 0, 0)
@@ -57,9 +48,9 @@ class Renderer(val width: Double, val height: Double):
             drawTileSelect(buildMenu)
             if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
             if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
-            if engine.isPaused then drawPauseMenu(engine)
-            if !engine.player.isAlive then drawOverlay("GAME OVER!\nPlayer out of HP!")
-            if engine.hasWon then drawOverlay("YOU WON!\nEnemies defeated!")
+            if engine.isPaused then drawPauseMenu()
+            if engine.hasWon then drawWinMenu(engine)
+            if !engine.player.isAlive then drawLoseMenu()
         )
       case _ => ()
 
@@ -68,6 +59,57 @@ class Renderer(val width: Double, val height: Double):
     val offsetX = (canvas.width.value - (targetW * scale)) / 2
     val offsetY = (canvas.height.value - (targetH * scale)) / 2
     ( (screenX - offsetX) / scale, (screenY - offsetY) / scale )
+
+  def drawWinMenu(engine: GameEngine) =
+    val centerX = Config.centerX
+    val centerY = Config.centerY
+
+    // Panel
+    val panelX = centerX - Config.panelW / 2
+    val panelY = centerY - Config.panelH / 2
+
+    graphics.drawImage(basicPanel, panelX, panelY)
+
+    // Label
+    val winLabelX = centerX - Config.winLabelW / 2
+    val winLabelY = centerY - Config.winLabelH / 2 - 130
+
+    graphics.drawImage(winLabel, winLabelX, winLabelY)
+
+    // Buttons
+    val levelsX = centerX - Config.levelsLabelW / 2
+    val levelsY = centerY - Config.levelsLabelH / 2 - 130 + Config.labelSpacing * 3.5
+
+    graphics.drawImage(levelsLabel, levelsX, levelsY)
+
+    // Stars
+    drawStars(Array(engine.level), 100, false)
+
+
+  def drawLoseMenu() =
+    val centerX = Config.centerX
+    val centerY = Config.centerY
+
+    // Panel
+    val panelX = centerX - Config.panelW / 2
+    val panelY = centerY - Config.panelH / 2
+
+    graphics.drawImage(basicPanel, panelX, panelY)
+
+    // Label
+    val loseLabelX = centerX - Config.lostLabelW / 2
+    val loseLabelY = centerY - Config.lostLabelH / 2 - 130
+
+    graphics.drawImage(loseLabel, loseLabelX, loseLabelY)
+
+    // Buttons
+    val restartX = centerX - Config.restartLabelW / 2
+    val restartY = centerY - Config.restartLabelH / 2 - 130 + Config.labelSpacing * 1.5
+    val levelsX = centerX - Config.levelsLabelW / 2
+    val levelsY = restartY + Config.labelSpacing
+
+    graphics.drawImage(restartLabel, restartX, restartY)
+    graphics.drawImage(levelsLabel, levelsX, levelsY)
 
   def drawTileSelect(buildMenu: BuildMenu) =
     if buildMenu.activeTile.isDefined then // TODO: Make own method
@@ -78,38 +120,36 @@ class Renderer(val width: Double, val height: Double):
         graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
 
-  def drawPauseMenu(engine: GameEngine) =
-    if engine.isPaused then
-      val centerX = Config.centerX
-      val centerY = Config.centerY
+  def drawPauseMenu() =
+    val centerX = Config.centerX
+    val centerY = Config.centerY
 
-      // Panel
-      val panelX = centerX - basicPanel.width.value / 2
-      val panelY = centerY - basicPanel.height.value / 2
+    // Panel
+    val panelX = centerX - Config.panelW / 2
+    val panelY = centerY - Config.panelH / 2
 
-      graphics.drawImage(basicPanel, panelX, panelY)
+    graphics.drawImage(basicPanel, panelX, panelY)
 
-      // Label
-      val difficultyX = centerX - pauseLabel.width.value / 2
-      val difficultyY = centerY - (pauseLabel.height.value / 2) - 130
+    // Label
+    val pauseX = centerX - Config.pauseLabelW / 2
+    val pauseY = centerY - Config.pauseLabelH / 2 - 130
 
-      graphics.drawImage(pauseLabel, difficultyX, difficultyY)
+    graphics.drawImage(pauseLabel, pauseX, pauseY)
 
-      // Buttons
-      val resumeX = centerX - resumeLabel.width.value / 2
-      val resumeY = centerY - (resumeLabel.height.value / 2) - 130 + Config.labelSpacing * 1.5
-      val restartX = centerX - restartLabel.width.value / 2
-      val restartY = resumeY + Config.labelSpacing
-      val quitX = centerX - quitLabel.width.value / 2
-      val quitY = restartY + Config.labelSpacing
+    // Buttons
+    val resumeX = centerX - Config.resumeLabelW / 2
+    val resumeY = centerY - Config.restartLabelH / 2 - 130 + Config.labelSpacing * 1.5
+    val restartX = centerX - Config.restartLabelW / 2
+    val restartY = resumeY + Config.labelSpacing
+    val quitX = centerX - Config.quitLabelW / 2
+    val quitY = restartY + Config.labelSpacing
 
-      graphics.drawImage(resumeLabel, resumeX, resumeY )
-      graphics.drawImage(restartLabel, restartX, restartY)
-      graphics.drawImage(quitLabel, quitX, quitY)
+    graphics.drawImage(resumeLabel, resumeX, resumeY )
+    graphics.drawImage(restartLabel, restartX, restartY)
+    graphics.drawImage(quitLabel, quitX, quitY)
 
 
   def drawMenuBar(engine: GameEngine) =
-
     // Money
     val coinX = Config.tileSize
     val moneyX = coinX + Config.tileSize
@@ -130,21 +170,43 @@ class Renderer(val width: Double, val height: Double):
 
     if engine.isPaused then graphics.drawImage(playButton, buttonX, 0) else graphics.drawImage(pauseButton, buttonX, 0)
 
-  private def drawStars(levels: Array[Level]) =
+  private def drawStars(levels: Array[Level], size: Int, lvlSelect: Boolean) =
     val achievements = Save.load()
 
     levels.zipWithIndex.foreach( (level, index) =>
-      val x = level.x
-      val y = level.y
-      val stars = achievements.levels.getOrElse(level.id, Achievement()).starCount
+      val x = if lvlSelect then level.x + level.thumbnailWidth / 2 - size / 2 else Config.defaultWidth / 2 - size / 2
+      val y = if lvlSelect then level.y + 170 else Config.defaultHeight / 2 - size / 2
+      val achievement = achievements.levels.getOrElse(level.id, Achievement())
 
-      for i <- 0 until 3 do
-        val starX = x + (i * 30)
+      val normWin = achievement.normalWin
+      val hardWin = achievement.hardWin
+      val noSalesWin = achievement.noSales
 
-        if i < stars then
-          graphics.drawImage(star, x + i * 30, y + 170, 30, 30)
-        else
-          graphics.drawImage(starShadow, x + i * 30, y + 170, 30, 30)
+      graphics.fill = Color.White
+
+      if normWin then
+        graphics.drawImage(star, x - 1 * size, y, size, size)
+        if !lvlSelect then
+          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
+          graphics.fillText("Normal Win", x - 1 * size, y + size * 1.2)
+      else
+        graphics.drawImage(starShadow, x - 1 * size, y, size, size)
+
+      if hardWin then
+        graphics.drawImage(star, x, y, size, size)
+        if !lvlSelect then
+          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
+          graphics.fillText("Hard Win", x + 11, y + size * 1.2)
+      else
+        graphics.drawImage(starShadow, x, y, size, size)
+
+      if noSalesWin then
+        graphics.drawImage(star, x + 1 * size, y, size, size)
+        if !lvlSelect then
+          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
+          graphics.fillText("No Sales", x + 1 * size + 17, y + size * 1.2)
+      else
+        graphics.drawImage(starShadow, x + 1 * size, y, size, size)
     )
 
   private def drawLevelSelect(levels: Array[Level]) =
@@ -156,43 +218,36 @@ class Renderer(val width: Double, val height: Double):
       val totalWidth = levels.length * level.thumbnailWidth + (levels.length - 1) * spacing
       val firstX = (fixedWidth - totalWidth) / 2
       val x = firstX + index * (level.thumbnailWidth + spacing)
-      val y = fixedHeight / 2 - level.thumbnailHeight
+      val y = fixedHeight / 2 - level.thumbnailHeight + 50
 
       level.x = x
       level.y = y
-
-      graphics.fill = Color.Grey
-      graphics.fillRoundRect(x, y, level.thumbnailWidth, level.thumbnailHeight, 20, 20)
 
       if level.thumbnail != null then
         graphics.drawImage(level.thumbnail, x, y, level.thumbnailWidth, level.thumbnailHeight)
 
       graphics.fill = Color.White
-      graphics.font = Font.font("Arial", 30)
+      graphics.font = Font.font("American Typewriter", FontWeight.Bold, 25)
       graphics.fillText(level.name, x, y + 160)
     )
-    drawStars(levels)
+    drawStars(levels, 30, true)
 
   private def drawBuildMenu(menu: BuildMenu, engine: GameEngine) =
     if menu.isOpen then
+      val panelX = menu.x + tileSize / 2 - Config.buildMenuPanelW / 2
+      val panelY = menu.y + tileSize / 2 - Config.buildMenuPanelH / 2
 
-      val yOffset = 0
-      val width = menu.totalWidth
-      val height = menu.buttonSize + menu.padding * 2
-      val arc = Config.tileSize / 1.3
-
-      graphics.fill = Color.Grey
-      graphics.fillRoundRect(menu.x, menu.y, width, height, arc, arc)
+      graphics.drawImage(buildPanel, panelX, panelY)
 
       menu.towerOptions.zipWithIndex.foreach( (TowerType, index) =>
-        val buttonX = menu.x + menu.padding + index * (menu.buttonSize + menu.padding)
+        val buttonX = panelX + 4 * menu.padding + index * (menu.buttonSize + menu.padding)
         val priceX = buttonX + menu.buttonSize / 4
 
-        graphics.drawImage(TowerType.thumbnail, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
+        graphics.drawImage(TowerType.thumbnail, buttonX, panelY + menu.buttonSize / 2, menu.buttonSize, menu.buttonSize)
 
         if engine.player.money >= TowerType.cost then graphics.fill = Color.LightGreen
         else graphics.fill = Color.Red
-        graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
+        graphics.font = scalafx.scene.text.Font.font("American Typewriter", FontWeight.Bold, Config.tileSize / 5)
         graphics.fillText(s"${TowerType.cost}", priceX, menu.y + Config.tileSize / 1.1)
       )
 
@@ -236,27 +291,25 @@ class Renderer(val width: Double, val height: Double):
     val centerY = Config.centerY
 
     // Panel
-    val panelX = centerX - basicPanel.width.value / 2
-    val panelY = centerY - basicPanel.height.value / 2
+    val panelX = centerX - Config.panelW / 2
+    val panelY = centerY - Config.panelH / 2
 
     graphics.drawImage(basicPanel, panelX, panelY)
 
     // Label
-    val difficultyX = centerX - difficultyLabel.width.value / 2
-    val difficultyY = centerY - (difficultyLabel.height.value / 2) - 130
+    val difficultyX = centerX - Config.difficultyLabelW / 2
+    val difficultyY = centerY - Config.difficultyLabelH / 2 - 130
 
     graphics.drawImage(difficultyLabel, difficultyX, difficultyY)
 
     // Buttons
-    val normalX = centerX - mediumRoast.width.value / 2
-    val normalY = centerY - (mediumRoast.height.value / 2) - 130 + Config.labelSpacing * 1.5
-    val hardX = centerX - burnt.width.value / 2
+    val normalX = centerX - Config.easyLabelW / 2
+    val normalY = centerY - Config.easyLabelH / 2 - 130 + Config.labelSpacing * 1.5
+    val hardX = centerX - Config.hardLabelW / 2
     val hardY = normalY + Config.labelSpacing
 
     graphics.drawImage(mediumRoast, normalX, normalY )
     graphics.drawImage(burnt, hardX, hardY)
-
-
 
   private def drawTowerMenu(menu: TowerMenu, engine: GameEngine) =
     if menu.isOpen then
@@ -265,62 +318,63 @@ class Renderer(val width: Double, val height: Double):
       val range = menu.activeTower.map( _.range ).getOrElse(0.0) * 2
 
       val yOffset = 0
-      val width = menu.totalWidth
-      val height = menu.buttonSize + menu.padding * 2
-      val arc = Config.tileSize / 1.3
-      val imagePadding = 20
+      val imagePadding = 10
 
       // Range indicator
       graphics.fill = Color.rgb(0, 255, 10, 0.3)
       val offsetX = menu.centerX - range / 2
       val offsetY = menu.centerY - range / 2
       graphics.fillOval(offsetX, offsetY, range, range)
+      graphics.stroke = Color.rgb(0, 255, 10, 0.5)
+      graphics.lineWidth = 5
+      graphics.strokeOval(offsetX, offsetY, range, range)
 
-      // Background
-      graphics.fill = Color.Grey
-      graphics.fillRoundRect(menu.x, menu.y, width, height, arc, arc)
+      // Panel
+      val panelX = menu.x + Config.tileSize / 2 - Config.towerMenu1PanelW / 2
+      val panelY = menu.y + Config.tileSize / 2 - Config.towerMenu1PanelH / 2
+
+      graphics.drawImage(towerMenu1Panel, panelX, panelY)
 
       menu.activeTower match
         case Some(eggTimer: EggTimer) =>
-          val boostX = menu.x + menu.padding + imagePadding / 2
+          val boostX = panelX + Config.towerMenu1PanelW / 4 - 5
           val isReady = eggTimer.reloadTime <= 0
 
           graphics.fill = if isReady then Color.Yellow else Color.Red
-          graphics.fillRect(boostX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
+          graphics.drawImage(boostIcon, boostX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
-          val boostTextX = boostX + menu.buttonSize / 4
+          val boostTextX = boostX
           graphics.fill = Color.White
-          graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
-          val label = if isReady then "READY" else s"${(eggTimer.reloadTime / 60).toInt}s"
-          graphics.fillText(label, boostTextX, menu.y + Config.tileSize / 1.1)
+          graphics.font = scalafx.scene.text.Font.font("American Typewriter", FontWeight.Bold, Config.tileSize / 5)
+          val label = if isReady then "BOOST" else s"${(eggTimer.reloadTime / 60).toInt}"
+          graphics.fillText(label, boostTextX, menu.y + Config.tileSize)
 
         case _ =>
           // Upgrade stuff
-          if menu.upgradeAvail then
-            val upgradeX = menu.x + menu.padding + imagePadding / 2
-            val upgradePriceX = upgradeX + menu.buttonSize / 4
+          val upgradeX = panelX + Config.towerMenu1PanelW / 4 - 5
+          val upgradePriceX = upgradeX + 10
 
-            //graphics.drawImage(TowerType.topFrames.head, buttonX, menu.y - yOffset, menu.buttonSize, menu.buttonSize)
-            graphics.fill = Color.Green
-            graphics.fillRect(upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
+          if menu.upgradeAvail then
+            graphics.drawImage(upgradeIcon, upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
             if engine.player.money >= upgradeCost then graphics.fill = Color.LightGreen
             else graphics.fill = Color.Red
 
-            graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
-            graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize / 1.1)
+            graphics.font = scalafx.scene.text.Font.font("American Typewriter", FontWeight.Bold, Config.tileSize / 5)
+            graphics.fillText(s"${upgradeCost}", upgradePriceX, menu.y + Config.tileSize)
+          else
+            graphics.drawImage(maxIcon, upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
+            graphics.drawImage(maxIcon, upgradeX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
       // Sell stuff
-      val sellIndex = if menu.activeTower.get.isInstanceOf[EggTimer] || menu.upgradeAvail then 1 else 0
-      val sellX = menu.x + menu.padding + sellIndex * (menu.buttonSize + menu.padding) + imagePadding / 2
-      val sellPriceX = sellX + menu.buttonSize / 4
+      val sellX = panelX + 3 * Config.towerMenu1PanelW / 4 - menu.buttonSize / 2 - 10
+      val sellPriceX = sellX + 8
 
-      graphics.fill = Color.Red
-      graphics.fillRect(sellX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
+      graphics.drawImage(sellIcon, sellX, menu.y - yOffset + imagePadding, menu.buttonSize - imagePadding, menu.buttonSize - imagePadding)
 
       graphics.fill = Color.LightGreen
-      graphics.font = scalafx.scene.text.Font.font("Arial", Config.tileSize / 5)
-      graphics.fillText(s"${sellValue}", sellX, menu.y + Config.tileSize / 1.1)
+      graphics.font = scalafx.scene.text.Font.font("American Typewriter", FontWeight.Bold, Config.tileSize / 5)
+      graphics.fillText(s"${sellValue}", sellPriceX, menu.y + Config.tileSize)
 
 
   private def drawProjectile(engine: GameEngine): Unit =

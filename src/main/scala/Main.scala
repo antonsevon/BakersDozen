@@ -1,5 +1,5 @@
 import Config.{aspectRatio, tileSize}
-import GameState.{DifficultySelect, LevelSelect, Playing}
+import GameState.{DifficultySelect, LevelSelect, Lost, Playing, Won}
 import TileType.{Grass, Tower}
 import TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
 import scalafx.Includes.*
@@ -28,9 +28,9 @@ object Main extends JFXApp3:
   private var resultSaved = false
 
   private lazy val levels = Array(
-    Level(1, "Level 1", "level1.json", 400, level1Thumbnail),
-    Level(2, "Level 2", "level2.json", 300, level2Thumbnail),
-    Level(3, "Level 3", "level3.json", 300, level2Thumbnail),
+    Level(1, "Doughnut Domain", "level1.json", 400, level1Thumbnail),
+    Level(2, "Croissant Canyon", "level2.json", 300, level2Thumbnail),
+    Level(3, "Ice Cream Island", "level3.json", 300, level3Thumbnail)
   )
 
   private var currentLevel: Option[(Level, Double)] = None
@@ -118,14 +118,30 @@ object Main extends JFXApp3:
 
           case Playing =>
             currentEngine.foreach( engine =>
-              val buttonX = Config.defaultWidth - Config.tileSize * 2
+              if !engine.hasWon && engine.player.isAlive then
+                val buttonX = Config.defaultWidth - Config.tileSize * 2
 
-              if !engine.isPaused &&
-                 mouseX >= buttonX && mouseX <= buttonX + Config.tileSize &&
-                 mouseY >= 0 && mouseY <= Config.tileSize then
-                engine.isPaused = true
+                if !engine.isPaused &&
+                   mouseX >= buttonX && mouseX <= buttonX + Config.tileSize &&
+                   mouseY >= 0 && mouseY <= Config.tileSize then
+                  engine.isPaused = true
+                else
+                  gameClick(engine, mouseX, mouseY)
               else
-                gameClick(engine, mouseX, mouseY)
+                if engine.hasWon then
+                  currentState = Won
+                else if !engine.player.isAlive then
+                  currentState = Lost
+            )
+
+          case Lost =>
+            currentEngine.foreach( engine =>
+              handleLoseMenu(engine, mouseX, mouseY)
+            )
+
+          case Won =>
+            currentEngine.foreach( engine =>
+              handleWinMenu(engine, mouseX, mouseY)
             )
           case _ => ()
       }
@@ -137,64 +153,67 @@ object Main extends JFXApp3:
       )
 
     def openDifficultySelect(mouseX: Double, mouseY: Double, selectedLevel: Option[Level]) =
-      val panelX = Config.centerX - basicPanel.width.value / 2
-      val panelY = Config.centerY - basicPanel.height.value / 2
+      val panelX = Config.centerX - Config.panelW / 2
+      val panelY = Config.centerY - Config.panelH / 2
 
-      if mouseX >= panelX && mouseX <= panelX + basicPanel.width.value &&
-        mouseY >= panelY && mouseY <= panelY + basicPanel.height.value then
+      if mouseX >= panelX && mouseX <= panelX + Config.panelW &&
+        mouseY >= panelY && mouseY <= panelY + Config.panelH then
         selectedLevel.foreach( level =>
-          val normalX = Config.centerX - mediumRoast.width.value / 2
-          val normalY = Config.centerY - (mediumRoast.height.value / 2) - 130 + Config.labelSpacing * 1.5
-          val hardX = Config.centerX - burnt.width.value / 2
+          val normalX = Config.centerX - Config.easyLabelW / 2
+          val normalY = Config.centerY - Config.easyLabelH / 2 - 130 + Config.labelSpacing * 1.5
+          val hardX = Config.centerX - Config.hardLabelW / 2
           val hardY = normalY + Config.labelSpacing
 
-          if mouseX >= normalX && mouseX <= normalX + mediumRoast.width.value &&
-            mouseY >= normalY && mouseY <= normalY + mediumRoast.height.value then
+          if mouseX >= normalX && mouseX <= normalX + Config.easyLabelW &&
+            mouseY >= normalY && mouseY <= normalY + Config.easyLabelH then
             currentLevel = Some((level, 1.0))
             startLevel(level, 1.0)
-          else if mouseX >= hardX && mouseX <= hardX + burnt.width.value &&
-            mouseY >= hardY && mouseY <= hardY + burnt.height.value then
+          else if mouseX >= hardX && mouseX <= hardX + Config.hardLabelW &&
+            mouseY >= hardY && mouseY <= hardY + Config.hardLabelH then
             currentLevel = Some((level, Config.hardDifficultyMult))
             startLevel(level, Config.hardDifficultyMult)
         )
       else
         currentState = GameState.LevelSelect
 
-    def openPauseMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
-      val panelX = Config.centerX - basicPanel.width.value / 2
-      val panelY = Config.centerY - basicPanel.height.value / 2
+    def handlePauseMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+      val panelX = Config.centerX - Config.panelW / 2
+      val panelY = Config.centerY - Config.panelH / 2
 
-      if mouseX >= panelX && mouseX <= panelX + basicPanel.width.value &&
-        mouseY >= panelY && mouseY <= panelY + basicPanel.height.value then
-        val resumeX = Config.centerX - resumeLabel.width.value / 2
-        val resumeY = Config.centerY - (resumeLabel.height.value / 2) - 130 + Config.labelSpacing * 1.5
-        val restartX = Config.centerX - restartLabel.width.value / 2
+      if mouseX >= panelX && mouseX <= panelX + Config.panelW &&
+        mouseY >= panelY && mouseY <= panelY + Config.panelH then
+        val resumeX = Config.centerX - Config.resumeLabelW / 2
+        val resumeY = Config.centerY - (Config.resumeLabelH / 2) - 130 + Config.labelSpacing * 1.5
+        val restartX = Config.centerX - Config.restartLabelW / 2
         val restartY = resumeY + Config.labelSpacing
-        val quitX = Config.centerX - quitLabel.width.value / 2
+        val quitX = Config.centerX - Config.quitLabelW / 2
         val quitY = restartY + Config.labelSpacing
 
-        if mouseX >= resumeX && mouseX <= resumeX + resumeLabel.width.value &&
-           mouseY >= resumeY && mouseY <= resumeY + resumeLabel.height.value then
+        if mouseX >= resumeX && mouseX <= resumeX + Config.resumeLabelW &&
+           mouseY >= resumeY && mouseY <= resumeY + Config.resumeLabelH then
           engine.isPaused = false
-        else if mouseX >= restartX && mouseX <= restartX + restartLabel.width.value &&
-                mouseY >= restartY && mouseY <= restartY + restartLabel.height.value then
+        else if mouseX >= restartX && mouseX <= restartX + Config.restartLabelW &&
+                mouseY >= restartY && mouseY <= restartY + Config.restartLabelH then
           currentLevel.foreach( (lvl, diff) => startLevel(lvl, diff))
-        else if mouseX >= quitX && mouseX <= quitX + quitLabel.width.value &&
-                mouseY >= quitY && mouseY <= quitY + quitLabel.height.value then
+        else if mouseX >= quitX && mouseX <= quitX + Config.quitLabelW &&
+                mouseY >= quitY && mouseY <= quitY + Config.quitLabelH then
           currentState = LevelSelect
+          currentEngine = None
       else
         engine.isPaused = false
 
-    def openBuildMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+    def handleBuildMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
       if buildMenu.isOpen then
-        val menuWidth = buildMenu.totalWidth
+        val panelX = buildMenu.x + tileSize / 2 - Config.buildMenuPanelW / 2
+        val panelY = buildMenu.y + tileSize / 2 - Config.buildMenuPanelH / 2
 
           val insideMenu: Boolean =
-            mouseX >= buildMenu.x && mouseX <= buildMenu.x + menuWidth &&
-              mouseY >= buildMenu.y && mouseY <= buildMenu.y + buildMenu.buttonSize
+            mouseX >= panelX && mouseX <= panelX + Config.buildMenuPanelW &&
+              mouseY >= panelY && mouseY <= panelY + Config.buildMenuPanelH
 
           if insideMenu then
-            val clickedIndex = ((mouseX - buildMenu.x) / (buildMenu.buttonSize + buildMenu.padding)).toInt
+            val firstButtonX = panelX + 4 * buildMenu.padding
+            val clickedIndex = ((mouseX - firstButtonX) / (buildMenu.buttonSize + buildMenu.padding)).toInt
 
             if clickedIndex >= 0 && clickedIndex < buildMenu.towerOptions.size then
               val selectedTower = buildMenu.towerOptions(clickedIndex)
@@ -217,47 +236,82 @@ object Main extends JFXApp3:
                 )
           buildMenu.close()
 
-    def openTowerMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+    def handleTowerMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
       if towerMenu.isOpen then
-        val menuWidth = towerMenu.totalWidth
-        val height = towerMenu.buttonSize + towerMenu.padding * 2
+        val panelW = Config.towerMenu1PanelW
+        val panelH = Config.towerMenu1PanelH
+        val panelX = towerMenu.x + Config.tileSize / 2 - panelW / 2
+        val panelY = towerMenu.y + Config.tileSize / 2 - panelH / 2
 
           val insideMenu: Boolean =
-            mouseX >= towerMenu.x && mouseX <= towerMenu.x + menuWidth &&
-              mouseY >= towerMenu.y && mouseY <= towerMenu.y + height
+            mouseX >= panelX && mouseX <= panelX + panelW &&
+            mouseY >= panelY && mouseY <= panelY + panelH
 
           if insideMenu then
-            val clickedIndex = ((mouseX - towerMenu.x) / (towerMenu.buttonSize + towerMenu.padding)).toInt
-
             towerMenu.activeTower.foreach( tower =>
+              val isLeft = mouseX < panelX + panelW / 2
+
               tower match
                 case eggTimer: EggTimer =>
-                  if clickedIndex == 0 then
+                  if isLeft then
                     eggTimer.activate(engine)
-                  else if clickedIndex == 1 then
+                  else
                     eggTimer.sell(engine)
-                case normTower =>
-                  val sellIndex = if towerMenu.upgradeAvail then 1 else 0
 
-                  if clickedIndex == 0 && towerMenu.upgradeAvail then
+                case normTower =>
+                  if isLeft && towerMenu.upgradeAvail then
                     val currentUpgradeCost = tower.upgradeCost
+
                     if engine.player.money >= currentUpgradeCost then
                       tower.upgrade()
                       engine.player.spendMoney(currentUpgradeCost)
-                  else if clickedIndex == sellIndex then
+                  else
                     normTower.sell(engine)
             )
 
           towerMenu.close()
 
+    def handleWinMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+      val panelX = Config.centerX - Config.panelW / 2
+      val panelY = Config.centerY - Config.panelH / 2
+
+      if mouseX >= panelX && mouseX <= panelX + Config.panelW &&
+        mouseY >= panelY && mouseY <= panelY + Config.panelH then
+        val levelsX = Config.centerX - Config.levelsLabelW / 2
+        val levelsY = Config.centerY - (Config.levelsLabelH / 2) - 130 + Config.labelSpacing * 3.5
+
+        if mouseX >= levelsX && mouseX <= levelsX + Config.levelsLabelW &&
+           mouseY >= levelsY && mouseY <= levelsY + Config.levelsLabelH then
+          currentState = LevelSelect
+          currentEngine = None
+
+    def handleLoseMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+      val panelX = Config.centerX - Config.panelW / 2
+      val panelY = Config.centerY - Config.panelH / 2
+
+      if mouseX >= panelX && mouseX <= panelX + Config.panelW &&
+        mouseY >= panelY && mouseY <= panelY + Config.panelH then
+          val restartX = Config.centerX - Config.restartLabelW / 2
+          val restartY = Config.centerY - (Config.restartLabelH / 2) - 130 + Config.labelSpacing * 1.5
+          val levelsX = Config.centerX - Config.levelsLabelW / 2
+          val levelsY = restartY + Config.labelSpacing
+
+          if mouseX >= restartX && mouseX <= restartX + Config.restartLabelW &&
+             mouseY >= restartY && mouseY <= restartY + Config.restartLabelH then
+            currentLevel.foreach( (lvl, diff) => startLevel(lvl, diff))
+          else if mouseX >= levelsX && mouseX <= levelsX + Config.levelsLabelW &&
+                  mouseY >= levelsY && mouseY <= levelsY + Config.levelsLabelH then
+            currentState = LevelSelect
+            currentEngine = None
+
     // Handles in-game clicks
     def gameClick(engine: GameEngine, mouseX: Double, mouseY: Double) =
       if engine.isPaused then
-        openPauseMenu(engine, mouseX, mouseY)
+        handlePauseMenu(engine, mouseX, mouseY)
       else if buildMenu.isOpen then
-        openBuildMenu(engine, mouseX, mouseY)
+        handleBuildMenu(engine, mouseX, mouseY)
       else if towerMenu.isOpen then
-        openTowerMenu(engine, mouseX, mouseY)
+        handleTowerMenu(engine, mouseX, mouseY)
 
       else
         engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
@@ -302,12 +356,18 @@ object Main extends JFXApp3:
     // Calls on the "update" methods
     val timer = AnimationTimer( _ =>
       currentEngine foreach( engine =>
-        if !engine.isPaused then
-          engine.update()
+        if currentState == Playing then
+          if !engine.isPaused then
+            engine.update()
 
-        if engine.hasWon && !resultSaved then
-          handleWin()
-          resultSaved = true
+          if engine.hasWon then
+            if !resultSaved then
+              handleWin()
+              resultSaved = true
+            currentState = Won
+
+          if !engine.player.isAlive then
+            currentState = Lost
         )
 
       renderer.render(currentState, currentEngine, buildMenu, towerMenu, levels)

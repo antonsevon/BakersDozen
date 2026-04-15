@@ -151,6 +151,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
     engine.towers -= this
     engine.player.money += sellValue()
     engine.mapManager.getTileAtPixel(x, y).foreach( _.clearTile() )
+    engine.reportSale()
 
   def directFire(x: Double, y: Double, engine: GameEngine) = // TODO: Do
     val tile = engine.mapManager.getTileAtPixel(x, y)

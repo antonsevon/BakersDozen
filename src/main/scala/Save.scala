@@ -26,5 +26,4 @@ object Save:
         read[SaveData](jsonString)
       catch
         case _: Exception =>
-          println("Corrupted save file.")
           SaveData(Map())

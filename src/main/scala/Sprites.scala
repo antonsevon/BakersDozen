@@ -153,6 +153,10 @@ val gradient = Image(getClass.getResource("/graphics/border_gradient.png").toExt
 
 // Panels
 val basicPanel = Image(getClass.getResource("/graphics/panel_basic.png").toExternalForm)
+val buildPanel = Image(getClass.getResource("/graphics/panel_buildMenu.png").toExternalForm)
+val towerMenu1Panel = Image(getClass.getResource("/graphics/panel_towerMenu1.png").toExternalForm)
+// val towerMenu2Panel = Image(getClass.getResource("/graphics/panel_towerMenu2.png").toExternalForm)
+
 
 //Labels
 val difficultyLabel = Image(getClass.getResource("/graphics/text_difficulty.png").toExternalForm)
@@ -160,6 +164,9 @@ val pauseLabel = Image(getClass.getResource("/graphics/text_paused.png").toExter
 val resumeLabel = Image(getClass.getResource("/graphics/text_resume.png").toExternalForm)
 val restartLabel = Image(getClass.getResource("/graphics/text_restart.png").toExternalForm)
 val quitLabel = Image(getClass.getResource("/graphics/text_quit.png").toExternalForm)
+val levelsLabel = Image(getClass.getResource("/graphics/text_levels.png").toExternalForm)
+val winLabel = Image(getClass.getResource("/graphics/text_youwin.png").toExternalForm)
+val loseLabel = Image(getClass.getResource("/graphics/text_youlost.png").toExternalForm)
 
 val mediumRoast = Image(getClass.getResource("/graphics/text_mediumroast.png").toExternalForm)
 val burnt = Image(getClass.getResource("/graphics/text_burnt.png").toExternalForm)
@@ -173,6 +180,7 @@ val selectedTile4 = Image(getClass.getResource("/graphics/selected_tile_4.png").
 // Level thumbnails
 val level1Thumbnail = Image(getClass.getResource("/graphics/thumbnail_level1.png").toExternalForm)
 val level2Thumbnail = Image(getClass.getResource("/graphics/thumbnail_level2.png").toExternalForm)
+val level3Thumbnail = Image(getClass.getResource("/graphics/thumbnail_level3.png").toExternalForm)
 
 // Stars
 val star = Image(getClass.getResource("/graphics/star.png").toExternalForm)
@@ -187,3 +195,9 @@ val pauseButton = Image(getClass.getResource("/graphics/pauseButton.png").toExte
 
 // Level Select Background
 val bgLevelSelect = Image(getClass.getResource("/graphics/background_levelselect.png").toExternalForm)
+
+// Sell & Upgrade
+val sellIcon = Image(getClass.getResource("/graphics/sell.png").toExternalForm)
+val upgradeIcon = Image(getClass.getResource("/graphics/upgrade.png").toExternalForm)
+val maxIcon = Image(getClass.getResource("/graphics/max.png").toExternalForm)
+val boostIcon = Image(getClass.getResource("/graphics/boost.png").toExternalForm)
