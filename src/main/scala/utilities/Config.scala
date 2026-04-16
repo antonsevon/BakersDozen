@@ -8,22 +8,25 @@ enum GameState:
 case class Level(id: Int, name: String, file: String, val startMoney: Int, thumbnail: Image):
   val thumbnailWidth = 1280 / 6
   val thumbnailHeight = 720 / 6
+  var x: Double = id * (Config.defaultWidth / 3)
+  var y: Double = id * (Config.defaultHeight / 3)
   
-  var x = id * (Config.defaultWidth / 3)
-  var y = id * (Config.defaultHeight / 3)
-  
+  // Returns the center x of the level thumbnail
   def centerX = (Config.defaultWidth / 3) / 2 + x
+  
+  // Returns the center y of the level thumbnail
   def centerY = (Config.defaultHeight / 3) / 2 + y
 
 object Config:
   val fps = 60
-  val playerHP = 10
   val animationSpeed = 15
   val defaultWidth = 1280
   val defaultHeight = 720
   val tileSize = defaultWidth / 16
   val hardDifficultyMult = 1.3
   
+  val widthInCol = 16.0
+  val heightInRow = 9.0
   val aspectRatio = 16.0 / 9.0
 
   val centerX = defaultWidth / 2
@@ -31,7 +34,7 @@ object Config:
 
   val labelSpacing = 85
 
-  // Default dimensions
+  // Sprite dimensions
   val panelW = 693
   val panelH = 560
 

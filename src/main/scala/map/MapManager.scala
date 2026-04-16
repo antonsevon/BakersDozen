@@ -1,9 +1,8 @@
 package map
 
 import engine.WaveManager
-import ujson.*
 
-import scala.collection.mutable.ListBuffer
+import ujson.*
 import scala.io.Source
 
 // Enum for different path shapes. Used for correct sprite loading
@@ -17,14 +16,9 @@ enum ObstacleShape:
   case Single
 
 class MapManager(val tileSize: Int):
-
   private var tileGrid: Option[TileGrid] = None
   private var waypoints: Vector[(Int, Int)] = Vector.empty
   private var enemyCount: Int = 0
-  
-  def width = tileGrid.map( _.cols ).getOrElse(0)
-  
-  def heigth = tileGrid.map( _.rows ).getOrElse(0)
   
   // Gets the shape of an obstacle. Used for correct sprite loading
   def getObstacleShape(row: Int, col: Int): Option[ObstacleShape] =
@@ -92,7 +86,6 @@ class MapManager(val tileSize: Int):
     val grid = TileGrid(rows, cols)
     grid.initialize()
 
-    // Sanity check
     for
       row <- 0 until rows
       col <- 0 until cols
@@ -116,16 +109,16 @@ class MapManager(val tileSize: Int):
       (wp(0).num.toInt, wp(1).num.toInt) ).toVector
 
     waveManager.loadWave(filename)
-
     enemyCount = waveManager.enemyCount
-
     tileGrid = Some(grid)
-    
 
+  // Returns the enemy count
   def getEnemyCount = enemyCount
 
+  // Returns the tile grid
   def getTileGrid: Option[TileGrid] = tileGrid
 
+  // Returns the waypoints
   def getWaypoints = waypoints
 
   // Gets the waypoint locations (centre of tile)
@@ -135,21 +128,21 @@ class MapManager(val tileSize: Int):
       row * tileSize + tileSize / 2.0)
     )
     
-  // Gets the tile pixel. For mouse handeling
+  // Gets the tile pixel. For mouse handling
   def getTileAtPixel(x: Double, y: Double): Option[Tile] =
     tileGrid.flatMap(_.getTileAtPixel(x, y, tileSize))
 
   // Spawns a larger 2x2 obstacle
   def spawnLargeObstacle(startRow: Int, startCol: Int, grid: TileGrid) =
     val coords = for {
-      r <- startRow to (startRow + 1)
-      c <- startCol to (startCol + 1)
-    } yield (r, c)
+      row <- startRow to (startRow + 1)
+      col <- startCol to (startCol + 1)
+    } yield (row, col)
 
     // Checks if we can place on this tile
-    val canPlace = coords.forall { (r, c) =>
-      grid.getTileAt(r, c).exists(_.tileType == TileType.Grass)
-    }
+    val canPlace = coords.forall( (row, col) =>
+      grid.getTileAt(row, col).exists(_.tileType == TileType.Grass)
+    )
 
     if canPlace then
       coords.foreach { (r, c) =>

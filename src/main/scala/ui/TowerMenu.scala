@@ -1,6 +1,6 @@
 package ui
 
-import entities.Tower
+import entities.towers.Tower
 import utilities.*
 
 class TowerMenu:
@@ -12,11 +12,12 @@ class TowerMenu:
   var activeTower: Option[Tower] = None
   val padding = 10
   var openAbove: Boolean = true
-
   val buttonSize: Double = 60
 
+  // Checks if the tower can be still updated
   def upgradeAvail = activeTower.forall( _.level < 3 )
 
+  // Opens the menu for the tower
   def open(tower: Tower, openAbove: Boolean) =
     var yOffset = 0.0
     if openAbove then yOffset = - Config.tileSize - Config.tileSize / 1.5
@@ -31,6 +32,7 @@ class TowerMenu:
     this.activeTower = Some(tower)
     this.isOpen = true
 
+  // Closes the menu
   def close() =
     isOpen = false
     activeTower = None

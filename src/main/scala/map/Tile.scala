@@ -1,7 +1,7 @@
 package map
 
 import engine.GameEngine
-import entities.Tower
+import entities.towers.Tower
 import map.TileType.Grass
 import utilities.*
 
@@ -24,8 +24,10 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
   var currentAnimFrame = 0
   val animationSpeed = 15
   
+  // Sets a tile to the desired type
   def setTile(tileType: TileType) = this.tileType = tileType
   
+  // Updates the tile selection animation
   def updateAnimation() = 
     frameClock += 1
     if frameClock >= animationSpeed then
@@ -38,11 +40,13 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
   // Checks if the tile is buildable
   def isBuildable: Boolean = buildable
   
+  // Places a tower on this tile
   def placeTower(tower: Tower) =
     if tileType == Grass then
       buildable = false
       tileType = TileType.Tower
-      
+  
+  // Clears the tile 
   def clearTile() =
     tileType = Grass
     buildable = true

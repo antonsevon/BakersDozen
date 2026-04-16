@@ -1,6 +1,8 @@
 package engine
 
 import entities.*
+import entities.projectiles.Projectile
+import entities.towers.Tower
 import map.MapManager
 import utilities.{Config, Level}
 
@@ -11,8 +13,6 @@ class GameEngine(val level: Level):
   val player = Player()
   val mapManager = new MapManager(tileSize)
   val waveManager = new WaveManager()
-  
-  var isPaused = false
   
   var enemies = Buffer[Enemy]()
   var deadEnemies = Buffer[Enemy]()
@@ -29,25 +29,29 @@ class GameEngine(val level: Level):
   var selectedLevel = 0
 
   var afterWinTimer: Double = 0
-  
+  var isPaused = false
   var towerSold = false
   
   player.money = level.startMoney
   val jsonPath = getClass.getResource(s"/levels/${level.file}").getPath
   mapManager.loadMap(jsonPath, waveManager)
   
+  // Reports that a sale has happened
   def reportSale() = towerSold = true
 
+  // Handles the clicking (choosing) of a level
   def onLevelClick(levelNr: Int) =
     selectedLevel = levelNr
     selectingDifficulty = true
-    
+
+  // Chekcs if the enemy has reached the goal
   private def checkCollision() =
     enemies.foreach( enemy =>
       if !enemy.isAlive then player.getMoney(enemy)
       else if enemy.atGoal then player.takeDamage()
     )
-      
+
+  // Filters the dead enemies out
   private def filterEnemies() =
     val justDied = enemies.filter( !_.isAlive )
 
@@ -92,17 +96,21 @@ class GameEngine(val level: Level):
           framesSinceLastSpawn = 0
       else if waveOver && deadEnemies.isEmpty then
         transitionWave()
-        
+
+  // Returns the current projectiles
   def getProjectiles = towers.flatMap(_.activeProjectiles).toSeq
 
+  // Applies the ice cream freezing effect
   def applyFreezing() =
     enemies.foreach {
       case iceCream: IceCream => iceCream.freeze(this)
       case _ => ()
     }
 
+  // Checks if the wave is over
   def waveOver = waveManager.allSpawned && enemies.isEmpty
 
+  // Checks if the player has won the level
   def hasWon =
     var won = false
     val lastWave = waveManager.waveIndex == waveManager.waveAmount - 1
@@ -115,6 +123,7 @@ class GameEngine(val level: Level):
 
     won
   
+  // Updates everything
   def update(): Unit =
     if player.isAlive && !hasWon then
       spawnEnemies()

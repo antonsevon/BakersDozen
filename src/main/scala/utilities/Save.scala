@@ -1,13 +1,13 @@
 package utilities
 
 import upickle.default.*
-
 import java.io.{File, PrintWriter}
 import scala.io.Source
 
 object Save:
   val filePath = "achievements.json"
 
+  // Saves the acheivement data
   def save(data: SaveData) =
     val writer = new PrintWriter(new File(filePath))
 
@@ -17,6 +17,7 @@ object Save:
     finally
       writer.close()
 
+  // Loads the achievement data
   def load(): SaveData =
     val file = new File(filePath)
 
@@ -24,9 +25,9 @@ object Save:
       SaveData(Map())
     else
       try
-        val jsonString = Source.fromFile(file).mkString
+        val json = Source.fromFile(file).mkString
 
-        read[SaveData](jsonString)
+        read[SaveData](json)
       catch
         case _: Exception =>
           SaveData(Map())

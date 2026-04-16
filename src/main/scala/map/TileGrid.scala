@@ -3,7 +3,6 @@ package map
 import map.{Tile, TileType}
 
 class TileGrid(val rows: Int, val cols: Int):
-
   private val grid = Array.ofDim[Tile](rows, cols)
 
   // Sets the all the tiles to be grass tiles by default
@@ -17,13 +16,6 @@ class TileGrid(val rows: Int, val cols: Int):
   // Checks if we're inside the map (tileGrid)
   def isInside(row: Int, col: Int): Boolean =
     row >= 0 && row < rows && col >= 0 && col < cols
-
-  // Tän vois vaa laittaa tile luokkaan
-  /*
-  // Sets an individual tile to some tile
-  def setTile(row: Int, col: Int, tile: Tile): Unit =
-    if isInside(row, col) then
-      grid(row)(col) = tile */ 
 
   // Gets the tile at a row and grid
   def getTileAt(row: Int, col: Int): Option[Tile] =

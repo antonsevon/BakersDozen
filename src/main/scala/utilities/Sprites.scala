@@ -1,323 +1,210 @@
 package utilities
 
 import scalafx.scene.image.{Image, WritableImage}
+import scalafx.scene.paint.Color
 
 import scala.util.Try
 
+private def load(source: String): Image =
+  Try(Image(getClass.getResource(source).toExternalForm)).getOrElse(new WritableImage(1, 1))
+
 // Grass
-val grassImage = Try(Image(getClass.getResource("/graphics/grass.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val grassImage = load("/graphics/grass.png")
 
 // Paths
-val pathHorizontal = Try(Image(getClass.getResource("/graphics/path_horizontal.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathVertical = Try(Image(getClass.getResource("/graphics/path_vertical.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathTurnLU = Try(Image(getClass.getResource("/graphics/path_turn_lu.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathTurnLD = Try(Image(getClass.getResource("/graphics/path_turn_ld.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathTurnUR = Try(Image(getClass.getResource("/graphics/path_turn_ur.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathTurnDR = Try(Image(getClass.getResource("/graphics/path_turn_dr.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathEndU = Try(Image(getClass.getResource("/graphics/path_end_u.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathEndD = Try(Image(getClass.getResource("/graphics/path_end_d.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathEndL = Try(Image(getClass.getResource("/graphics/path_end_l.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pathEndR = Try(Image(getClass.getResource("/graphics/path_end_r.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val pathHorizontal = load("/graphics/path_horizontal.png")
+val pathVertical = load("/graphics/path_vertical.png")
+val pathTurnLU = load("/graphics/path_turn_lu.png")
+val pathTurnLD = load("/graphics/path_turn_ld.png")
+val pathTurnUR = load("/graphics/path_turn_ur.png")
+val pathTurnDR = load("/graphics/path_turn_dr.png")
+val pathEndU = load("/graphics/path_end_u.png")
+val pathEndD = load("/graphics/path_end_d.png")
+val pathEndL = load("/graphics/path_end_l.png")
+val pathEndR = load("/graphics/path_end_r.png")
 
 // Obstacles
 
 // Large obstacle
-val rockRU = Try(Image(getClass.getResource("/graphics/rock_ru.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rockRD = Try(Image(getClass.getResource("/graphics/rock_rd.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rockLD = Try(Image(getClass.getResource("/graphics/rock_ld.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rockLU = Try(Image(getClass.getResource("/graphics/rock_lu.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val rockRU = load("/graphics/rock_ru.png")
+val rockRD = load("/graphics/rock_rd.png")
+val rockLD = load("/graphics/rock_ld.png")
+val rockLU = load("/graphics/rock_lu.png")
 
 // Single obstacle
-val rockSingle = Try(Image(getClass.getResource("/graphics/rock_s.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val rockSingle = load("/graphics/rock_s.png")
 
 // Enemies
 
 // Doughnut
-val doughnut1 = Try(Image(getClass.getResource("/graphics/doughnut_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val doughnut2 = Try(Image(getClass.getResource("/graphics/doughnut_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val doughnut3 = Try(Image(getClass.getResource("/graphics/doughnut_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val doughnut4 = Try(Image(getClass.getResource("/graphics/doughnut_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val doughnut1 = load("/graphics/doughnut_1.png")
+val doughnut2 = load("/graphics/doughnut_2.png")
+val doughnut3 = load("/graphics/doughnut_3.png")
+val doughnut4 = load("/graphics/doughnut_2.png")
 
 // Croissant
-val croissant1 = Try(Image(getClass.getResource("/graphics/croissant_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val croissant2 = Try(Image(getClass.getResource("/graphics/croissant_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val croissant3 = Try(Image(getClass.getResource("/graphics/croissant_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val croissant4 = Try(Image(getClass.getResource("/graphics/croissant_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val croissant1 = load("/graphics/croissant_1.png")
+val croissant2 = load("/graphics/croissant_2.png")
+val croissant3 = load("/graphics/croissant_3.png")
+val croissant4 = load("/graphics/croissant_2.png")
 
 // Ice cream
-val iceCream1 = Try(Image(getClass.getResource("/graphics/icecream_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val iceCream2 = Try(Image(getClass.getResource("/graphics/icecream_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val iceCream3 = Try(Image(getClass.getResource("/graphics/icecream_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val iceCream4 = Try(Image(getClass.getResource("/graphics/icecream_4.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val iceCream1 = load("/graphics/icecream_1.png")
+val iceCream2 = load("/graphics/icecream_2.png")
+val iceCream3 = load("/graphics/icecream_3.png")
+val iceCream4 = load("/graphics/icecream_4.png")
 
 
 // Towers
 
-val gunBottom = Try(Image(getClass.getResource("/graphics/sprinklegun_bottom.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val gunBottom = load("/graphics/sprinklegun_bottom.png")
 
 // Sprinkle gun
 // Level 1
-val sprinkleGun1_lvl1 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun2_lvl1 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun3_lvl1 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun4_lvl1 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val sprinkleGun1_lvl1 = load("/graphics/sprinklegun_top_1.png")
+val sprinkleGun2_lvl1 = load("/graphics/sprinklegun_top_2.png")
+val sprinkleGun3_lvl1 = load("/graphics/sprinklegun_top_3.png")
+val sprinkleGun4_lvl1 = load("/graphics/sprinklegun_top_2.png")
 
 // Level 2
-val sprinkleGun1_lvl2 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_1_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun2_lvl2 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun3_lvl2 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_3_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun4_lvl2 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_2_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val sprinkleGun1_lvl2 = load("/graphics/sprinklegun_top_1_level2.png")
+val sprinkleGun2_lvl2 = load("/graphics/sprinklegun_top_2_level2.png")
+val sprinkleGun3_lvl2 = load("/graphics/sprinklegun_top_3_level2.png")
+val sprinkleGun4_lvl2 = load("/graphics/sprinklegun_top_2_level2.png")
 
 // Level 3
-val sprinkleGun1_lvl3 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_1_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun2_lvl3 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun3_lvl3 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_3_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val sprinkleGun4_lvl3 = Try(Image(getClass.getResource("/graphics/sprinklegun_top_2_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val sprinkleGun1_lvl3 = load("/graphics/sprinklegun_top_1_level3.png")
+val sprinkleGun2_lvl3 = load("/graphics/sprinklegun_top_2_level3.png")
+val sprinkleGun3_lvl3 = load("/graphics/sprinklegun_top_3_level3.png")
+val sprinkleGun4_lvl3 = load("/graphics/sprinklegun_top_2_level3.png")
 
 
 // Piping bag
 // Level 1
-val pipingBag1_lvl1 = Try(Image(getClass.getResource("/graphics/pipingbag_top_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag2_lvl1 = Try(Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag3_lvl1 = Try(Image(getClass.getResource("/graphics/pipingbag_top_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag4_lvl1 = Try(Image(getClass.getResource("/graphics/pipingbag_top_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val pipingBag1_lvl1 = load("/graphics/pipingbag_top_1.png")
+val pipingBag2_lvl1 = load("/graphics/pipingbag_top_2.png")
+val pipingBag3_lvl1 = load("/graphics/pipingbag_top_3.png")
+val pipingBag4_lvl1 = load("/graphics/pipingbag_top_2.png")
 
 // Level 2
-val pipingBag1_lvl2 = Try(Image(getClass.getResource("/graphics/pipingbag_top_1_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag2_lvl2 = Try(Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag3_lvl2 = Try(Image(getClass.getResource("/graphics/pipingbag_top_3_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag4_lvl2 = Try(Image(getClass.getResource("/graphics/pipingbag_top_2_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val pipingBag1_lvl2 = load("/graphics/pipingbag_top_1_level2.png")
+val pipingBag2_lvl2 = load("/graphics/pipingbag_top_2_level2.png")
+val pipingBag3_lvl2 = load("/graphics/pipingbag_top_3_level2.png")
+val pipingBag4_lvl2 = load("/graphics/pipingbag_top_2_level2.png")
 
 // Level 3
-val pipingBag1_lvl3 = Try(Image(getClass.getResource("/graphics/pipingbag_top_1_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag2_lvl3 = Try(Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag3_lvl3 = Try(Image(getClass.getResource("/graphics/pipingbag_top_3_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pipingBag4_lvl3 = Try(Image(getClass.getResource("/graphics/pipingbag_top_2_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val pipingBag1_lvl3 = load("/graphics/pipingbag_top_1_level3.png")
+val pipingBag2_lvl3 = load("/graphics/pipingbag_top_2_level3.png")
+val pipingBag3_lvl3 = load("/graphics/pipingbag_top_3_level3.png")
+val pipingBag4_lvl3 = load("/graphics/pipingbag_top_2_level3.png")
 
 // Rolling pin
 // Level 1
-val rollingPin1_lvl1 = Try(Image(getClass.getResource("/graphics/rollingpin_1_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rollingPin2_lvl1 = Try(Image(getClass.getResource("/graphics/rollingpin_2_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rollingPin3_lvl1 = Try(Image(getClass.getResource("/graphics/rollingpin_3_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rollingPin4_lvl1 = Try(Image(getClass.getResource("/graphics/rollingpin_4_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rollingPin5_lvl1 = Try(Image(getClass.getResource("/graphics/rollingpin_5_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val rollingPin6_lvl1 = Try(Image(getClass.getResource("/graphics/rollingpin_6_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val rollingPin1_lvl1 = load("/graphics/rollingpin_1_level1.png")
+val rollingPin2_lvl1 = load("/graphics/rollingpin_2_level1.png")
+val rollingPin3_lvl1 = load("/graphics/rollingpin_3_level1.png")
+val rollingPin4_lvl1 = load("/graphics/rollingpin_4_level1.png")
+val rollingPin5_lvl1 = load("/graphics/rollingpin_5_level1.png")
+val rollingPin6_lvl1 = load("/graphics/rollingpin_6_level1.png")
 
 // Flour Mortar
 // Level 1
-val flourMortar_lvl1 = Try(Image(getClass.getResource("/graphics/flourmortar_1_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourMortar_lvl2 = Try(Image(getClass.getResource("/graphics/flourmortar_2_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourMortar_lvl3 = Try(Image(getClass.getResource("/graphics/flourmortar_3_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourMortar_lvl4 = Try(Image(getClass.getResource("/graphics/flourmortar_4_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourMortar_lvl5 = Try(Image(getClass.getResource("/graphics/flourmortar_5_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourMortar_lvl6 = Try(Image(getClass.getResource("/graphics/flourmortar_6_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val flourMortar_lvl1 = load("/graphics/flourmortar_1_level1.png")
+val flourMortar_lvl2 = load("/graphics/flourmortar_2_level1.png")
+val flourMortar_lvl3 = load("/graphics/flourmortar_3_level1.png")
+val flourMortar_lvl4 = load("/graphics/flourmortar_4_level1.png")
+val flourMortar_lvl5 = load("/graphics/flourmortar_5_level1.png")
+val flourMortar_lvl6 = load("/graphics/flourmortar_6_level1.png")
 
 
 // Egg Timer
-val eggTimer1 = Try(Image(getClass.getResource("/graphics/eggtimer_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val eggTimer2 = Try(Image(getClass.getResource("/graphics/eggtimer_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val eggTimer3 = Try(Image(getClass.getResource("/graphics/eggtimer_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val eggTimer4 = Try(Image(getClass.getResource("/graphics/eggtimer_4.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val eggTimer1 = load("/graphics/eggtimer_1.png")
+val eggTimer2 = load("/graphics/eggtimer_2.png")
+val eggTimer3 = load("/graphics/eggtimer_3.png")
+val eggTimer4 = load("/graphics/eggtimer_4.png")
 
 // Test
-val testTower = Try(Image(getClass.getResource("/graphics/testgun_top.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val testTower = load("/graphics/testgun_top.png")
 
 // Projectiles
 
 // Rolling Pin
-val pin1 = Try(Image(getClass.getResource("/graphics/pin1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pin2 = Try(Image(getClass.getResource("/graphics/pin2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pin3 = Try(Image(getClass.getResource("/graphics/pin3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pin4 = Try(Image(getClass.getResource("/graphics/pin4.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val pin1 = load("/graphics/pin1.png")
+val pin2 = load("/graphics/pin2.png")
+val pin3 = load("/graphics/pin3.png")
+val pin4 = load("/graphics/pin4.png")
 
 // Flour Bomb
-val flourBomb1 = Try(Image(getClass.getResource("/graphics/flourbomb1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourBomb2 = Try(Image(getClass.getResource("/graphics/flourbomb2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourBomb3 = Try(Image(getClass.getResource("/graphics/flourbomb3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val flourBomb4 = Try(Image(getClass.getResource("/graphics/flourbomb4.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val flourBomb1 = load("/graphics/flourbomb1.png")
+val flourBomb2 = load("/graphics/flourbomb2.png")
+val flourBomb3 = load("/graphics/flourbomb3.png")
+val flourBomb4 = load("/graphics/flourbomb4.png")
 
 // Effects
 
 // Piping
-val piping1 = Try(Image(getClass.getResource("/graphics/piping_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val piping2 = Try(Image(getClass.getResource("/graphics/piping_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val piping3 = Try(Image(getClass.getResource("/graphics/piping_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val piping4 = Try(Image(getClass.getResource("/graphics/piping_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val piping1 = load("/graphics/piping_1.png")
+val piping2 = load("/graphics/piping_2.png")
+val piping3 = load("/graphics/piping_3.png")
+val piping4 = load("/graphics/piping_2.png")
 
 // Death splash
-val death1 = Try(Image(getClass.getResource("/graphics/death_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val death2 = Try(Image(getClass.getResource("/graphics/death_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val death3 = Try(Image(getClass.getResource("/graphics/death_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val death4 = Try(Image(getClass.getResource("/graphics/death_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val death1 = load("/graphics/death_1.png")
+val death2 = load("/graphics/death_2.png")
+val death3 = load("/graphics/death_3.png")
+val death4 = load("/graphics/death_2.png")
 
 // UI
 
 // Gradient
-val gradient = Try(Image(getClass.getResource("/graphics/border_gradient.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val gradient = load("/graphics/border_gradient.png")
 
 // Panels
-val basicPanel = Try(Image(getClass.getResource("/graphics/panel_basic.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val buildPanel = Try(Image(getClass.getResource("/graphics/panel_buildMenu.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val towerMenu1Panel = Try(Image(getClass.getResource("/graphics/panel_towerMenu1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val basicPanel = load("/graphics/panel_basic.png")
+val buildPanel = load("/graphics/panel_buildMenu.png")
+val towerMenu1Panel = load("/graphics/panel_towerMenu1.png")
 
 
 //Labels
-val difficultyLabel = Try(Image(getClass.getResource("/graphics/text_difficulty.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pauseLabel = Try(Image(getClass.getResource("/graphics/text_paused.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val resumeLabel = Try(Image(getClass.getResource("/graphics/text_resume.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val restartLabel = Try(Image(getClass.getResource("/graphics/text_restart.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val quitLabel = Try(Image(getClass.getResource("/graphics/text_quit.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val levelsLabel = Try(Image(getClass.getResource("/graphics/text_levels.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val winLabel = Try(Image(getClass.getResource("/graphics/text_youwin.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val loseLabel = Try(Image(getClass.getResource("/graphics/text_youlost.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val difficultyLabel = load("/graphics/text_difficulty.png")
+val pauseLabel = load("/graphics/text_paused.png")
+val resumeLabel = load("/graphics/text_resume.png")
+val restartLabel = load("/graphics/text_restart.png")
+val quitLabel = load("/graphics/text_quit.png")
+val levelsLabel = load("/graphics/text_levels.png")
+val winLabel = load("/graphics/text_youwin.png")
+val loseLabel = load("/graphics/text_youlost.png")
 
-val mediumRoast = Try(Image(getClass.getResource("/graphics/text_mediumroast.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val burnt = Try(Image(getClass.getResource("/graphics/text_burnt.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val mediumRoast = load("/graphics/text_mediumroast.png")
+val burnt = load("/graphics/text_burnt.png")
 
 // Selection
-val selectedTile1 = Try(Image(getClass.getResource("/graphics/selected_tile_1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val selectedTile2 = Try(Image(getClass.getResource("/graphics/selected_tile_2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val selectedTile3 = Try(Image(getClass.getResource("/graphics/selected_tile_3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val selectedTile4 = Try(Image(getClass.getResource("/graphics/selected_tile_4.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val selectedTile1 = load("/graphics/selected_tile_1.png")
+val selectedTile2 = load("/graphics/selected_tile_2.png")
+val selectedTile3 = load("/graphics/selected_tile_3.png")
+val selectedTile4 = load("/graphics/selected_tile_4.png")
 
 // Level thumbnails
-val level1Thumbnail = Try(Image(getClass.getResource("/graphics/thumbnail_level1.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val level2Thumbnail = Try(Image(getClass.getResource("/graphics/thumbnail_level2.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val level3Thumbnail = Try(Image(getClass.getResource("/graphics/thumbnail_level3.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val level1Thumbnail = load("/graphics/thumbnail_level1.png")
+val level2Thumbnail = load("/graphics/thumbnail_level2.png")
+val level3Thumbnail = load("/graphics/thumbnail_level3.png")
 
 // Stars
-val star = Try(Image(getClass.getResource("/graphics/star.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val starShadow = Try(Image(getClass.getResource("/graphics/star_shadow.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val star = load("/graphics/star.png")
+val starShadow = load("/graphics/star_shadow.png")
 
 // Coin
-val coin = Try(Image(getClass.getResource("/graphics/coin.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val coin = load("/graphics/coin.png")
 
 // Play & Pause
-val playButton = Try(Image(getClass.getResource("/graphics/playButton.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val pauseButton = Try(Image(getClass.getResource("/graphics/pauseButton.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val playButton = load("/graphics/playButton.png")
+val pauseButton = load("/graphics/pauseButton.png")
 
 // Level Select Background
-val bgLevelSelect = Try(Image(getClass.getResource("/graphics/background_levelselect.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val bgLevelSelect = load("/graphics/background_levelselect.png")
 
 // Sell & Upgrade
-val sellIcon = Try(Image(getClass.getResource("/graphics/sell.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val upgradeIcon = Try(Image(getClass.getResource("/graphics/upgrade.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val maxIcon = Try(Image(getClass.getResource("/graphics/max.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
-val boostIcon = Try(Image(getClass.getResource("/graphics/boost.png").toExternalForm)).
-  getOrElse(new WritableImage(1, 1))
+val sellIcon = load("/graphics/sell.png")
+val upgradeIcon = load("/graphics/upgrade.png")
+val maxIcon = load("/graphics/max.png")
+val boostIcon = load("/graphics/boost.png")

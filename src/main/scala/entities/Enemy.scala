@@ -23,25 +23,18 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, w
   private var currentHP: Double = maxHP * waveDifficulty
   var baseSpeed: Double = enemyType.speed
   var currentSpeed: Double = baseSpeed
-  var slowTimer: Double = 0
   var reward: Int = enemyType.reward
   var atGoal = false
   var isAlive = true
+  
   var isSlowed = false
-  var iceCreamRange: Double = 1.5 * Config.tileSize
-
-  def iceCreamSlowing: Double =
-    var multiplier = 1
-
-    if waveDifficulty <= 10 then multiplier = 1
-    else if waveDifficulty <= 20 then multiplier = 2
-    else multiplier = 3
-
-    2 * multiplier
-
+  var slowTimer: Double = 0
+  
   var nextTargetIndx = 0
   var target = waypoints(nextTargetIndx)
   val healthBar = new HealthBar(this)
+  
+  var iceCreamRange: Double = 1.5 * Config.tileSize
 
   // Animation vars
   var frameClock = 0
@@ -49,32 +42,28 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, w
   var deathAnimFrame = 0
   val animationSpeed = Config.animationSpeed
   val deathFrames = Array(death1, death2, death3, death4)
+  
+    // Updates the state of an enemy
+  def update(): Unit =
+    updateStatus()
+    updateAnimation()
+    move()
 
-  def getHP = this.currentHP
-
+  // Updates the animation
   def updateAnimation() =
     frameClock += 1
     if frameClock >= animationSpeed then
       frameClock = 0
-
       if isAlive then
         currentAnimFrame = (currentAnimFrame + 1) % enemyType.frames.length
       else
         if deathAnimFrame < deathFrames.length then
           deathAnimFrame += 1
+    
+  // Returns the enemy's current health points
+  def getHP = this.currentHP
 
-  def applySlowing(amount: Double, duration: Double) =
-    currentSpeed = baseSpeed * amount
-    slowTimer = duration
-    isSlowed = true
-
-  def updateStatus() =
-    if slowTimer > 0 then
-      slowTimer -= 1
-      if slowTimer == 0 then
-        currentSpeed = baseSpeed
-        isSlowed = false
-
+  // Handles the movement logic of the enemy
   def move() = 
     if nextTargetIndx < waypoints.length then
       target = waypoints(nextTargetIndx)
@@ -97,17 +86,36 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, w
           x += (distX / distance) * currentSpeed
           y += (distY / distance) * currentSpeed
     else atGoal = true
-    
-  // Updates the state of an enemy
-  def update(): Unit =
-    updateStatus()
-    updateAnimation()
-    move()
 
   // Substracts the amount from enemy's HP
   def takeDamage(amount: Double) =
     currentHP -= amount
     if currentHP <= 0 then isAlive = false
+
+  // Applies a slowing effect on this enemy
+  def applySlowing(amount: Double, duration: Double) =
+    currentSpeed = baseSpeed * amount
+    slowTimer = duration
+    isSlowed = true
+    
+  // Updates the enemy's status regarding slowing
+  def updateStatus() =
+    if slowTimer > 0 then
+      slowTimer -= 1
+      if slowTimer == 0 then
+        currentSpeed = baseSpeed
+        isSlowed = false
+
+  // Defines the multiplier used in the Ice Cream's freeze method
+  def iceCreamSlowing: Double =
+    var multiplier = 1
+
+    if waveDifficulty <= 10 then multiplier = 1
+    else if waveDifficulty <= 20 then multiplier = 2
+    else multiplier = 3
+
+    2 * multiplier
+
 
 class Doughnut(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, Doughnut, wDifficulty, lDifficulty)
 
@@ -115,6 +123,7 @@ class TestEnemy(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDiffi
 
 class IceCream(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, IceCream, wDifficulty, lDifficulty):
 
+  // Applies a freeze effect to towers in range
   def freeze(engine: GameEngine) =
     engine.towers.foreach( tower =>
       if hypot( (this.x - tower.x), (this.y - tower.y) ) <= iceCreamRange then

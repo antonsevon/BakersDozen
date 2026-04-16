@@ -1,10 +1,8 @@
 package engine
 
 import entities.EnemyType
-import entities.EnemyType.{Croissant, Doughnut}
-import ujson.*
 
-import scala.collection.mutable.Buffer
+import ujson.*
 import scala.io.Source
 
 class WaveManager:
@@ -15,6 +13,7 @@ class WaveManager:
   var waveEnemies: Vector[String] = Vector()
   var enemyIndex = 0
 
+  // Gets the current enemy to be spawned
   def currentEnemy: Option[EnemyType] =
     if enemyIndex < waveEnemies.length then
       waveEnemies(enemyIndex) match
@@ -24,12 +23,16 @@ class WaveManager:
         case _           => None
     else None
 
+  // Incereases the enemy index by one and moves to the next enemy
   def nextEnemy() = enemyIndex += 1
 
+  // Returns the enemy count of the wave
   def enemyCount = waveEnemies.length
 
+  // Tells if all enemies from the wave have been spawned
   def allSpawned = enemyIndex >= enemyCount
 
+  // Loads waves from the json file
   def loadWave(filename: String) =
     val raw = Source.fromFile(filename).getLines().mkString
     val json = ujson.read(raw)
