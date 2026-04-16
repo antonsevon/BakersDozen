@@ -13,6 +13,7 @@ target/
 *.ipr
 out/
 achievements.json
+test.json
 !**/src/main/**/out/
 !**/src/test/**/out/
 
