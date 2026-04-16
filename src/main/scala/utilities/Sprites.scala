@@ -1,6 +1,8 @@
-import scalafx.scene.image.Image
+package utilities
+
+import scalafx.scene.image.{Image, WritableImage}
+
 import scala.util.Try
-import scalafx.scene.image.WritableImage
 
 // Grass
 val grassImage = Try(Image(getClass.getResource("/graphics/grass.png").toExternalForm)).

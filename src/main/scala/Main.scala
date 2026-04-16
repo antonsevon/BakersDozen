@@ -1,7 +1,7 @@
-import Config.{aspectRatio, tileSize}
-import GameState.{DifficultySelect, LevelSelect, Lost, Playing, Won}
-import TileType.{Grass, Tower}
-import TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
+import map.TileType.{Grass, Tower}
+import engine.{GameEngine, Renderer}
+import entities.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun, TowerType}
+import entities.TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
 import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
@@ -15,6 +15,10 @@ import scalafx.scene.control.*
 import scala.collection.mutable.Buffer
 import scalafx.scene.paint.Color.*
 import scalafx.scene.shape.Rectangle
+import ui.{BuildMenu, TowerMenu}
+import utilities.Config.{aspectRatio, tileSize}
+import utilities.GameState.{DifficultySelect, LevelSelect, Lost, Playing, Won}
+import utilities.{Achievement, Config, GameState, Level, Save, level1Thumbnail, level2Thumbnail, level3Thumbnail}
 
 object Main extends JFXApp3:
   
@@ -224,11 +228,11 @@ object Main extends JFXApp3:
                   val centerY = tile.row * Config.tileSize + Config.tileSize / 2.0
 
                   val newTower = selectedTower match
-                    case SprinkleGun => new SprinkleGun(centerX, centerY, tile.col, tile.row)
-                    case PipingBag   => new PipingBag(centerX, centerY, tile.col, tile.row)
-                    case RollingPin  => new RollingPin(centerX, centerY, tile.col, tile.row, engine)
-                    case FlourMortar => new FlourMortar(centerX, centerY, tile.col, tile.row, engine)
-                    case EggTimer    => new EggTimer(centerX, centerY, tile.col, tile.row, engine)
+                    case TowerType.SprinkleGun => new SprinkleGun(centerX, centerY, tile.col, tile.row)
+                    case TowerType.PipingBag   => new PipingBag(centerX, centerY, tile.col, tile.row)
+                    case TowerType.RollingPin  => new RollingPin(centerX, centerY, tile.col, tile.row, engine)
+                    case TowerType.FlourMortar => new FlourMortar(centerX, centerY, tile.col, tile.row, engine)
+                    case TowerType.EggTimer    => new EggTimer(centerX, centerY, tile.col, tile.row, engine)
 
                   engine.towers += newTower
                   tile.placeTower(newTower)

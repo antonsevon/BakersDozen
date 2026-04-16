@@ -1,4 +1,8 @@
+package ui
+
+import entities.Enemy
 import scalafx.scene.paint.Color
+import utilities.*
 
 class HealthBar(host: Enemy):
   val padding: Double = Config.tileSize / 12
@@ -17,10 +21,4 @@ class HealthBar(host: Enemy):
 
   def ratio: Double = currentHP / maxHP
 
-  def newWidth(): Double =
-    progrWidth * ratio
-    /* val potWidth = width * ratio - padding
-    if potWidth > padding then
-      width * ratio - padding
-    else potWidth + padding */
-
+  def newWidth(): Double = progrWidth * ratio

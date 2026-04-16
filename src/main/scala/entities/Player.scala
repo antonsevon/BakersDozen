@@ -1,3 +1,8 @@
+package entities
+
+import entities.Enemy
+import map.Tile
+
 class Player():
 
   var money: Int = 500

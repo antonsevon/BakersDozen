@@ -1,5 +1,10 @@
-import EnemyType.{Croissant, Doughnut, IceCream}
+package entities
+
+import engine.GameEngine
+import entities.EnemyType.{Croissant, Doughnut, IceCream}
 import scalafx.scene.image.Image
+import ui.HealthBar
+import utilities.*
 
 import scala.math.*
 

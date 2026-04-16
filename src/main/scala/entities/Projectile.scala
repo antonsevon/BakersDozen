@@ -1,5 +1,11 @@
-import ProjectileType.{FlourBomb, Pin, Piping, Sprinkle}
+package entities
+
+import engine.GameEngine
+import entities.Enemy
+import entities.ProjectileType.{FlourBomb, Pin, Piping, Sprinkle}
+import map.Tile
 import scalafx.scene.image.Image
+import utilities.*
 
 import scala.collection.mutable
 import scala.math.{exp, hypot, toRadians}

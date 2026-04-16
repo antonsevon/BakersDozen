@@ -1,3 +1,5 @@
+package engine
+
 class WaveController(val waveManager: WaveManager, val waypoints: Vector[(Double, Double)]):
   private var spawnIndex = 0
   private var timer = 0

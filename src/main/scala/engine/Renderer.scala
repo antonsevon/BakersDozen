@@ -1,12 +1,19 @@
-import EnemyType.{Croissant, Doughnut, IceCream}
-import ProjectileType.{FlourBomb, Pin, Piping, Sprinkle}
-import TileType.Path
-import TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
+package engine
+
+import engine.GameEngine
+import entities.EnemyType.*
+import entities.ProjectileType.*
+import entities.TowerType.*
+import entities.{EggTimer, Enemy, Tower}
+import map.TileType.Path
+import map.{MapManager, ObstacleShape, PathShape, Tile, TileType}
 import scalafx.Includes.jfxColor2sfx
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
-import scalafx.scene.paint.Color
 import scalafx.scene.image.Image
+import scalafx.scene.paint.Color
 import scalafx.scene.text.{Font, FontWeight}
+import ui.{BuildMenu, TowerMenu}
+import utilities.*
 
 class Renderer(val width: Double, val height: Double):
   val tileSize = Config.tileSize

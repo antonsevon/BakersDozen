@@ -1,7 +1,10 @@
-import scala.io.Source
+package map
+
+import engine.WaveManager
 import ujson.*
 
 import scala.collection.mutable.ListBuffer
+import scala.io.Source
 
 // Enum for different path shapes. Used for correct sprite loading
 enum PathShape:

@@ -1,3 +1,5 @@
+package utilities
+
 import scalafx.scene.image.Image
   
 enum GameState:

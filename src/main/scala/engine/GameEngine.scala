@@ -1,3 +1,9 @@
+package engine
+
+import entities.*
+import map.MapManager
+import utilities.{Config, Level}
+
 import scala.collection.mutable.Buffer
 
 class GameEngine(val level: Level):

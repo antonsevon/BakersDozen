@@ -1,3 +1,5 @@
+package utilities
+
 import upickle.default.*
 
 case class Achievement(normalWin: Boolean = false, noSales: Boolean = false, hardWin: Boolean = false):

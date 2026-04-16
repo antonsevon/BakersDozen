@@ -1,3 +1,8 @@
+package ui
+
+import entities.Tower
+import utilities.*
+
 class TowerMenu:
   var isOpen: Boolean = false
   var x: Double = 0

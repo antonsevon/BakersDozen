@@ -1,11 +1,16 @@
-import TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
+package ui
+
+import entities.TowerType
+import entities.TowerType.*
+import map.Tile
+import utilities.*
 
 class BuildMenu:
   var isOpen: Boolean = false
   var x: Double = 0
   var y: Double = 0
   var activeTile: Option[Tile] = None
-  val padding = buildPanel.width.value / 50
+  val padding = Config.buildMenuPanelW / 50
 
   val buttonSize: Double = 60
 

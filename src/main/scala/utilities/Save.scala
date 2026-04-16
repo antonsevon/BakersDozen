@@ -1,6 +1,9 @@
-import java.io.{PrintWriter, File}
-import scala.io.Source
+package utilities
+
 import upickle.default.*
+
+import java.io.{File, PrintWriter}
+import scala.io.Source
 
 object Save:
   val filePath = "achievements.json"

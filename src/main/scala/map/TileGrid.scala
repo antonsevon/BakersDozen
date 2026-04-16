@@ -1,3 +1,7 @@
+package map
+
+import map.{Tile, TileType}
+
 class TileGrid(val rows: Int, val cols: Int):
 
   private val grid = Array.ofDim[Tile](rows, cols)

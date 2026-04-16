@@ -1,8 +1,11 @@
-import EnemyType.{Doughnut, Croissant}
+package engine
+
+import entities.EnemyType
+import entities.EnemyType.{Croissant, Doughnut}
 import ujson.*
 
-import scala.io.Source
 import scala.collection.mutable.Buffer
+import scala.io.Source
 
 class WaveManager:
   var waveIndex: Int = 0

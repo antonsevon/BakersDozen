@@ -1,8 +1,13 @@
-import TowerType.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun}
-import scalafx.scene.image.Image
+package entities
 
-import scala.math.*
+import engine.GameEngine
+import entities.TowerType.*
+import entities.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun, *}
+import scalafx.scene.image.Image
+import utilities.*
+
 import scala.collection.mutable.Buffer
+import scala.math.*
 
 enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val baseFireRate: Double, val baseProjSpeed: Double, val thumbnail: Image):
   case SprinkleGun extends TowerType(1.5, 50, 100, 60, 3, sprinkleGun1_lvl1)
