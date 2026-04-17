@@ -1,13 +1,10 @@
 package bakersdozen
 
-import map.TileType.Grass
 import engine.{GameEngine, InputHandler, Renderer}
-import entities.towers.{EggTimer, FlourMortar, PipingBag, RollingPin, SprinkleGun, TowerType}
 import ui.{BuildMenu, TowerMenu}
-import utilities.Config.{aspectRatio, tileSize}
-import utilities.GameState.{DifficultySelect, LevelSelect, Lost, Playing, Won}
+import utilities.Config.aspectRatio
+import utilities.GameState.{Lost, Playing, Won}
 import utilities.{Achievement, Config, GameState, Level, Save, level1Thumbnail, level2Thumbnail, level3Thumbnail}
-import scalafx.Includes.*
 import scalafx.animation.AnimationTimer
 import scalafx.application.JFXApp3
 import scalafx.scene.Scene

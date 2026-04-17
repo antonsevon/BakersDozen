@@ -13,7 +13,7 @@ enum TowerType(val baseRange: Double, val baseDamage: Double, val cost: Int, val
   case SprinkleGun extends TowerType(1.5, 50, 100, 60, 3, sprinkleGun1_lvl1)
   case PipingBag extends TowerType(1.3, 15, 150, 50, 3, pipingBag1_lvl1)
   case RollingPin extends TowerType(2, 120, 300, 120, 2, rollingPin1_lvl1)
-  case FlourMortar extends TowerType(2.5, 180, 300, 200, 4, flourMortar_lvl1)
+  case FlourMortar extends TowerType(2.5, 180, 300, 200, 4, flourMortar1_lvl1)
   case EggTimer extends TowerType(0, 0, 350, 6000, 0, eggTimer1)
 
 trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerType: TowerType):

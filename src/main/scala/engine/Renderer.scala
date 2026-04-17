@@ -289,7 +289,7 @@ class Renderer(val width: Double, val height: Double):
       graphics.fill = Color.LightGreen
       graphics.font = scalafx.scene.text.Font.font("American Typewriter", FontWeight.Bold, Config.tileSize / 5)
       graphics.fillText(s"${sellValue}", sellPriceX, menu.y + Config.tileSize)
-      
+
   // Draws the menu bar
   private def drawMenuBar(engine: GameEngine) =
     // Money
@@ -311,7 +311,7 @@ class Renderer(val width: Double, val height: Double):
     val buttonX = Config.defaultWidth - Config.tileSize * 2
 
     if engine.isPaused then graphics.drawImage(playButton, buttonX, 0) else graphics.drawImage(pauseButton, buttonX, 0)
-      
+
   // Draws the tile select at selected tile
   private def drawTileSelect(buildMenu: BuildMenu) =
     if buildMenu.activeTile.isDefined then // TODO: Make own method
@@ -321,7 +321,7 @@ class Renderer(val width: Double, val height: Double):
         val frame = selectFrames(tile.currentAnimFrame)
         graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
-      
+
   //Draws a tower
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) =
     val size = tileSize
@@ -356,7 +356,7 @@ class Renderer(val width: Double, val height: Double):
 
       graphics.restore()
     )
-    
+
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
     val size = tileSize
@@ -437,7 +437,7 @@ class Renderer(val width: Double, val height: Double):
       val size = tileSize
       graphics.drawImage(enemy.deathFrames(enemy.deathAnimFrame), x, y, size, size)
     )
-    
+
   // Draws stars
   private def drawStars(levels: Array[Level], size: Int, lvlSelect: Boolean) =
     val achievements = Save.load()

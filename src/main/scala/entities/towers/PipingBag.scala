@@ -13,7 +13,7 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
   var effectAmount: Double = 0.7
   
   level1Frames = Seq(pipingBag1_lvl1, pipingBag2_lvl1, pipingBag3_lvl1, pipingBag4_lvl1)
-  level2Frames = Seq(pipingBag2_lvl2, pipingBag2_lvl2, pipingBag3_lvl2, pipingBag4_lvl2)
+  level2Frames = Seq(pipingBag1_lvl2, pipingBag2_lvl2, pipingBag3_lvl2, pipingBag4_lvl2)
   level3Frames = Seq(pipingBag1_lvl3, pipingBag2_lvl3, pipingBag3_lvl3, pipingBag4_lvl3)
   currentFrames = level1Frames
   upgradeCost = 230

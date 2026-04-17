@@ -11,9 +11,9 @@ import utilities.Config.tileSize
 import utilities.GameState.*
 
 class InputHandler:
-  
+
   var selectedLevel: Option[Level] = None
-  
+
   // initializes the engine.InputHandler
   def initialize() =
     renderer.canvas.onMouseClicked = (e) => {

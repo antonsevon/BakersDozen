@@ -107,15 +107,46 @@ val rollingPin4_lvl1 = load("/graphics/rollingpin_4_level1.png")
 val rollingPin5_lvl1 = load("/graphics/rollingpin_5_level1.png")
 val rollingPin6_lvl1 = load("/graphics/rollingpin_6_level1.png")
 
+// Level 2
+val rollingPin1_lvl2 = load("/graphics/rollingpin_1_level2.png")
+val rollingPin2_lvl2 = load("/graphics/rollingpin_2_level2.png")
+val rollingPin3_lvl2 = load("/graphics/rollingpin_3_level2.png")
+val rollingPin4_lvl2 = load("/graphics/rollingpin_4_level2.png")
+val rollingPin5_lvl2 = load("/graphics/rollingpin_5_level2.png")
+val rollingPin6_lvl2 = load("/graphics/rollingpin_6_level2.png")
+
+// Level 3
+val rollingPin1_lvl3 = load("/graphics/rollingpin_1_level3.png")
+val rollingPin2_lvl3 = load("/graphics/rollingpin_2_level3.png")
+val rollingPin3_lvl3 = load("/graphics/rollingpin_3_level3.png")
+val rollingPin4_lvl3 = load("/graphics/rollingpin_4_level3.png")
+val rollingPin5_lvl3 = load("/graphics/rollingpin_5_level3.png")
+val rollingPin6_lvl3 = load("/graphics/rollingpin_6_level3.png")
+
 // Flour Mortar
 // Level 1
-val flourMortar_lvl1 = load("/graphics/flourmortar_1_level1.png")
-val flourMortar_lvl2 = load("/graphics/flourmortar_2_level1.png")
-val flourMortar_lvl3 = load("/graphics/flourmortar_3_level1.png")
-val flourMortar_lvl4 = load("/graphics/flourmortar_4_level1.png")
-val flourMortar_lvl5 = load("/graphics/flourmortar_5_level1.png")
-val flourMortar_lvl6 = load("/graphics/flourmortar_6_level1.png")
+val flourMortar1_lvl1 = load("/graphics/flourmortar_1_level1.png")
+val flourMortar2_lvl1 = load("/graphics/flourmortar_2_level1.png")
+val flourMortar3_lvl1 = load("/graphics/flourmortar_3_level1.png")
+val flourMortar4_lvl1 = load("/graphics/flourmortar_4_level1.png")
+val flourMortar5_lvl1 = load("/graphics/flourmortar_5_level1.png")
+val flourMortar6_lvl1 = load("/graphics/flourmortar_6_level1.png")
 
+// Level 2
+val flourMortar1_lvl2 = load("/graphics/flourmortar_1_level2.png")
+val flourMortar2_lvl2 = load("/graphics/flourmortar_2_level2.png")
+val flourMortar3_lvl2 = load("/graphics/flourmortar_3_level2.png")
+val flourMortar4_lvl2 = load("/graphics/flourmortar_4_level2.png")
+val flourMortar5_lvl2 = load("/graphics/flourmortar_5_level2.png")
+val flourMortar6_lvl2 = load("/graphics/flourmortar_6_level2.png")
+
+// Level 3
+val flourMortar1_lvl3 = load("/graphics/flourmortar_1_level3.png")
+val flourMortar2_lvl3 = load("/graphics/flourmortar_2_level3.png")
+val flourMortar3_lvl3 = load("/graphics/flourmortar_3_level3.png")
+val flourMortar4_lvl3 = load("/graphics/flourmortar_4_level3.png")
+val flourMortar5_lvl3 = load("/graphics/flourmortar_5_level3.png")
+val flourMortar6_lvl3 = load("/graphics/flourmortar_6_level3.png")
 
 // Egg Timer
 val eggTimer1 = load("/graphics/eggtimer_1.png")

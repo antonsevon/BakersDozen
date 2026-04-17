@@ -8,9 +8,9 @@ import utilities.*
 class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, FlourMortar):
   var splashRadius: Double = 2 * Config.tileSize
   
-  level1Frames = Seq(flourMortar_lvl1, flourMortar_lvl2, flourMortar_lvl3, flourMortar_lvl4, flourMortar_lvl5, flourMortar_lvl6)
-  level2Frames = Seq(flourMortar_lvl1, flourMortar_lvl2, flourMortar_lvl3, flourMortar_lvl4, flourMortar_lvl5, flourMortar_lvl6)
-  level3Frames = Seq(flourMortar_lvl1, flourMortar_lvl2, flourMortar_lvl3, flourMortar_lvl4, flourMortar_lvl5, flourMortar_lvl6)
+  level1Frames = Seq(flourMortar1_lvl1, flourMortar2_lvl1, flourMortar3_lvl1, flourMortar4_lvl1, flourMortar5_lvl1, flourMortar6_lvl1)
+  level2Frames = Seq(flourMortar1_lvl2, flourMortar2_lvl2, flourMortar3_lvl2, flourMortar4_lvl2, flourMortar5_lvl2, flourMortar6_lvl2)
+  level3Frames = Seq(flourMortar1_lvl3, flourMortar2_lvl3, flourMortar3_lvl3, flourMortar4_lvl3, flourMortar5_lvl3, flourMortar6_lvl3)
   currentFrames = level1Frames
   upgradeCost = 400
   fireFrame = 4
