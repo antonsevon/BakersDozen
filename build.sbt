@@ -8,6 +8,6 @@ libraryDependencies += "com.lihaoyi" %% "upickle" % "3.1.0"
 
 lazy val root = (project in file("."))
   .settings(
-    name := "MuseumHeist"
+    name := "BakersDozen"
   )
 libraryDependencies += "org.scalafx" % "scalafx_3" % "22.0.0-R33"
