@@ -1,6 +1,6 @@
 package entities.towers
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.Enemy
 import entities.projectiles.Piping
 import entities.towers.TowerType.PipingBag
@@ -19,7 +19,7 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
   upgradeCost = 230
 
   // Shoots at a target
-  def shoot(engine: GameEngine) =
+  def shoot(engine: GameWorld) =
     val targets = engine.enemies.toSeq
     val target = findTargetEnemy(targets)
 

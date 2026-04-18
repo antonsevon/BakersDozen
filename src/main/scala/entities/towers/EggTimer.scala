@@ -1,10 +1,10 @@
 package entities.towers
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.towers.TowerType.EggTimer
 import utilities.*
 
-class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, EggTimer):
+class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameWorld) extends Tower(x, y, col, row, EggTimer):
   val boostTime = 15 * 60
   var animationTimer = 0
   
@@ -15,7 +15,7 @@ class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) ext
   override def animationSpeed: Double = Config.animationSpeed
 
   // Applies the boost to all built towers on the map
-  def shoot(engine: GameEngine): Unit =
+  def shoot(engine: GameWorld): Unit =
     engine.towers.foreach( tower =>
       if tower.towerType != EggTimer then tower.boostTimer = boostTime
     )
@@ -36,7 +36,7 @@ class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) ext
       frameClock = 0
 
   // Updates the state
-  override def update(engine: GameEngine): Unit =
+  override def update(engine: GameWorld): Unit =
     if reloadTime > 0 then
       reloadTime -= 1
 
@@ -48,7 +48,7 @@ class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) ext
     activeProjectiles.clear()
 
   // Activates the boost
-  def activate(engine: GameEngine) =
+  def activate(engine: GameWorld) =
     if reloadTime <= 0 then
       shoot(engine)
       reloadTime = fireRate

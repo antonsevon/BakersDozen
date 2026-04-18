@@ -1,6 +1,6 @@
 package entities.projectiles
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.Enemy
 import entities.projectiles.ProjectileType.FlourBomb
 import entities.towers.FlourMortar
@@ -8,7 +8,7 @@ import utilities.*
 
 import scala.math.hypot
 
-class FlourBomb(x: Double, y: Double, tower: FlourMortar, target: Enemy, engine: GameEngine) extends Projectile(x, y, tower, target, FlourBomb, engine):
+class FlourBomb(x: Double, y: Double, tower: FlourMortar, target: Enemy, engine: GameWorld) extends Projectile(x, y, tower, target, FlourBomb, engine):
   animationFrames = Seq(flourBomb1, flourBomb2, flourBomb3, flourBomb4)
 
   // Handles hitting possible multiple enemies

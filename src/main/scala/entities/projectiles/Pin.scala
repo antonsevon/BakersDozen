@@ -1,12 +1,12 @@
 package entities.projectiles
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.Enemy
 import entities.projectiles.ProjectileType.Pin
 import entities.towers.RollingPin
 import utilities.*
 
-class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engine: GameEngine) extends Projectile(startX, startY, tower, target, Pin, engine):
+class Pin(startX: Double, startY: Double, tower: RollingPin, target: Enemy, engine: GameWorld) extends Projectile(startX, startY, tower, target, Pin, engine):
   val (targetX, targetY) = (target.x, target.y)
   val angle = Math.atan2(targetY - startY, targetX - startX)
   val velocityX = Math.cos(angle) * speed

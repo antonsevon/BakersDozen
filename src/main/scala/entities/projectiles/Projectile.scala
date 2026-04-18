@@ -1,6 +1,6 @@
 package entities.projectiles
 
-import engine.GameEngine
+import engine.GameWorld
 import ProjectileType.{FlourBomb, Pin, Piping, Sprinkle}
 import entities.Enemy
 import entities.towers.*
@@ -16,7 +16,7 @@ enum ProjectileType:
   case Pin
   case FlourBomb
 
-trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, val projectileType: ProjectileType, val engine: GameEngine):
+trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, val projectileType: ProjectileType, val engine: GameWorld):
   var speed: Double = tower.projSpeed
   var isSlowed = false
   var atGoal = false

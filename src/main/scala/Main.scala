@@ -1,6 +1,6 @@
 package bakersdozen
 
-import engine.{GameEngine, InputHandler, Renderer}
+import engine.{GameWorld, InputHandler, Renderer}
 import ui.{BuildMenu, TowerMenu}
 import utilities.Config.aspectRatio
 import utilities.GameState.{Lost, Playing, Won}
@@ -13,7 +13,7 @@ import scalafx.scene.layout.BorderPane
 object Main extends JFXApp3:
   
   var currentState = GameState.LevelSelect
-  var currentEngine: Option[GameEngine] = None
+  var currentEngine: Option[GameWorld] = None
   var currentLevel: Option[(Level, Double)] = None
 
   lazy val buildMenu = BuildMenu()
@@ -23,7 +23,7 @@ object Main extends JFXApp3:
   private var resultSaved = false
 
   lazy val levels = Array(
-    Level(1, "Doughnut Domain", "level1.json", 400, level1Thumbnail),
+    Level(1, "Doughnut Domain", "test.json", 400, level1Thumbnail), //TODO: CHANGE
     Level(2, "Croissant Canyon", "level2.json", 300, level2Thumbnail),
     Level(3, "Ice Cream Island", "level3.json", 300, level3Thumbnail)
   )
@@ -31,7 +31,7 @@ object Main extends JFXApp3:
   // Starts the level
   def startLevel(level: Level, difficulty: Double) =
     resultSaved = false
-    val engine = new GameEngine(level)
+    val engine = new GameWorld(level)
 
     engine.difficultyMult = difficulty
     currentEngine = Some(engine)
@@ -82,7 +82,7 @@ object Main extends JFXApp3:
 
     // Loads a level
     def loadLevel(level: Level) =
-      currentEngine = Some(new GameEngine(level))
+      currentEngine = Some(new GameWorld(level))
       currentState = GameState.Playing
 
     // Handles the player winning the level
@@ -92,14 +92,16 @@ object Main extends JFXApp3:
         val gotNormalWin = engine.difficultyMult >= 1
         val gotHardWin = engine.difficultyMult >= Config.hardDifficultyMult
         val gotNoSales = !engine.towerSold
+        val gotNoDamage = engine.player.HP == 10
 
         val currentSave = Save.load()
 
-        val existing = currentSave.levels.getOrElse(levelID, Achievement())
+        val existingAchievement = currentSave.levels.getOrElse(levelID, Achievement())
         val updated = Achievement(
-          existing.normalWin || gotNormalWin,
-          existing.noSales || gotNoSales,
-          existing.hardWin || gotHardWin
+          existingAchievement.normalWin || gotNormalWin,
+          existingAchievement.hardWin || gotHardWin,
+          existingAchievement.noSales || gotNoSales,
+          existingAchievement.noDamage || gotNoDamage
         )
 
         val updatedSave = currentSave.copy(currentSave.levels + (levelID -> updated))

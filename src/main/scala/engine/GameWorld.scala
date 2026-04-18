@@ -8,7 +8,7 @@ import utilities.{Config, Level}
 
 import scala.collection.mutable.Buffer
 
-class GameEngine(val level: Level):
+class GameWorld(val level: Level):
   val tileSize = Config.tileSize
   val player = Player()
   val mapManager = new MapManager(tileSize)

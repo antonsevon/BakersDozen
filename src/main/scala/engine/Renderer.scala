@@ -1,6 +1,6 @@
 package engine
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.Enemy
 import entities.EnemyType.*
 import entities.projectiles.ProjectileType.*
@@ -25,7 +25,7 @@ class Renderer(val width: Double, val height: Double):
   val fixedHeight = Config.heightInRow * tileSize
 
   // Activates the other methods
-  def render(state: GameState, gameEngine: Option[GameEngine], buildMenu: BuildMenu, towerMenu: TowerMenu, levels: Array[Level]) =
+  def render(state: GameState, gameEngine: Option[GameWorld], buildMenu: BuildMenu, towerMenu: TowerMenu, levels: Array[Level]) =
     clear()
 
     val scale = Math.min(canvas.width.value / fixedWidth, canvas.height.value / fixedHeight)
@@ -98,7 +98,7 @@ class Renderer(val width: Double, val height: Double):
     drawStars(levels, 30, true)
 
   // Draws the win menu
-  private def drawWinMenu(engine: GameEngine) =
+  private def drawWinMenu(engine: GameWorld) =
     val centerX = Config.centerX
     val centerY = Config.centerY
 
@@ -179,7 +179,7 @@ class Renderer(val width: Double, val height: Double):
     graphics.drawImage(quitLabel, quitX, quitY)
 
   // Draws a build menu
-  private def drawBuildMenu(menu: BuildMenu, engine: GameEngine) =
+  private def drawBuildMenu(menu: BuildMenu, engine: GameWorld) =
     if menu.isOpen then
       val panelX = menu.x + tileSize / 2 - Config.buildMenuPanelW / 2
       val panelY = menu.y + tileSize / 2 - Config.buildMenuPanelH / 2
@@ -225,7 +225,7 @@ class Renderer(val width: Double, val height: Double):
     graphics.drawImage(burnt, hardX, hardY)
 
   // Draws a tower menu
-  private def drawTowerMenu(menu: TowerMenu, engine: GameEngine) =
+  private def drawTowerMenu(menu: TowerMenu, engine: GameWorld) =
     if menu.isOpen then
       val upgradeCost = menu.activeTower.map( _.upgradeCost ).getOrElse(0)
       val sellValue = menu.activeTower.map( _.sellValue() ).getOrElse(0)
@@ -291,7 +291,7 @@ class Renderer(val width: Double, val height: Double):
       graphics.fillText(s"${sellValue}", sellPriceX, menu.y + Config.tileSize)
 
   // Draws the menu bar
-  private def drawMenuBar(engine: GameEngine) =
+  private def drawMenuBar(engine: GameWorld) =
     // Money
     val coinX = Config.tileSize
     val moneyX = coinX + Config.tileSize
@@ -407,7 +407,7 @@ class Renderer(val width: Double, val height: Double):
     )
 
   // Draws a projectile
-  private def drawProjectile(engine: GameEngine): Unit =
+  private def drawProjectile(engine: GameWorld): Unit =
     val projectiles = engine.getProjectiles
     val enemies = engine.enemies.toSeq
     
@@ -438,7 +438,7 @@ class Renderer(val width: Double, val height: Double):
       graphics.restore()
 
   // Draws the enemy death effect
-  private def drawDeath(engine: GameEngine) =
+  private def drawDeath(engine: GameWorld) =
     engine.deadEnemies.foreach( enemy =>
       val x = enemy.x - tileSize / 2
       val y = enemy.y - tileSize / 2
@@ -451,37 +451,46 @@ class Renderer(val width: Double, val height: Double):
     val achievements = Save.load()
 
     levels.zipWithIndex.foreach( (level, index) =>
-      val x = if lvlSelect then level.x + level.thumbnailWidth / 2 - size / 2 else Config.defaultWidth.toDouble / 2 - size / 2
+      val x = if lvlSelect then level.x + level.thumbnailWidth / 2 else Config.defaultWidth.toDouble / 2
       val y = if lvlSelect then level.y + 170 else Config.defaultHeight.toDouble / 2 - size / 2
       val achievement = achievements.levels.getOrElse(level.id, Achievement())
 
       val normWin = achievement.normalWin
       val hardWin = achievement.hardWin
       val noSalesWin = achievement.noSales
+      val noDamageWin = achievement.noDamage
 
       graphics.fill = Color.White
 
       if normWin then
+        graphics.drawImage(star, x - 2 * size, y, size, size)
+        if !lvlSelect then
+          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
+          graphics.fillText("Normal Win", x - 2 * size, y + size * 1.2)
+      else
+        graphics.drawImage(starShadow, x - 2 * size, y, size, size)
+
+      if hardWin then
         graphics.drawImage(star, x - 1 * size, y, size, size)
         if !lvlSelect then
           graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
-          graphics.fillText("Normal Win", x - 1 * size, y + size * 1.2)
+          graphics.fillText("Hard Win", x - 1 * size + 10, y + size * 1.2)
       else
         graphics.drawImage(starShadow, x - 1 * size, y, size, size)
 
-      if hardWin then
+      if noSalesWin then
         graphics.drawImage(star, x, y, size, size)
         if !lvlSelect then
           graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
-          graphics.fillText("Hard Win", x + 11, y + size * 1.2)
+          graphics.fillText("No Sales", x + 17, y + size * 1.2)
       else
         graphics.drawImage(starShadow, x, y, size, size)
 
-      if noSalesWin then
+      if noDamageWin then
         graphics.drawImage(star, x + 1 * size, y, size, size)
         if !lvlSelect then
           graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
-          graphics.fillText("No Sales", x + 1 * size + 17, y + size * 1.2)
+          graphics.fillText("No Damage", x + 1 * size + 10, y + size * 1.2)
       else
         graphics.drawImage(starShadow, x + 1 * size, y, size, size)
     )

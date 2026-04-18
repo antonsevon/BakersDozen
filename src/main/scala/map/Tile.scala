@@ -1,6 +1,6 @@
 package map
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.towers.Tower
 import map.TileType.Grass
 import utilities.*
@@ -78,7 +78,7 @@ class Tile(val row: Int, val col: Int, var tileType: TileType, private var build
     (row * tileSize + tileSize / 2,
      col * tileSize + tileSize / 2)
 
-  def getTower(engine: GameEngine): Option[Tower] =
+  def getTower(engine: GameWorld): Option[Tower] =
     engine.towers.find( tower =>
       tower.col == this.col && tower.row == this.row
     )

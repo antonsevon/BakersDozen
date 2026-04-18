@@ -1,6 +1,6 @@
 package entities
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.EnemyType.{BossDoughnut, Croissant, Doughnut, IceCream}
 import scalafx.scene.image.Image
 import ui.HealthBar
@@ -125,7 +125,7 @@ class Croissant(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDiffi
 class IceCream(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, IceCream, wDifficulty, lDifficulty):
 
   // Applies a freeze effect to towers in range
-  def freeze(engine: GameEngine) =
+  def freeze(engine: GameWorld) =
     engine.towers.foreach( tower =>
       if hypot( (this.x - tower.x), (this.y - tower.y) ) <= iceCreamRange then
         tower.applySlowing(iceCreamSlowing)

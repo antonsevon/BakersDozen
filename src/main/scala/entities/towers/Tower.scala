@@ -1,7 +1,7 @@
 package entities.towers
 
-import engine.GameEngine
-import entities.{Enemy, *}
+import engine.GameWorld
+import entities.*
 import entities.projectiles.Projectile
 import utilities.*
 import scalafx.scene.image.Image
@@ -90,7 +90,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       currentAnimFrame = (currentAnimFrame + 1) % currentFrames.length
 
   // Updates the tower and projectiles. Matches animation to shooting time logic
-  def update(engine: GameEngine) =
+  def update(engine: GameWorld) =
     val target = findTargetEnemy(engine.enemies.toSeq)
 
     if reloadTime > 0 then
@@ -142,7 +142,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       currentAngle
 
   // Shoots at the enemy
-  def shoot(engine: GameEngine): Unit
+  def shoot(engine: GameWorld): Unit
 
   // Defines the sell value of the tower
   def sellValue() = (this.cost + spentOnUpgrades) / 2
@@ -160,7 +160,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
       normalDamage = damage
 
   // Sells the tower, adds money to player, clears the tower's old tile and reports the sale for achievement purposes
-  def sell(engine: GameEngine): Unit =
+  def sell(engine: GameWorld): Unit =
     engine.towers -= this
     engine.player.money += sellValue()
     engine.mapManager.getTileAtPixel(x, y).foreach( _.clearTile() )

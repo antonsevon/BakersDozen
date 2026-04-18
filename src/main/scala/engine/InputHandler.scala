@@ -2,7 +2,7 @@ package engine
 
 import bakersdozen.Main
 import bakersdozen.Main.*
-import engine.GameEngine
+import engine.GameWorld
 import entities.towers.*
 import map.TileType.Grass
 import scalafx.Includes.jfxMouseEvent2sfx
@@ -104,7 +104,7 @@ class InputHandler:
       currentState = LevelSelect
 
   // Handles pause menu clicks
-  def handlePauseMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+  def handlePauseMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     val panelX = Config.centerX - Config.panelW / 2
     val panelY = Config.centerY - Config.panelH / 2
 
@@ -131,7 +131,7 @@ class InputHandler:
       engine.isPaused = false
 
   // Handles build menu clicks
-  def handleBuildMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+  def handleBuildMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     if buildMenu.isOpen then
       val panelX = buildMenu.x + tileSize / 2 - Config.buildMenuPanelW / 2
       val panelY = buildMenu.y + tileSize / 2 - Config.buildMenuPanelH / 2
@@ -166,7 +166,7 @@ class InputHandler:
         buildMenu.close()
 
   // Handles tower menu clicks
-  def handleTowerMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+  def handleTowerMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     if towerMenu.isOpen then
       val panelW = Config.towerMenu1PanelW
       val panelH = Config.towerMenu1PanelH
@@ -202,7 +202,7 @@ class InputHandler:
         towerMenu.close()
 
   // Handles win menu clicks
-  def handleWinMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+  def handleWinMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     val panelX = Config.centerX - Config.panelW / 2
     val panelY = Config.centerY - Config.panelH / 2
 
@@ -217,7 +217,7 @@ class InputHandler:
         currentEngine = None
 
   // Handles lose menu clicks
-  def handleLoseMenu(engine: GameEngine, mouseX: Double, mouseY: Double) =
+  def handleLoseMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     val panelX = Config.centerX - Config.panelW / 2
     val panelY = Config.centerY - Config.panelH / 2
 
@@ -237,7 +237,7 @@ class InputHandler:
           currentEngine = None
 
   // Handles in-game clicks
-  def gameClick(engine: GameEngine, mouseX: Double, mouseY: Double) =
+  def gameClick(engine: GameWorld, mouseX: Double, mouseY: Double) =
     if engine.isPaused then
       handlePauseMenu(engine, mouseX, mouseY)
     else if buildMenu.isOpen then

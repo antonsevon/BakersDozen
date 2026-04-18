@@ -1,11 +1,11 @@
 package entities.towers
 
-import engine.GameEngine
+import engine.GameWorld
 import entities.projectiles.FlourBomb
 import entities.towers.TowerType.FlourMortar
 import utilities.*
 
-class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) extends Tower(x, y, col, row, FlourMortar):
+class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameWorld) extends Tower(x, y, col, row, FlourMortar):
   var splashRadius: Double = 2 * Config.tileSize
   
   level1Frames = Seq(flourMortar1_lvl1, flourMortar2_lvl1, flourMortar3_lvl1, flourMortar4_lvl1, flourMortar5_lvl1, flourMortar6_lvl1)
@@ -16,7 +16,7 @@ class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameEngine) 
   fireFrame = 4
 
   // Shoots at a target
-  def shoot(engine: GameEngine) =
+  def shoot(engine: GameWorld) =
     val targets = engine.enemies.toSeq
     val target = findTargetEnemy(targets)
 
