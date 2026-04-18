@@ -22,7 +22,7 @@ class InputHandler:
           case Playing =>
             currentEngine.map( engine =>
               ( (Config.widthInCol * tileSize), (Config.heightInRow * tileSize) )
-            ).getOrElse((Config.defaultWidth.toDouble, Config.defaultHeight.toDouble))
+            ).getOrElse( (Config.defaultWidth.toDouble, Config.defaultHeight.toDouble) )
           case _ =>
             (Config.defaultWidth.toDouble, Config.defaultHeight.toDouble)
 
@@ -48,6 +48,8 @@ class InputHandler:
                  mouseX >= buttonX && mouseX <= buttonX + Config.tileSize &&
                  mouseY >= 0 && mouseY <= Config.tileSize then
                 engine.isPaused = true
+                buildMenu.close()
+                towerMenu.close()
               else
                 gameClick(engine, mouseX, mouseY)
             else
@@ -193,7 +195,7 @@ class InputHandler:
                   if engine.player.money >= currentUpgradeCost then
                     tower.upgrade()
                     engine.player.spendMoney(currentUpgradeCost)
-                else
+                else if !isLeft then
                   normTower.sell(engine)
           )
 
@@ -247,16 +249,25 @@ class InputHandler:
       engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
         tile.getTower(engine) match
           case Some(tower) =>
-            if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then
+            if mouseY > Config.tileSize * 2 then
               towerMenu.open(tower, true)
             else
               towerMenu.open(tower, false)
 
           case None if tile.tileType == Grass =>
-            if mouseY >= Config.defaultHeight / 4 - tile.tileSize / 2 then
-              buildMenu.open(tile, true)
+            if mouseY > Config.tileSize * 2 then
+              if mouseX <= Config.tileSize * 2 then
+                buildMenu.open(tile, true, Config.tileSize)
+              else if mouseX >= Config.tileSize * (Config.widthInCol - 2) then
+                buildMenu.open(tile, true, -Config.tileSize)
+              else buildMenu.open(tile, true, 0)
             else
-              buildMenu.open(tile, false)
+              if mouseX <= Config.tileSize * 2 then
+                buildMenu.open(tile, false, Config.tileSize)
+              else if mouseX >= Config.tileSize * (Config.widthInCol - 2) then
+                buildMenu.open(tile, false, -Config.tileSize)
+              else buildMenu.open(tile, false, 0)
+
           case _ => ()
       )
 

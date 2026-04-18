@@ -1,7 +1,5 @@
 package entities
 
-import map.Tile
-
 class Player:
   var money: Int = 500
   var HP: Int = 10

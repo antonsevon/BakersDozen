@@ -1,7 +1,6 @@
 package utilities
 
 import scalafx.scene.image.{Image, WritableImage}
-import scalafx.scene.paint.Color
 
 import scala.util.Try
 

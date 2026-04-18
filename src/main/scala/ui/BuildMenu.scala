@@ -15,12 +15,13 @@ class BuildMenu:
   val towerOptions: List[TowerType] = List(SprinkleGun, PipingBag, RollingPin, FlourMortar, EggTimer)
 
   // Opens the buildmenu for the clicked tile
-  def open(tile: Tile, openAbove: Boolean) =
+  def open(tile: Tile, openAbove: Boolean, xOffset: Double) =
     var yOffset = 0.0
+    
     if openAbove then yOffset = - Config.tileSize - Config.tileSize / 1.5
     else yOffset = Config.tileSize / 1.5 + Config.tileSize
 
-    this.x = tile.x
+    this.x = tile.x + xOffset
     this.y = tile.y + yOffset
     this.activeTile = Some(tile)
     this.isOpen = true
