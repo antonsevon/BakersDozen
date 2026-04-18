@@ -360,12 +360,15 @@ class Renderer(val width: Double, val height: Double):
   // Draws an enemy
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
     val size = tileSize
+    val bossSize = size * 1.3
 
     val pipingFrames = Array(piping1, piping2, piping3, piping4)
 
     enemies.foreach( enemy =>
       val x = enemy.x - tileSize / 2
       val y = enemy.y - tileSize / 2
+      val bossX = enemy.x - bossSize / 2
+      val bossY = enemy.y - bossSize / 2
 
       val healthBar = enemy.healthBar
 
@@ -392,10 +395,15 @@ class Renderer(val width: Double, val height: Double):
           graphics.fill = Color.rgb(130, 200, 255, 0.3)
           graphics.fillOval(offsetX, offsetY, range, range)
           graphics.drawImage(IceCream.frames(enemy.currentAnimFrame), x, y, size, size)
+        case BossDoughnut =>
+          graphics.drawImage(Doughnut.frames(enemy.currentAnimFrame), bossX, bossY, bossSize, bossSize)
 
       if enemy.isSlowed then
-        if piping1 != null then
-          graphics.drawImage(pipingFrames(enemy.currentAnimFrame), x, y, size, size)
+        enemy.enemyType match
+          case BossDoughnut =>
+            graphics.drawImage(pipingFrames(enemy.currentAnimFrame), bossX, bossY + 15, bossSize, size)
+          case _ =>
+            graphics.drawImage(pipingFrames(enemy.currentAnimFrame), x, y, size, size)
     )
 
   // Draws a projectile

@@ -63,7 +63,7 @@
     {"delay": 3, "waveDifficulty": 28, "enemyType": [
       "doughnut", "croissant", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
-      "doughnut", "croissant", "doughnut", "croissant"
+      "doughnut", "croissant", "doughnut", "bossDoughnut"
     ]},
     {"delay": 3, "waveDifficulty": 30, "enemyType": [
       "doughnut", "doughnut", "doughnut", "icecream",
@@ -113,7 +113,7 @@
     {"delay": 2.7, "waveDifficulty": 38, "enemyType": [
       "doughnut", "croissant", "croissant", "icecream",
       "croissant", "doughnut", "doughnut", "doughnut",
-      "doughnut", "croissant", "doughnut", "croissant"
+      "doughnut", "croissant", "bossDoughnut", "croissant"
     ]}
   ]
 }

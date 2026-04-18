@@ -20,6 +20,7 @@ class WaveManager:
         case "doughnut"  => Some(EnemyType.Doughnut)
         case "croissant" => Some(EnemyType.Croissant)
         case "icecream"  => Some(EnemyType.IceCream)
+        case "bossDoughnut" => Some(EnemyType.BossDoughnut)
         case _           => None
     else None
 

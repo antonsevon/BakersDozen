@@ -1,6 +1,6 @@
 package engine
 
-class WaveController(val waveManager: WaveManager, val waypoints: Vector[(Double, Double)]):
+class Wave(val waveManager: WaveManager, val waypoints: Vector[(Double, Double)]):
   private var spawnIndex = 0
   private var timer = 0
 
@@ -16,7 +16,7 @@ class WaveController(val waveManager: WaveManager, val waypoints: Vector[(Double
     else None
 
   // Tells if the wave has been cleared
-  def waveIsCleared(activeEnemies: Int) =
+  def isCompleted(activeEnemies: Int) =
     waveManager.allSpawned && activeEnemies == 0
 
 

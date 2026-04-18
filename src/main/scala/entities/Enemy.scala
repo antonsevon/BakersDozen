@@ -1,7 +1,7 @@
 package entities
 
 import engine.GameEngine
-import entities.EnemyType.{Croissant, Doughnut, IceCream}
+import entities.EnemyType.{BossDoughnut, Croissant, Doughnut, IceCream}
 import scalafx.scene.image.Image
 import ui.HealthBar
 import utilities.*
@@ -12,6 +12,7 @@ enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: S
   case Doughnut extends EnemyType(50, 0.5, 20, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
   case Croissant extends EnemyType(35, 1, 20, Seq(croissant1, croissant2, croissant3, croissant4))
   case IceCream extends EnemyType(100, 0.3, 50, Seq(iceCream1, iceCream2, iceCream3, iceCream4))
+  case BossDoughnut extends EnemyType(300, 0.2, 20, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, waveDifficulty: Double, lvlDifficulty: Double):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")
@@ -119,7 +120,7 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, w
 
 class Doughnut(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, Doughnut, wDifficulty, lDifficulty)
 
-class TestEnemy(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, Croissant, wDifficulty, lDifficulty)
+class Croissant(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, Croissant, wDifficulty, lDifficulty)
 
 class IceCream(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, IceCream, wDifficulty, lDifficulty):
 
@@ -129,3 +130,5 @@ class IceCream(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDiffic
       if hypot( (this.x - tower.x), (this.y - tower.y) ) <= iceCreamRange then
         tower.applySlowing(iceCreamSlowing)
     )
+
+class BossDoughnut(waypoints: Vector[(Double, Double)], wDifficulty: Double, lDifficulty: Double) extends Enemy(waypoints, BossDoughnut, wDifficulty, lDifficulty)

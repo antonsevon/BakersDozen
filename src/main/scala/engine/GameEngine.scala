@@ -79,8 +79,9 @@ class GameEngine(val level: Level):
     waveManager.currentEnemy.foreach( enemy =>
       enemy match
         case EnemyType.Doughnut => enemies += Doughnut(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
-        case EnemyType.Croissant => enemies += TestEnemy(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
+        case EnemyType.Croissant => enemies += Croissant(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
         case EnemyType.IceCream => enemies += IceCream(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
+        case EnemyType.BossDoughnut => enemies += BossDoughnut(mapManager.getWaypointsWorld, waveManager.waveDifficulty, difficultyMult)
 
       waveManager.nextEnemy()
       spawnedEnemies += 1
