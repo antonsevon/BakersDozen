@@ -3,9 +3,9 @@ package map
 import map.{Tile, TileType}
 
 class TileGrid(val rows: Int, val cols: Int):
-  private val grid = Array.ofDim[Tile](rows, cols)
+  val grid = Array.ofDim[Tile](rows, cols)
 
-  // Sets the all the tiles to be grass tiles by default
+  // Sets the all the tiles to be the default type (grass) by default
   def initialize(defaultType: TileType = TileType.Grass): Unit =
     for
       row <- 0 until rows
@@ -13,7 +13,7 @@ class TileGrid(val rows: Int, val cols: Int):
     do
       grid(row)(col) = Tile(row, col, defaultType)
 
-  // Checks if we're inside the map (tileGrid)
+  // Checks if we're inside the map
   def isInside(row: Int, col: Int): Boolean =
     row >= 0 && row < rows && col >= 0 && col < cols
 
@@ -27,7 +27,3 @@ class TileGrid(val rows: Int, val cols: Int):
     val col = (x / tileSize).toInt
     val row = (y / tileSize).toInt
     getTileAt(row, col)
-
-  // Flattens each tile in a grid
-  def foreachTile(t: Tile => Unit): Unit =
-    grid.flatten.foreach(t)

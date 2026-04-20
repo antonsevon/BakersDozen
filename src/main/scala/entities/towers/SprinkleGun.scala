@@ -1,7 +1,8 @@
 package entities.towers
 
 import engine.GameWorld
-import entities.projectiles.Sprinkle
+import entities.Enemy
+import entities.projectiles.{Projectile, Sprinkle}
 import entities.towers.TowerType.SprinkleGun
 import utilities.*
 
@@ -25,12 +26,6 @@ class SprinkleGun(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, 
 
     normalFireRate = fireRate
 
-  // Shoots at a target
-  def shoot(engine: GameWorld) =
-    val targets = engine.enemies.toSeq
-    val target = findTargetEnemy(targets)
-
-    target.foreach( target =>
-      val projectile = new Sprinkle(this.x, this.y, this, target, engine)
-      activeProjectiles += projectile
-    )
+  // Creates a new sprinkle projectile for this tower
+  override def newProjectile(target: Enemy, engine: GameWorld) =
+    Some(new Sprinkle(this.x, this.y, this, target, engine))

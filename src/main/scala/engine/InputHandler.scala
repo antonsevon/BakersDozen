@@ -4,6 +4,7 @@ import bakersdozen.Main
 import bakersdozen.Main.*
 import engine.GameWorld
 import entities.towers.*
+import map.Tile
 import map.TileType.Grass
 import scalafx.Includes.jfxMouseEvent2sfx
 import utilities.*
@@ -14,9 +15,10 @@ class InputHandler:
 
   var selectedLevel: Option[Level] = None
 
-  // initializes the engine.InputHandler
+  // Initializes the InputHandler
   def initialize() =
     renderer.canvas.onMouseClicked = (e) => {
+      // Sets the target width and height
       val (targetW, targetH) =
         currentState match
           case Playing =>
@@ -26,6 +28,7 @@ class InputHandler:
           case _ =>
             (Config.defaultWidth.toDouble, Config.defaultHeight.toDouble)
 
+      // Translates the mouse clicks to game coordinates
       val (mouseX, mouseY) = renderer.screenToGame(e.x, e.y, targetW, targetH)
 
       currentState match
@@ -40,45 +43,44 @@ class InputHandler:
           openDifficultySelect(mouseX, mouseY, selectedLevel)
 
         case Playing =>
-          currentEngine.foreach( engine =>
-            if !engine.hasWon && engine.player.isAlive then
-              val buttonX = Config.defaultWidth - Config.tileSize * 2
-
-              if !engine.isPaused &&
-                 mouseX >= buttonX && mouseX <= buttonX + Config.tileSize &&
-                 mouseY >= 0 && mouseY <= Config.tileSize then
-                engine.isPaused = true
-                buildMenu.close()
-                towerMenu.close()
-              else
-                gameClick(engine, mouseX, mouseY)
-            else
-              if engine.hasWon then
-                currentState = Won
-              else if !engine.player.isAlive then
-                currentState = Lost
-          )
+          currentEngine.foreach(handlePlaying(_, mouseX, mouseY))
 
         case Lost =>
-          currentEngine.foreach( engine =>
-            handleLoseMenu(engine, mouseX, mouseY)
-          )
+          currentEngine.foreach(handleLoseMenu(_, mouseX, mouseY))
 
         case Won =>
-          currentEngine.foreach( engine =>
-            handleWinMenu(engine, mouseX, mouseY)
-          )
+          currentEngine.foreach(handleWinMenu(_, mouseX, mouseY))
+
         case _ => ()
     }
 
-  // Handles level selection click
+  // Handles clicks in Playing state
+  def handlePlaying(engine: GameWorld, mouseX: Double, mouseY: Double) =
+    if !engine.hasWon && engine.player.isAlive then
+      val buttonX = Config.defaultWidth - Config.tileSize * 2
+
+      if !engine.isPaused &&
+         mouseX >= buttonX && mouseX <= buttonX + Config.tileSize &&
+         mouseY >= 0 && mouseY <= Config.tileSize then
+        engine.isPaused = true
+        buildMenu.close()
+        towerMenu.close()
+      else
+        gameClick(engine, mouseX, mouseY)
+    else
+      if engine.hasWon then
+        currentState = Won
+      else if !engine.player.isAlive then
+        currentState = Lost
+
+  // Handles clicks in Level Select state
   def handleLevelSelect(mouseX: Double, mouseY: Double, levels: Array[Level]) =
     levels.find( level =>
       mouseX >= level.x && mouseX <= level.x + level.thumbnailWidth &&
         mouseY >= level.y && mouseY <= level.y + level.thumbnailHeight
     )
 
-  // Handles difficulty menu opening and selection clicks
+  // Handles clicks difficulty menu opening and selection
   def openDifficultySelect(mouseX: Double, mouseY: Double, selectedLevel: Option[Level]) =
     val panelX = Config.centerX - Config.panelW / 2
     val panelY = Config.centerY - Config.panelH / 2
@@ -103,7 +105,7 @@ class InputHandler:
     else
       currentState = LevelSelect
 
-  // Handles pause menu clicks
+  // Handles clicks in pause menu
   def handlePauseMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     val panelX = Config.centerX - Config.panelW / 2
     val panelY = Config.centerY - Config.panelH / 2
@@ -130,7 +132,7 @@ class InputHandler:
     else
       engine.isPaused = false
 
-  // Handles build menu clicks
+  // Handles clicks in the build menu
   def handleBuildMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     if buildMenu.isOpen then
       val panelX = buildMenu.x + tileSize / 2 - Config.buildMenuPanelW / 2
@@ -165,7 +167,7 @@ class InputHandler:
               )
         buildMenu.close()
 
-  // Handles tower menu clicks
+  // Handles clicks in the tower menu
   def handleTowerMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     if towerMenu.isOpen then
       val panelW = Config.towerMenu1PanelW
@@ -201,7 +203,7 @@ class InputHandler:
 
         towerMenu.close()
 
-  // Handles win menu clicks
+  // Handles clicks in the win menu
   def handleWinMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     val panelX = Config.centerX - Config.panelW / 2
     val panelY = Config.centerY - Config.panelH / 2
@@ -216,7 +218,7 @@ class InputHandler:
         currentState = LevelSelect
         currentEngine = None
 
-  // Handles lose menu clicks
+  // Handles clicks in the loss menu
   def handleLoseMenu(engine: GameWorld, mouseX: Double, mouseY: Double) =
     val panelX = Config.centerX - Config.panelW / 2
     val panelY = Config.centerY - Config.panelH / 2
@@ -236,6 +238,42 @@ class InputHandler:
           currentState = LevelSelect
           currentEngine = None
 
+  // Handles tower menu opening click. 
+  // Calculates, if the menu should be opened above or below.
+  def handleTowerClick(tower: Tower, mouseY: Double) =
+    val openAbove = mouseY > Config.tileSize * 2
+
+    towerMenu.open(tower, openAbove)
+
+  // Handles buidl menu opening click.
+  // Calculates, if the menu should be opened above or below and x-offset.
+  def handleBuildClick(tile: Tile, mouseX: Double, mouseY: Double) =
+    val openAbove = mouseY > Config.tileSize * 2
+    val offsetX = menuOffsetX(mouseX)
+
+    buildMenu.open(tile, openAbove, offsetX)
+
+  // Calculates the x-offset for the buidl menu
+  def menuOffsetX(mouseX: Double) =
+    if mouseX <= Config.tileSize * 2 then
+      Config.tileSize
+    else if mouseX >= Config.tileSize * (Config.widthInCol - 2) then
+      - Config.tileSize
+    else 0
+
+  // Handles clicks on tiles based on the content of that tile.
+  def handleTileClick(engine: GameWorld, mouseX: Double, mouseY: Double) =
+    engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
+        tile.getTower(engine) match
+          case Some(tower) =>
+            handleTowerClick(tower, mouseY)
+
+          case None if tile.tileType == Grass =>
+            handleBuildClick(tile, mouseX, mouseY)
+
+          case _ => ()
+      )
+
   // Handles in-game clicks
   def gameClick(engine: GameWorld, mouseX: Double, mouseY: Double) =
     if engine.isPaused then
@@ -245,29 +283,4 @@ class InputHandler:
     else if towerMenu.isOpen then
       handleTowerMenu(engine, mouseX, mouseY)
 
-    else
-      engine.mapManager.getTileAtPixel(mouseX, mouseY).foreach( tile =>
-        tile.getTower(engine) match
-          case Some(tower) =>
-            if mouseY > Config.tileSize * 2 then
-              towerMenu.open(tower, true)
-            else
-              towerMenu.open(tower, false)
-
-          case None if tile.tileType == Grass =>
-            if mouseY > Config.tileSize * 2 then
-              if mouseX <= Config.tileSize * 2 then
-                buildMenu.open(tile, true, Config.tileSize)
-              else if mouseX >= Config.tileSize * (Config.widthInCol - 2) then
-                buildMenu.open(tile, true, -Config.tileSize)
-              else buildMenu.open(tile, true, 0)
-            else
-              if mouseX <= Config.tileSize * 2 then
-                buildMenu.open(tile, false, Config.tileSize)
-              else if mouseX >= Config.tileSize * (Config.widthInCol - 2) then
-                buildMenu.open(tile, false, -Config.tileSize)
-              else buildMenu.open(tile, false, 0)
-
-          case _ => ()
-      )
-
+    else handleTileClick(engine, mouseX, mouseY)

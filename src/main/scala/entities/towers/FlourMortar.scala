@@ -1,7 +1,8 @@
 package entities.towers
 
 import engine.GameWorld
-import entities.projectiles.FlourBomb
+import entities.Enemy
+import entities.projectiles.{FlourBomb, Projectile}
 import entities.towers.TowerType.FlourMortar
 import utilities.*
 
@@ -15,15 +16,9 @@ class FlourMortar(x: Double, y: Double, col: Int, row: Int, engine: GameWorld) e
   upgradeCost = 400
   fireFrame = 4
 
-  // Shoots at a target
-  def shoot(engine: GameWorld) =
-    val targets = engine.enemies.toSeq
-    val target = findTargetEnemy(targets)
-
-    target.foreach( target =>
-      val projectile = new FlourBomb(this.x, this.y, this, target, engine)
-      activeProjectiles += projectile
-    )
+  // Creates a new flour bomb projectile for this tower
+  override def newProjectile(target: Enemy, engine: GameWorld) =
+    Some(new FlourBomb(this.x, this.y, this, target, engine))
 
   // Upgrades the tower
   override def upgrade(): Unit =

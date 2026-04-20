@@ -66,7 +66,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
     slowMult = amount
     isSlowed = true
 
-  // Updates the status of the tower
+  // Updates the status of the tower regards to slowing
   def updateStats() =
     var newFireRate = normalFireRate
     damage = normalDamage
@@ -82,7 +82,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
     isSlowed = false
     slowMult = 1
 
-  // Updates the tower's animation
+  // Updates the tower's animation if frameclock >= the animation speed
   def updateAnimation() =
     frameClock += 1
     if frameClock >= animationSpeed then
@@ -120,7 +120,7 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
     activeProjectiles.foreach( _.update() )
     activeProjectiles = activeProjectiles.filter( !_.atGoal )
 
-  // Calculates the target enemy
+  // Finds the target enemy based on towers range
   def findTargetEnemy(enemies: Seq[Enemy]): Option[Enemy] =
     enemies.find( enemy =>
       enemy.isAlive && hypot( (enemy.x - x), (enemy.y - y) ) <= range
@@ -141,12 +141,23 @@ trait Tower(val x: Double, val y: Double, val col: Int, val row: Int, var towerT
 
       currentAngle
 
+  // Used for creating tower-specific projectiles.
+  def newProjectile(target: Enemy, engine: GameWorld): Option[Projectile]
+
   // Shoots at the enemy
-  def shoot(engine: GameWorld): Unit
+  def shoot(engine: GameWorld): Unit = 
+    val targets = engine.enemies.toSeq
+    val target = findTargetEnemy(targets)
+
+    target.foreach( target =>
+      val projectile = newProjectile(target, engine)
+      projectile.foreach( activeProjectiles += _ )
+    )
 
   // Defines the sell value of the tower
   def sellValue() = (this.cost + spentOnUpgrades) / 2
 
+  // Defines if the tower can be upgraded.
   def upgradeAvailable = level < 3 && towerType != TowerType.EggTimer
   
   // Upgrades the tower

@@ -1,7 +1,6 @@
 package entities.projectiles
 
 import engine.GameWorld
-import ProjectileType.{FlourBomb, Pin, Piping, Sprinkle}
 import entities.Enemy
 import entities.towers.*
 import utilities.*
@@ -31,7 +30,7 @@ trait Projectile(var x: Double, var y: Double, val tower: Tower, target: Enemy, 
   var currentAnimFrame = 0
   val animationSpeed: Double = Config.animationSpeed
 
-  // Updates the projectile's animation
+  // Updates the projectile's animation if frameclock >= the animation speed 
   def updateAnimation() =
     frameClock += 1
     if frameClock >= animationSpeed then

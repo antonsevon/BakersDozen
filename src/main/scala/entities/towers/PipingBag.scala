@@ -2,7 +2,7 @@ package entities.towers
 
 import engine.GameWorld
 import entities.Enemy
-import entities.projectiles.Piping
+import entities.projectiles.{Piping, Projectile}
 import entities.towers.TowerType.PipingBag
 import utilities.*
 
@@ -18,15 +18,9 @@ class PipingBag(x: Double, y: Double, col: Int, row: Int) extends Tower(x, y, co
   currentFrames = level1Frames
   upgradeCost = 230
 
-  // Shoots at a target
-  def shoot(engine: GameWorld) =
-    val targets = engine.enemies.toSeq
-    val target = findTargetEnemy(targets)
-
-    target.foreach( target =>
-      val projectile = new Piping(this.x, this.y, this, target, engine)
-      activeProjectiles += projectile
-    )
+  // Creates a new piping projectile for this tower
+  override def newProjectile(target: Enemy, engine: GameWorld) =
+    Some(new Piping(this.x, this.y, this, target, engine))
 
   // Upgrades the tower
   override def upgrade(): Unit =

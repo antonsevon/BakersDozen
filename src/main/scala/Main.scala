@@ -23,7 +23,7 @@ object Main extends JFXApp3:
   private var resultSaved = false
 
   lazy val levels = Array(
-    Level(1, "Doughnut Domain", "test.json", 400, level1Thumbnail), //TODO: CHANGE
+    Level(1, "Doughnut Domain", "test.json", 400, level1Thumbnail), //TODO: CHANGE BACK
     Level(2, "Croissant Canyon", "level2.json", 300, level2Thumbnail),
     Level(3, "Ice Cream Island", "level3.json", 300, level3Thumbnail)
   )
@@ -80,7 +80,7 @@ object Main extends JFXApp3:
     val input = new InputHandler()
     input.initialize()
 
-    // Loads a level
+    // Loads a level and sets the current engine and state
     def loadLevel(level: Level) =
       currentEngine = Some(new GameWorld(level))
       currentState = GameState.Playing

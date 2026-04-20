@@ -50,7 +50,7 @@ trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, w
     updateAnimation()
     move()
 
-  // Updates the animation
+  // Updates the animation if frameclock >= the animation speed
   def updateAnimation() =
     frameClock += 1
     if frameClock >= animationSpeed then

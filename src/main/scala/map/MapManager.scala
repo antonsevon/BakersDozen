@@ -112,14 +112,8 @@ class MapManager(val tileSize: Int):
     enemyCount = waveManager.enemyCount
     tileGrid = Some(grid)
 
-  // Returns the enemy count
-  def getEnemyCount = enemyCount
-
   // Returns the tile grid
   def getTileGrid: Option[TileGrid] = tileGrid
-
-  // Returns the waypoints
-  def getWaypoints = waypoints
 
   // Gets the waypoint locations (centre of tile)
   def getWaypointsWorld: Vector[(Double, Double)] = // Gets the waypoints as tiles
@@ -147,20 +141,9 @@ class MapManager(val tileSize: Int):
     if canPlace then
       coords.foreach { (r, c) =>
         grid.getTileAt(r, c).foreach { tile =>
-          tile.tileType = TileType.Obstacle
+          tile.placeObstacle()
           tile.objectOrigin = Some((startRow, startCol))
         }
       }
       true
     else false
-
-  // Destroys an obstacle
-  def destroyObstacle(row: Int, col: Int): Boolean =
-    tileGrid match
-      case Some(grid) =>
-        grid.getTileAt(row, col) match
-          case Some(tile) if tile.hasObstacle =>
-            tile.removeObstacle()
-            true
-          case _ => false
-      case None => false

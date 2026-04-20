@@ -1,7 +1,8 @@
 package entities.towers
 
 import engine.GameWorld
-import entities.projectiles.Pin
+import entities.Enemy
+import entities.projectiles.{Pin, Projectile}
 import entities.towers.TowerType.RollingPin
 import utilities.*
 
@@ -12,15 +13,9 @@ class RollingPin(x: Double, y: Double, col: Int, row: Int, engine: GameWorld) ex
   currentFrames = level1Frames
   upgradeCost = 350
 
-  // Shoots at a target
-  def shoot(engine: GameWorld) =
-    val targets = engine.enemies.toSeq
-    val target = findTargetEnemy(targets)
-
-    target.foreach( target =>
-      val projectile = new Pin(this.x, this.y, this, target, engine)
-      activeProjectiles += projectile
-    )
+  // Creates a new rolling pin projectile for this tower
+  override def newProjectile(target: Enemy, engine: GameWorld) =
+    Some(new Pin(this.x, this.y, this, target, engine))
 
   // Upgrades the tower
   override def upgrade(): Unit =

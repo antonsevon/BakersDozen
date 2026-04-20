@@ -6,11 +6,10 @@ import entities.EnemyType.*
 import entities.projectiles.ProjectileType.*
 import entities.towers.{EggTimer, Tower}
 import entities.towers.TowerType.*
-import map.TileType.Path
+import map.TileType.{Obstacle, Path}
 import map.{MapManager, ObstacleShape, PathShape, Tile, TileType}
 import ui.{BuildMenu, TowerMenu}
 import utilities.*
-
 import scalafx.scene.canvas.{Canvas, GraphicsContext}
 import scalafx.scene.image.Image
 import scalafx.scene.paint.Color
@@ -45,21 +44,7 @@ class Renderer(val width: Double, val height: Double):
         drawDifficultyMenu()
 
       case GameState.Playing | GameState.Won | GameState.Lost =>
-        gameEngine.foreach(engine =>
-            drawMap(engine.mapManager)
-            graphics.drawImage(gradient, 0, 0)
-            drawMenuBar(engine)
-            drawEnemy(engine.enemies.toSeq)
-            drawDeath(engine)
-            drawTower(engine.towers.toSeq, engine.enemies.toSeq)
-            drawProjectile(engine)
-            drawTileSelect(buildMenu)
-            if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
-            if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
-            if engine.isPaused then drawPauseMenu()
-            if engine.hasWon then drawWinMenu(engine)
-            if !engine.player.isAlive then drawLoseMenu()
-        )
+        gameEngine.foreach(drawPlaying(_, buildMenu, towerMenu))
 
   // Converts mouse coordinates into game coordinates and returns those as an (x, y) pair
   def screenToGame(screenX: Double, screenY: Double, targetW: Double, targetH: Double): (Double, Double) =
@@ -68,13 +53,46 @@ class Renderer(val width: Double, val height: Double):
     val offsetY = (canvas.height.value - (targetH * scale)) / 2
     ( (screenX - offsetX) / scale, (screenY - offsetY) / scale )
 
-  // Clears the map
+  // Removes scaling, rotation and translation and goes back to normal coordinates.
+  // Fills the canvas with a black rectangle.
   private def clear(): Unit =
     graphics.setTransform(1, 0, 0, 1, 0, 0)
     graphics.setFill(Color.Black)
     graphics.fillRect(0, 0, canvas.width.value, canvas.height.value)
 
-  // Draws the level selection
+  // Draws the playing, win and lose states.
+  private def drawPlaying(engine: GameWorld, buildMenu: BuildMenu, towerMenu: TowerMenu) =
+    drawMap(engine.mapManager)
+    graphics.drawImage(gradient, 0, 0)
+    drawMenuBar(engine)
+    drawEnemy(engine.enemies.toSeq)
+    drawDeath(engine)
+    drawTower(engine.towers.toSeq, engine.enemies.toSeq)
+    drawProjectile(engine)
+    drawTileSelect(buildMenu)
+    if buildMenu.isOpen then drawBuildMenu(buildMenu, engine)
+    if towerMenu.isOpen then drawTowerMenu(towerMenu, engine)
+    if engine.isPaused then drawPauseMenu()
+    if engine.hasWon then drawWinMenu(engine)
+    if !engine.player.isAlive then drawLoseMenu()
+
+  // Draws an image centered. Used for panels, texts etc.
+  private def drawCentered(image: Image, width: Double, height: Double, offsetY: Double = 0) =
+    val x = Config.centerX - width / 2
+    val y = Config.centerY - height / 2 + offsetY
+    graphics.drawImage(image, x, y)
+
+  // Draws a range indicator.
+  private def drawRange(x: Double, y: Double, baseColor: Color, outlineColor: Color, range: Double) =
+      graphics.fill = baseColor
+      val offsetX = x - range / 2
+      val offsetY = y - range / 2
+      graphics.fillOval(offsetX, offsetY, range, range)
+      graphics.stroke = outlineColor
+      graphics.lineWidth = 5
+      graphics.strokeOval(offsetX, offsetY, range, range)
+
+  // Draws the level selection state.
   private def drawLevelSelect(levels: Array[Level]) =
     graphics.drawImage(bgLevelSelect, 0, 0)
 
@@ -99,84 +117,25 @@ class Renderer(val width: Double, val height: Double):
 
   // Draws the win menu
   private def drawWinMenu(engine: GameWorld) =
-    val centerX = Config.centerX
-    val centerY = Config.centerY
-
-    // Panel
-    val panelX = centerX - Config.panelW / 2
-    val panelY = centerY - Config.panelH / 2
-
-    graphics.drawImage(basicPanel, panelX, panelY)
-
-    // Label
-    val winLabelX = centerX - Config.winLabelW / 2
-    val winLabelY = centerY - Config.winLabelH / 2 - 130
-
-    graphics.drawImage(winLabel, winLabelX, winLabelY)
-
-    // Buttons
-    val levelsX = centerX - Config.levelsLabelW / 2
-    val levelsY = centerY - Config.levelsLabelH / 2 - 130 + Config.labelSpacing * 3.5
-
-    graphics.drawImage(levelsLabel, levelsX, levelsY)
-
-    // Stars
+    drawCentered(basicPanel, Config.panelW, Config.panelH)
+    drawCentered(winLabel, Config.winLabelW, Config.winLabelH, - 130)
+    drawCentered(levelsLabel, Config.levelsLabelW, Config.levelsLabelH, - 130 + Config.labelSpacing * 3.5)
     drawStars(Array(engine.level), 100, false)
 
   // Draws the loss menu
   private def drawLoseMenu() =
-    val centerX = Config.centerX
-    val centerY = Config.centerY
-
-    // Panel
-    val panelX = centerX - Config.panelW / 2
-    val panelY = centerY - Config.panelH / 2
-
-    graphics.drawImage(basicPanel, panelX, panelY)
-
-    // Label
-    val loseLabelX = centerX - Config.lostLabelW / 2
-    val loseLabelY = centerY - Config.lostLabelH / 2 - 130
-
-    graphics.drawImage(loseLabel, loseLabelX, loseLabelY)
-
-    // Buttons
-    val restartX = centerX - Config.restartLabelW / 2
-    val restartY = centerY - Config.restartLabelH / 2 - 130 + Config.labelSpacing * 1.5
-    val levelsX = centerX - Config.levelsLabelW / 2
-    val levelsY = restartY + Config.labelSpacing
-
-    graphics.drawImage(restartLabel, restartX, restartY)
-    graphics.drawImage(levelsLabel, levelsX, levelsY)
+    drawCentered(basicPanel, Config.panelW, Config.panelH)
+    drawCentered(loseLabel, Config.lostLabelW, Config.lostLabelH, - 130)
+    drawCentered(restartLabel, Config.restartLabelW, Config.restartLabelH, - 130 + Config.labelSpacing * 1.5)
+    drawCentered(levelsLabel, Config.levelsLabelW, Config.restartLabelH, - 130 + Config.labelSpacing * 2.5)
 
   // Draws the pause menu
   private def drawPauseMenu() =
-    val centerX = Config.centerX
-    val centerY = Config.centerY
-
-    // Panel
-    val panelX = centerX - Config.panelW / 2
-    val panelY = centerY - Config.panelH / 2
-
-    graphics.drawImage(basicPanel, panelX, panelY)
-
-    // Label
-    val pauseX = centerX - Config.pauseLabelW / 2
-    val pauseY = centerY - Config.pauseLabelH / 2 - 130
-
-    graphics.drawImage(pauseLabel, pauseX, pauseY)
-
-    // Buttons
-    val resumeX = centerX - Config.resumeLabelW / 2
-    val resumeY = centerY - Config.restartLabelH / 2 - 130 + Config.labelSpacing * 1.5
-    val restartX = centerX - Config.restartLabelW / 2
-    val restartY = resumeY + Config.labelSpacing
-    val quitX = centerX - Config.quitLabelW / 2
-    val quitY = restartY + Config.labelSpacing
-
-    graphics.drawImage(resumeLabel, resumeX, resumeY )
-    graphics.drawImage(restartLabel, restartX, restartY)
-    graphics.drawImage(quitLabel, quitX, quitY)
+    drawCentered(basicPanel, Config.panelW, Config.panelH)
+    drawCentered(pauseLabel, Config.pauseLabelW, Config.pauseLabelH, - 130)
+    drawCentered(resumeLabel, Config.resumeLabelW, Config.resumeLabelH, - 130 + Config.labelSpacing * 1.5)
+    drawCentered(restartLabel, Config.restartLabelW, Config.resumeLabelH, - 130 + Config.labelSpacing * 2.5)
+    drawCentered(quitLabel, Config.quitLabelW, Config.resumeLabelH, - 130 + Config.labelSpacing * 3.5)
 
   // Draws a build menu
   private def drawBuildMenu(menu: BuildMenu, engine: GameWorld) =
@@ -200,29 +159,10 @@ class Renderer(val width: Double, val height: Double):
 
   // Draws a difficulty menu
   private def drawDifficultyMenu() =
-    val centerX = Config.centerX
-    val centerY = Config.centerY
-
-    // Panel
-    val panelX = centerX - Config.panelW / 2
-    val panelY = centerY - Config.panelH / 2
-
-    graphics.drawImage(basicPanel, panelX, panelY)
-
-    // Label
-    val difficultyX = centerX - Config.difficultyLabelW / 2
-    val difficultyY = centerY - Config.difficultyLabelH / 2 - 130
-
-    graphics.drawImage(difficultyLabel, difficultyX, difficultyY)
-
-    // Buttons
-    val normalX = centerX - Config.easyLabelW / 2
-    val normalY = centerY - Config.easyLabelH / 2 - 130 + Config.labelSpacing * 1.5
-    val hardX = centerX - Config.hardLabelW / 2
-    val hardY = normalY + Config.labelSpacing
-
-    graphics.drawImage(mediumRoast, normalX, normalY )
-    graphics.drawImage(burnt, hardX, hardY)
+    drawCentered(basicPanel, Config.panelW, Config.panelH)
+    drawCentered(difficultyLabel, Config.difficultyLabelW, Config.difficultyLabelH, - 130)
+    drawCentered(mediumRoast, Config.easyLabelW, Config.easyLabelH, - 130 + Config.labelSpacing * 1.5)
+    drawCentered(burnt, Config.hardLabelW, Config.easyLabelH, - 130 + Config.labelSpacing * 2.5)
 
   // Draws a tower menu
   private def drawTowerMenu(menu: TowerMenu, engine: GameWorld) =
@@ -234,14 +174,8 @@ class Renderer(val width: Double, val height: Double):
       val yOffset = 0
       val imagePadding = 10
 
-      // Range indicator
-      graphics.fill = Color.rgb(0, 255, 10, 0.3)
-      val offsetX = menu.centerX - range / 2
-      val offsetY = menu.centerY - range / 2
-      graphics.fillOval(offsetX, offsetY, range, range)
-      graphics.stroke = Color.rgb(0, 255, 10, 0.5)
-      graphics.lineWidth = 5
-      graphics.strokeOval(offsetX, offsetY, range, range)
+      // Draws the range indicator for the tower.
+      drawRange(menu.centerX, menu.centerY, Color.rgb(0, 255, 10, 0.3), Color.rgb(0, 255, 10, 0.5), range)
 
       // Panel
       val panelX = menu.x + Config.tileSize / 2 - Config.towerMenu1PanelW / 2
@@ -295,7 +229,6 @@ class Renderer(val width: Double, val height: Double):
     // Money
     val coinX = Config.tileSize
     val moneyX = coinX + Config.tileSize
-
     graphics.drawImage(coin, coinX, 0)
 
     graphics.fill = Color.White
@@ -307,12 +240,17 @@ class Renderer(val width: Double, val height: Double):
     graphics.fillText("Wave:", Config.tileSize * 7 - 15, Config.tileSize / 2 + 10)
     graphics.fillText(s"${engine.waveManager.waveIndex + 1} / ${engine.waveManager.waveAmount}", Config.tileSize * 8 + 30 - 30, Config.tileSize / 2 + 10)
 
-    // Pause and play
+    // Player HP
+    graphics.font = Font.font("American Typewriter", FontWeight.Bold, 27)
+    graphics.fillText("HP:", Config.tileSize * 4, Config.tileSize / 2 + 10)
+    graphics.fillText(s"${engine.player.HP}", Config.tileSize * 4 + 60, Config.tileSize / 2 + 10)
+
+    // Pause and play button
     val buttonX = Config.defaultWidth - Config.tileSize * 2
 
     if engine.isPaused then graphics.drawImage(playButton, buttonX, 0) else graphics.drawImage(pauseButton, buttonX, 0)
 
-  // Draws the tile select at selected tile
+  // Draws the tile select indicator at selected tile.
   private def drawTileSelect(buildMenu: BuildMenu) =
     if buildMenu.activeTile.isDefined then // TODO: Make own method
       buildMenu.activeTile.foreach( tile =>
@@ -322,7 +260,7 @@ class Renderer(val width: Double, val height: Double):
         graphics.drawImage(frame, tile.x, tile.y, tileSize, tileSize)
       )
 
-  //Draws a tower
+  // Draws the tower bottom and top. Also rotates the image based on enemy and tower angle.
   private def drawTower(towers: Seq[Tower], enemies: Seq[Enemy]) =
     val size = tileSize
 
@@ -338,17 +276,7 @@ class Renderer(val width: Double, val height: Double):
       val angle = tower.findAngle(enemies)
       graphics.rotate(angle)
 
-      tower.towerType match
-        case SprinkleGun =>
-          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
-        case PipingBag =>
-          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
-        case RollingPin =>
-          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
-        case FlourMortar =>
-          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
-        case EggTimer =>
-          graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
+      graphics.drawImage(tower.currentFrames(tower.currentAnimFrame), -size/2, -size/2, size, size)
 
       if tower.isBoosted then
         graphics.fill = Color.rgb(255, 219, 130, 0.3)
@@ -357,7 +285,7 @@ class Renderer(val width: Double, val height: Double):
       graphics.restore()
     )
 
-  // Draws an enemy
+  // Draws an enemy and its health bar. Also draws piping (slowing effect) animation.
   private def drawEnemy(enemies: Seq[Enemy]): Unit =
     val size = tileSize
     val bossSize = size * 1.3
@@ -390,14 +318,14 @@ class Renderer(val width: Double, val height: Double):
           graphics.drawImage(Croissant.frames(enemy.currentAnimFrame), x, y, size, size)
         case IceCream =>
           val range = enemy.iceCreamRange * 2
-          val offsetX = enemy.x - range / 2
-          val offsetY = enemy.y - range / 2
-          graphics.fill = Color.rgb(130, 200, 255, 0.3)
-          graphics.fillOval(offsetX, offsetY, range, range)
+
+          // Draws the ice cream freezing effect range
+          drawRange(enemy.x, enemy.y, Color.rgb(130, 200, 255, 0.3), Color.rgb(130, 200, 255, 0.5), range)
           graphics.drawImage(IceCream.frames(enemy.currentAnimFrame), x, y, size, size)
         case BossDoughnut =>
           graphics.drawImage(Doughnut.frames(enemy.currentAnimFrame), bossX, bossY, bossSize, bossSize)
 
+      // Draws slowing effect (piping)
       if enemy.isSlowed then
         enemy.enemyType match
           case BossDoughnut =>
@@ -406,7 +334,7 @@ class Renderer(val width: Double, val height: Double):
             graphics.drawImage(pipingFrames(enemy.currentAnimFrame), x, y, size, size)
     )
 
-  // Draws a projectile
+  // Draws a projectile. Also rotates the projectile based on the angle between tower and enemy.
   private def drawProjectile(engine: GameWorld): Unit =
     val projectiles = engine.getProjectiles
     val enemies = engine.enemies.toSeq
@@ -446,7 +374,17 @@ class Renderer(val width: Double, val height: Double):
       graphics.drawImage(enemy.deathFrames(enemy.deathAnimFrame), x, y, size, size)
     )
 
-  // Draws stars
+  // Draws a single star if the achievement has been gotten.
+  private def drawStar(text: String, starX: Double, starY: Double, textX: Double, size: Int, lvlSelect: Boolean, achievementTrue: Boolean) =
+    if achievementTrue then
+      graphics.drawImage(star, starX, starY, size, size)
+      if !lvlSelect then
+        graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
+        graphics.fillText(text, textX, starY + size * 1.2)
+    else
+      graphics.drawImage(starShadow, starX, starY, size, size)
+
+  // Draws stars for different achievements.
   private def drawStars(levels: Array[Level], size: Int, lvlSelect: Boolean) =
     val achievements = Save.load()
 
@@ -462,77 +400,51 @@ class Renderer(val width: Double, val height: Double):
 
       graphics.fill = Color.White
 
-      if normWin then
-        graphics.drawImage(star, x - 2 * size, y, size, size)
-        if !lvlSelect then
-          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
-          graphics.fillText("Normal Win", x - 2 * size, y + size * 1.2)
-      else
-        graphics.drawImage(starShadow, x - 2 * size, y, size, size)
-
-      if hardWin then
-        graphics.drawImage(star, x - 1 * size, y, size, size)
-        if !lvlSelect then
-          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
-          graphics.fillText("Hard Win", x - 1 * size + 10, y + size * 1.2)
-      else
-        graphics.drawImage(starShadow, x - 1 * size, y, size, size)
-
-      if noSalesWin then
-        graphics.drawImage(star, x, y, size, size)
-        if !lvlSelect then
-          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
-          graphics.fillText("No Sales", x + 17, y + size * 1.2)
-      else
-        graphics.drawImage(starShadow, x, y, size, size)
-
-      if noDamageWin then
-        graphics.drawImage(star, x + 1 * size, y, size, size)
-        if !lvlSelect then
-          graphics.font = Font.font("American Typewriter", FontWeight.Bold, 15.5)
-          graphics.fillText("No Damage", x + 1 * size + 10, y + size * 1.2)
-      else
-        graphics.drawImage(starShadow, x + 1 * size, y, size, size)
+      drawStar("Normal Win", x - 2 * size, y, x - 2 * size, size, lvlSelect, normWin)
+      drawStar("Hard Win", x - 1 * size, y, x - 1 * size + 10, size, lvlSelect, hardWin)
+      drawStar("No Sales", x, y, x + 17, size, lvlSelect, noSalesWin)
+      drawStar("No Damage", x + 1 * size, y, x + 1 * size + 10, size, lvlSelect, noDamageWin)
     )
 
-  // Draws the map
+  // Draws the map based on tile type.
   private def drawMap(mapManager: MapManager): Unit =
     mapManager.getTileGrid.foreach(grid =>
-      grid.foreachTile(tile =>
+      grid.grid.flatten.foreach(tile =>
         val x = tile.col * tileSize
         val y = tile.row * tileSize
 
-        if tile.tileType == TileType.Obstacle then
-          drawObstacle(tile, x, y, mapManager)
-        else if tile.tileType == TileType.Path then
-          drawPath(tile, x, y, mapManager)
-        else
-          graphics.drawImage(grassImage, x, y, tileSize, tileSize)
-      )
+        tile.tileType match
+          case Obstacle => drawObstacle(tile, x, y, mapManager)
+          case Path     => drawPath(tile, x, y, mapManager)
+          case _        => graphics.drawImage(grassImage, x, y, tileSize, tileSize)
+        )
     )
 
   // Draws an obstacle based on it's desired shape
   private def drawObstacle(tile: Tile, x: Double, y: Double, mapManager: MapManager): Unit =
-    mapManager.getObstacleShape(tile.row, tile.col) match
-      case Some(ObstacleShape.TopLeft)     => graphics.drawImage(rockLU, x, y, tileSize, tileSize)
-      case Some(ObstacleShape.TopRight)    => graphics.drawImage(rockRU, x, y, tileSize, tileSize)
-      case Some(ObstacleShape.BottomLeft)  => graphics.drawImage(rockLD, x, y, tileSize, tileSize)
-      case Some(ObstacleShape.BottomRight) => graphics.drawImage(rockRD, x, y, tileSize, tileSize)
-      case _                               => graphics.drawImage(rockSingle, x, y, tileSize, tileSize)
+    val image: Image = mapManager.getObstacleShape(tile.row, tile.col) match
+      case Some(ObstacleShape.TopLeft)     => rockLU
+      case Some(ObstacleShape.TopRight)    => rockRU
+      case Some(ObstacleShape.BottomLeft)  => rockLD
+      case Some(ObstacleShape.BottomRight) => rockRD
+      case _                               => rockSingle
+
+    graphics.drawImage(image, x, y, tileSize, tileSize)
+
 
   // Draws path tiles based on it's desired shape
   private def drawPath(tile: Tile, x: Double, y: Double, mapManager: MapManager): Unit =
-    tile.tileType = Path
+    val image: Image = mapManager.getPathShape(tile.row, tile.col) match
+      case Some(PathShape.Horizontal)    => pathHorizontal
+      case Some(PathShape.Vertical)      => pathVertical
+      case Some(PathShape.TurnLeftUp)    => pathTurnLU
+      case Some(PathShape.TurnLeftDown)  => pathTurnLD
+      case Some(PathShape.TurnUpRight)   => pathTurnUR
+      case Some(PathShape.TurnDownRight) => pathTurnDR
+      case Some(PathShape.EndUp)         => pathEndU
+      case Some(PathShape.EndDown)       => pathEndD
+      case Some(PathShape.EndLeft)       => pathEndL
+      case Some(PathShape.EndRight)      => pathEndR
+      case _                             => pathHorizontal
 
-    mapManager.getPathShape(tile.row, tile.col) match
-      case Some(PathShape.Horizontal)   => graphics.drawImage(pathHorizontal, x, y, tileSize, tileSize)
-      case Some(PathShape.Vertical)     => graphics.drawImage(pathVertical, x, y, tileSize, tileSize)
-      case Some(PathShape.TurnLeftUp)   => graphics.drawImage(pathTurnLU, x, y, tileSize, tileSize)
-      case Some(PathShape.TurnLeftDown) => graphics.drawImage(pathTurnLD, x, y, tileSize, tileSize)
-      case Some(PathShape.TurnUpRight)  => graphics.drawImage(pathTurnUR, x, y, tileSize, tileSize)
-      case Some(PathShape.TurnDownRight)=> graphics.drawImage(pathTurnDR, x, y, tileSize, tileSize)
-      case Some(PathShape.EndUp)        => graphics.drawImage(pathEndU, x, y, tileSize, tileSize)
-      case Some(PathShape.EndDown)      => graphics.drawImage(pathEndD, x, y, tileSize, tileSize)
-      case Some(PathShape.EndLeft)      => graphics.drawImage(pathEndL, x, y, tileSize, tileSize)
-      case Some(PathShape.EndRight)     => graphics.drawImage(pathEndR, x, y, tileSize, tileSize)
-      case _                            => graphics.drawImage(pathHorizontal, x, y, tileSize, tileSize)
+    graphics.drawImage(image, x, y, tileSize, tileSize)

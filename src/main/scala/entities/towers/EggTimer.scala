@@ -1,6 +1,8 @@
 package entities.towers
 
 import engine.GameWorld
+import entities.Enemy
+import entities.projectiles.{Projectile, Sprinkle}
 import entities.towers.TowerType.EggTimer
 import utilities.*
 
@@ -14,8 +16,10 @@ class EggTimer(x: Double, y: Double, col: Int, row: Int, engine: GameWorld) exte
   // Defines the animation speed
   override def animationSpeed: Double = Config.animationSpeed
 
+  override def newProjectile(target: Enemy, engine: GameWorld): Option[Projectile] = None
+
   // Applies the boost to all built towers on the map
-  def shoot(engine: GameWorld): Unit =
+  override def shoot(engine: GameWorld): Unit =
     engine.towers.foreach( tower =>
       if tower.towerType != EggTimer then tower.boostTimer = boostTime
     )

@@ -10,12 +10,6 @@ case class Level(id: Int, name: String, file: String, val startMoney: Int, thumb
   val thumbnailHeight = 720 / 6
   var x: Double = id * (Config.defaultWidth / 3)
   var y: Double = id * (Config.defaultHeight / 3)
-  
-  // Returns the center x of the level thumbnail
-  def centerX = (Config.defaultWidth / 3) / 2 + x
-  
-  // Returns the center y of the level thumbnail
-  def centerY = (Config.defaultHeight / 3) / 2 + y
 
 object Config:
   val fps = 60

@@ -39,19 +39,20 @@ class GameWorld(val level: Level):
   // Reports that a sale has happened
   def reportSale() = towerSold = true
 
-  // Handles the clicking (choosing) of a level
+  // Upon choosing a level, sets the selected level and selecting difficulty to true
   def onLevelClick(levelNr: Int) =
     selectedLevel = levelNr
     selectingDifficulty = true
 
-  // Chekcs if the enemy has reached the goal
+  // For each enemy, checks if that enemy has died or reached the goal.
+  // If dead, player receives money, if at goal, player takes damage.
   private def checkCollision() =
     enemies.foreach( enemy =>
       if !enemy.isAlive then player.getMoney(enemy)
       else if enemy.atGoal then player.takeDamage()
     )
 
-  // Filters the dead enemies out
+  // Filters the dead enemies out. Also adds recently deceased enemies to a list of dead enemies for death animation.
   private def filterEnemies() =
     val justDied = enemies.filter( !_.isAlive )
 
@@ -65,7 +66,9 @@ class GameWorld(val level: Level):
       enemy.deathAnimFrame < enemy.deathFrames.length - 1
     )
     
-  // Handles transitioning between waves
+  // Handles transitioning between waves based on the frames since last wave counter. 
+  // Updates said counter and calls on loadWave for next wave. 
+  // Resets spawned enemies and frames since last wave counters when transitioning wave.
   private def transitionWave() =
     framesSinceLastWave += 1
     if framesSinceLastWave >= waveDelay && waveManager.waveIndex < waveManager.waveAmount - 1 then
@@ -74,7 +77,9 @@ class GameWorld(val level: Level):
       spawnedEnemies = 0
       framesSinceLastWave = 0
     
-  // Handles spawning of a single enemy
+  // Handles spawning of a single enemy. 
+  // Calls on Wave Manager's nextEnemy. 
+  // Adds one to the spawned enemies counter.
   private def spawnEnemy() =
     waveManager.currentEnemy.foreach( enemy =>
       enemy match
@@ -87,7 +92,8 @@ class GameWorld(val level: Level):
       spawnedEnemies += 1
     )
     
-  // Handles spawning of multiple enemies
+  // Handles spawning of multiple enemies. 
+  // Also checks if the wave is over and the dead enemies list is empty. If so, calls on transitionWave.
   private def spawnEnemies() = 
     if waveManager.waveIndex < waveManager.waveAmount then
       if !waveManager.allSpawned then
@@ -98,20 +104,20 @@ class GameWorld(val level: Level):
       else if waveOver && deadEnemies.isEmpty then
         transitionWave()
 
-  // Returns the current projectiles
+  // Returns the current projectiles.
   def getProjectiles = towers.flatMap(_.activeProjectiles).toSeq
 
-  // Applies the ice cream freezing effect
+  // Applies the ice cream freezing effect.
   def applyFreezing() =
     enemies.foreach {
       case iceCream: IceCream => iceCream.freeze(this)
       case _ => ()
     }
 
-  // Checks if the wave is over
+  // Checks if the wave is over.
   def waveOver = waveManager.allSpawned && enemies.isEmpty
 
-  // Checks if the player has won the level
+  // Checks if the player has won the level.
   def hasWon =
     var won = false
     val lastWave = waveManager.waveIndex == waveManager.waveAmount - 1
@@ -124,7 +130,8 @@ class GameWorld(val level: Level):
 
     won
   
-  // Updates everything
+  // Updates everything if the player is alive and the game hasn't been won yet. 
+  // Calls on other update methods.
   def update(): Unit =
     if player.isAlive && !hasWon then
       spawnEnemies()
