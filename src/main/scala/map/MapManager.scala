@@ -75,42 +75,47 @@ class MapManager(val tileSize: Int):
 
   // Loads the map from json file
   def loadMap(filename: String, waveManager: WaveManager): Unit =
-    val raw = Source.fromFile(filename).mkString
-    val json = ujson.read(raw)
-    
-    val rows = json("rows").num.toInt
-    val cols = json("cols").num.toInt
-    val layout = json("layout").arr.map(_.str)
+    try
+      val raw = Source.fromFile(filename).mkString
+      val json = ujson.read(raw)
 
-    // Initializes the grid with the default tiles
-    val grid = TileGrid(rows, cols)
-    grid.initialize()
+      val rows = json("rows").num.toInt
+      val cols = json("cols").num.toInt
+      val layout = json("layout").arr.map(_.str)
 
-    for
-      row <- 0 until rows
-      col <- 0 until cols
-    do
-      if (layout(row).length != cols) throw new Exception(s"Row $row is the wrong length!")
+      // Initializes the grid with the default tiles
+      val grid = TileGrid(rows, cols)
+      grid.initialize()
 
-      // Sets the tile types according to instructions from layout
-      val char = layout(row)(col)
-      grid.getTileAt(row, col).foreach( tile =>
-        if tile.tileType == TileType.Grass then
-          char match
-            case '-' => tile.setTile(TileType.Grass)
-            case '#' => tile.setTile(TileType.Path)
-            case 'O' => tile.setTile(TileType.Obstacle)
-            case 'B' => spawnLargeObstacle(row, col, grid)
-            case 'U' => tile.setTile(TileType.Barrier)
-            case _   => tile.tileType = TileType.Grass
-      )
+      for
+        row <- 0 until rows
+        col <- 0 until cols
+      do
+        if (layout(row).length != cols) throw new Exception(s"Row $row is the wrong length!")
 
-    waypoints = json("path").arr.map( wp =>
-      (wp(0).num.toInt, wp(1).num.toInt) ).toVector
+        // Sets the tile types according to instructions from layout
+        val char = layout(row)(col)
+        grid.getTileAt(row, col).foreach( tile =>
+          if tile.tileType == TileType.Grass then
+            char match
+              case '-' => tile.setTile(TileType.Grass)
+              case '#' => tile.setTile(TileType.Path)
+              case 'O' => tile.setTile(TileType.Obstacle)
+              case 'B' => spawnLargeObstacle(row, col, grid)
+              case 'U' => tile.setTile(TileType.Barrier)
+              case _   => tile.tileType = TileType.Grass
+        )
 
-    waveManager.loadWave(filename)
-    enemyCount = waveManager.enemyCount
-    tileGrid = Some(grid)
+      waypoints = json("path").arr.map( wp =>
+        (wp(0).num.toInt, wp(1).num.toInt) ).toVector
+
+      waveManager.loadWave(filename)
+      enemyCount = waveManager.enemyCount
+      tileGrid = Some(grid)
+
+    catch
+      case exception: Exception =>
+        println(s"The level could not be loaded correctly. Corrupted JSON file.")
 
   // Returns the tile grid
   def getTileGrid: Option[TileGrid] = tileGrid
