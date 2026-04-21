@@ -11,8 +11,8 @@ import scala.math.*
 enum EnemyType(val HP: Double, val speed: Double, val reward: Int, val frames: Seq[Image]):
   case Doughnut extends EnemyType(50, 0.5, 20, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
   case Croissant extends EnemyType(35, 1, 20, Seq(croissant1, croissant2, croissant3, croissant4))
-  case IceCream extends EnemyType(100, 0.3, 50, Seq(iceCream1, iceCream2, iceCream3, iceCream4))
-  case BossDoughnut extends EnemyType(300, 0.2, 20, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
+  case IceCream extends EnemyType(100, 0.4, 30, Seq(iceCream1, iceCream2, iceCream3, iceCream4))
+  case BossDoughnut extends EnemyType(300, 0.3, 50, Seq(doughnut1, doughnut2, doughnut3, doughnut4))
 
 trait Enemy(val waypoints: Vector[(Double, Double)], val enemyType: EnemyType, waveDifficulty: Double, lvlDifficulty: Double):
   if waypoints.isEmpty then throw new IllegalArgumentException("Enemy needs waypoints!")

@@ -23,7 +23,7 @@ object Main extends JFXApp3:
   private var resultSaved = false
 
   lazy val levels = Array(
-    Level(1, "Doughnut Domain", "test.json", 400, level1Thumbnail), //TODO: CHANGE BACK
+    Level(1, "Doughnut Domain", "level1.json", 400, level1Thumbnail),
     Level(2, "Croissant Canyon", "level2.json", 300, level2Thumbnail),
     Level(3, "Ice Cream Island", "level3.json", 300, level3Thumbnail)
   )
@@ -53,7 +53,9 @@ object Main extends JFXApp3:
       minWidth = Config.defaultWidth / 2
       minHeight = Config.defaultHeight / 2
 
-    // Listener for window resizing width
+
+    // Listener for window resizing width.
+    // Created with the help of AI
     stage.widthProperty().addListener( (_, _, newWidth) =>
       if !resizing then
         resizing = true
@@ -66,6 +68,7 @@ object Main extends JFXApp3:
     )
 
     // Listener for window resizing height
+    // Created with the help of AI
     stage.heightProperty().addListener( (_, _, newHeight) =>
       if !resizing then
         resizing = true

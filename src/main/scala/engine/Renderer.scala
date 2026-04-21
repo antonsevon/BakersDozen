@@ -252,7 +252,7 @@ class Renderer(val width: Double, val height: Double):
 
   // Draws the tile select indicator at selected tile.
   private def drawTileSelect(buildMenu: BuildMenu) =
-    if buildMenu.activeTile.isDefined then // TODO: Make own method
+    if buildMenu.activeTile.isDefined then
       buildMenu.activeTile.foreach( tile =>
         tile.updateAnimation()
         val selectFrames = Array(selectedTile1, selectedTile2, selectedTile3, selectedTile4)
