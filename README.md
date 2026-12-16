@@ -34,13 +34,7 @@ All sprites drawn by me.
 
 All other towers can be upgraded twice, up to level 3, and sold for money.
 
-| Level select | Difficulty | Building a tower |
-|---|---|---|
-| ![Level select](docs/screenshots/level-select.png) | ![Difficulty](docs/screenshots/difficulty.png) | ![Build menu](docs/screenshots/build-menu.png) |
-
 ## Running the game
-
-Requirements: JDK [version], sbt [version].
 
 ```bash
 git clone https://github.com/antonsevon/BakersDozen.git
@@ -52,7 +46,7 @@ You can also start the game from the `Main` object in your IDE. The game is cont
 
 ## Technology
 
-- Scala [version] and ScalaFX for the game and graphical interface
+- Scala and ScalaFX for the game and graphical interface
 - uPickle / uJson for reading and writing JSON
 - sbt for building
 
@@ -95,12 +89,6 @@ The code is split into five packages:
 ```
 
 Layout characters: `-` buildable grass, `#` enemy path, `O` single-tile obstacle, `B` top-left corner of a 2x2 obstacle, `U` barricade tile at the edges.
-
-## Testing
-
-Testing was mostly manual: the logic was checked in the Scala REPL and with print statements early on, and the game was later tested through the GUI (click handling, popup menus, wave timing, balance and upgrades on both difficulties). Corrupted JSON files and renamed image files were used to confirm that the game does not crash on bad data.
-
-There are no automated unit tests yet.
 
 ## Known limitations and future work
 
